@@ -1,5 +1,6 @@
 import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef } from "react";
 import { ArrowDown, FileText } from "lucide-react";
+import { SectionLink } from "./Navbar";
 
 const DraftingWorkbench = lazy(() => import("./DraftingWorkbench"));
 
@@ -266,10 +267,10 @@ export default function HeroSection({ content, cvLabel, onOpenCv }) {
           </p>
 
           <div ref={ctaRef} className="mt-8 flex flex-wrap items-center gap-3 text-sm">
-            <a className="magnetic-cta btn-primary min-h-[44px]" href="#works">
+            <SectionLink className="magnetic-cta btn-primary min-h-[44px]" href="#works">
               <span>{content.primaryCta}</span>
               <ArrowDown size={16} aria-hidden="true" />
-            </a>
+            </SectionLink>
             <button type="button" className="magnetic-cta btn-secondary min-h-[44px]" onClick={onOpenCv}>
               <span>{secondaryLabel}</span>
               <FileText size={16} aria-hidden="true" />

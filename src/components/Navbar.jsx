@@ -1,6 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
+export function SectionLink({ href, onNavigate, ...props }) {
+  function navigate(event) {
+    event.preventDefault();
+    const target = document.getElementById(href.slice(1));
+    if (!target) return;
+
+    onNavigate?.();
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+
+    // Keep keyboard navigation at the destination without a second scroll.
+    if (!target.hasAttribute("tabindex")) {
+      target.tabIndex = -1;
+      target.addEventListener("blur", () => target.removeAttribute("tabindex"), { once: true });
+    }
+    target.focus({ preventScroll: true });
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+  }
+
+  return <a {...props} href={href} onClick={navigate} />;
+}
+
 function ReadingProgress() {
   const barRef = useRef(null);
 
@@ -50,6 +74,33 @@ export default function Navbar({ content, profileMeta, lang, onLanguageChange, o
   const { meta } = content;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const trigger = useRef(null);
+  const [activeId, setActiveId] = useState("");
+
+  useEffect(() => {
+    const sections = ["hero", ...meta.nav.map(({ href }) => href.slice(1))]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    const footer = document.querySelector("footer");
+    const visible = new Set();
+    const footerThreshold = 0.98; // Allow fractional pixels at the scroll limit.
+    let atEnd = false;
+
+    // Allow 4px tolerance below the 68px header. The short contact section
+    // may never reach that line, so track the end of the footer as well.
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === footer) atEnd = entry.intersectionRatio >= footerThreshold;
+        else if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      const current = atEnd ? sections.at(-1) : sections.find(section => visible.has(section));
+      setActiveId(current?.id ?? "");
+    }, { rootMargin: "-72px 0px 0px", threshold: [0, footerThreshold] });
+
+    sections.forEach(section => observer.observe(section));
+    if (footer) observer.observe(footer);
+    return () => observer.disconnect();
+  }, [meta.nav]);
 
   function closeMenu() {
     setMobileMenuOpen(false);
@@ -84,10 +135,11 @@ export default function Navbar({ content, profileMeta, lang, onLanguageChange, o
   );
 
   const links = meta.nav.map(({ href, label }) => (
-    <a key={href} href={href} onClick={() => setMobileMenuOpen(false)}
-      className="flex min-h-[44px] items-center font-medium hover:text-blueprint hover:underline underline-offset-4">
+    <SectionLink key={href} href={href} onNavigate={() => setMobileMenuOpen(false)}
+      aria-current={activeId === href.slice(1) ? "location" : undefined}
+      className="flex min-h-[44px] items-center font-medium hover:text-blueprint hover:underline underline-offset-4 aria-[current=location]:text-blueprint aria-[current=location]:underline">
       {label}
-    </a>
+    </SectionLink>
   ));
 
   return (
@@ -96,11 +148,11 @@ export default function Navbar({ content, profileMeta, lang, onLanguageChange, o
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMobileMenuOpen(false);
       }}>
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-2 px-4 sm:px-8 lg:px-12">
-        <a href="#hero" onClick={() => setMobileMenuOpen(false)}
+        <SectionLink href="#hero" onNavigate={() => setMobileMenuOpen(false)}
           className="flex min-h-[44px] min-w-0 items-center gap-2 text-base font-bold tracking-tight min-[400px]:text-lg">
           <span aria-hidden="true" className="h-4 w-4 rotate-45 border-2 border-blueprint bg-blueprint shadow-[inset_0_0_0_3px_var(--bg-sheet)]" />
           {profileMeta.fullName}
-        </a>
+        </SectionLink>
         <nav className="hidden gap-8 text-sm xl:flex">{links}</nav>
         <div className="flex shrink-0 items-center gap-2 sm:gap-4">
           <div className="hidden min-[400px]:flex">{languages}</div>

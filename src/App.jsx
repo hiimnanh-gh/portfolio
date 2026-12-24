@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
+import ScrollVelocityBand from "./components/ScrollVelocityBand";
 import ProjectsLedger from "./components/ProjectsLedger";
 import TeachingLabSection from "./components/TeachingLabSection";
 import TechMatrixSection from "./components/TechMatrixSection";
@@ -77,6 +78,7 @@ export default function App() {
           cvLabel={content.meta.cvButtonLabel}
           onOpenCv={() => setIsCvOpen(true)}
         />
+        <ScrollVelocityBand lang={lang} />
         <ProjectsLedger
           works={content.works}
           onSelectProject={(project, meta) =>
