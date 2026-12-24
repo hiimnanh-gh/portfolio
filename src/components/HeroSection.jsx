@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef } from "react";
+import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef } from "react";
 import { ArrowDown, FileText } from "lucide-react";
 
 const DraftingWorkbench = lazy(() => import("./DraftingWorkbench"));
@@ -57,8 +57,59 @@ function WorkbenchFallback({ modes }) {
   );
 }
 
+function Headline({ content }) {
+  const heading = useRef(null);
+
+  // Let the browser balance translated text, then stagger by actual row, even after font swap.
+  useLayoutEffect(() => {
+    const node = heading.current;
+    const words = [...node.children];
+    function stagger() {
+      const tops = words.map(word => word.offsetTop);
+      let row = 0;
+      words.forEach((word, i) => {
+        if (i && tops[i] !== tops[i - 1]) row++;
+        word.style.setProperty("--delay", `${row * 70}ms`);
+      });
+    }
+    stagger();
+    const observer = new ResizeObserver(stagger);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [content]);
+
+  const phrases = [content.headlinePrefix, content.headlineAccent, content.headlineSuffix];
+  // Keep the italic accent and Vietnamese compounds together on narrow lines.
+  const groups = [
+    content.headlinePrefix.split(/ (?=phần|software)/),
+    [content.headlineAccent],
+    content.headlineSuffix.split(/ (?=mạch|và|robotics|embedded|systems|and|teach)/),
+  ];
+  return (
+    <h1
+      ref={heading}
+      id="hero-heading"
+      aria-label={phrases.join(" ")}
+      className="mt-5 text-balance font-sans text-[clamp(2.35rem,5vw,4.35rem)] font-bold leading-[1.12] tracking-[-0.03em] text-ink-primary"
+    >
+      {groups.map((group, i) => group.map((word, j) => (
+        <Fragment key={`${i}-${j}`}>
+          {i + j > 0 && " "}
+          <span className="inline-block max-w-full align-top">
+            <span className="masked-line">
+              <span className="masked-line-inner">
+                {i === 1 ? <em className="font-serif font-medium italic tracking-[-0.02em] text-blueprint">{word}</em> : word}
+              </span>
+            </span>
+          </span>
+        </Fragment>
+      )))}
+    </h1>
+  );
+}
+
 export default function HeroSection({ content, cvLabel, onOpenCv }) {
-  const headlineRef = useRef(null);
+  const sectionRef = useRef(null);
   const leadRef = useRef(null);
   const ctaRef = useRef(null);
   const hairlineRef = useRef(null);
@@ -79,16 +130,6 @@ export default function HeroSection({ content, cvLabel, onOpenCv }) {
       if (!el || typeof el.animate !== "function") return;
       animations.push(el.animate(keyframes, options));
     };
-
-    // Keep LCP headline immediately opaque on initial paint; subtle compositor settle only
-    runAnim(
-      headlineRef.current,
-      [
-        { transform: "translate3d(0, 8px, 0)" },
-        { transform: "translate3d(0, 0, 0)" },
-      ],
-      { duration: 380, easing, fill: "backwards" }
-    );
 
     runAnim(
       leadRef.current,
@@ -131,14 +172,82 @@ export default function HeroSection({ content, cvLabel, onOpenCv }) {
     };
   }, []);
 
+  useEffect(() => {
+    const section = sectionRef.current;
+    const media = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    let frame = 0;
+    let pointer;
+    let active;
+
+    function resetButton() {
+      if (!active) return;
+      active.style.removeProperty("transform");
+      active.firstElementChild.style.removeProperty("transform");
+      active = null;
+    }
+
+    function update() {
+      frame = 0;
+      const { clientX, clientY, target } = pointer;
+      const rect = section.getBoundingClientRect();
+      const button = target.closest(".magnetic-cta");
+      const box = button?.getBoundingClientRect();
+      section.style.setProperty("--mx", Math.round(clientX - rect.left) + "px");
+      section.style.setProperty("--my", Math.round(clientY - rect.top) + "px");
+      section.dataset.tracking = "";
+      if (button !== active) resetButton();
+      if (!button) return;
+      active = button;
+      const axis = (offset, size) => Math.max(-1, Math.min(1, 2 * offset / size - 1));
+      const x = axis(clientX - box.left, box.width);
+      const y = axis(clientY - box.top, box.height);
+      const pull = (distance) => `translate3d(${x * distance}px, ${y * distance}px, 0)`;
+      button.style.transform = pull(7);
+      button.firstElementChild.style.transform = pull(3);
+    }
+
+    function move(event) {
+      if (event.pointerType === "touch") return;
+      pointer = event;
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+
+    function leave() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      delete section.dataset.tracking;
+      resetButton();
+    }
+
+    function sync() {
+      leave();
+      if (media.matches) section.addEventListener("pointermove", move);
+      else section.removeEventListener("pointermove", move);
+    }
+
+    sync();
+    media.addEventListener("change", sync);
+    section.addEventListener("pointerleave", leave);
+    return () => {
+      leave();
+      media.removeEventListener("change", sync);
+      section.removeEventListener("pointermove", move);
+      section.removeEventListener("pointerleave", leave);
+    };
+  }, []);
+
   const secondaryLabel = cvLabel ?? content.secondaryCta;
 
   return (
     <section
+      ref={sectionRef}
       id="hero"
       aria-labelledby="hero-heading"
-      className="scroll-mt-[68px] py-10 sm:py-16 lg:py-20"
+      className="relative isolate scroll-mt-[68px] py-10 sm:py-16 lg:py-20"
     >
+      <div aria-hidden="true" className="hero-interactive-grid pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <span />
+      </div>
       <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:items-center lg:gap-10 xl:gap-12">
         {/* Left Column — Editorial Drafting Intro (7/12 on lg+) */}
         <div className="min-w-0 lg:col-span-7">
@@ -147,17 +256,7 @@ export default function HeroSection({ content, cvLabel, onOpenCv }) {
             <span>{content.status}</span>
           </p>
 
-          <h1
-            ref={headlineRef}
-            id="hero-heading"
-            className="mt-5 font-sans text-[clamp(2.35rem,5vw,4.35rem)] font-bold leading-[1.12] tracking-[-0.03em] text-ink-primary text-balance"
-          >
-            {content.headlinePrefix}{" "}
-            <em className="font-serif italic font-medium tracking-[-0.02em] text-blueprint">
-              {content.headlineAccent}
-            </em>{" "}
-            {content.headlineSuffix}
-          </h1>
+          <Headline content={content} />
 
           <p
             ref={leadRef}
@@ -167,12 +266,12 @@ export default function HeroSection({ content, cvLabel, onOpenCv }) {
           </p>
 
           <div ref={ctaRef} className="mt-8 flex flex-wrap items-center gap-3 text-sm">
-            <a className="btn-primary min-h-[44px]" href="#works">
-              {content.primaryCta}
+            <a className="magnetic-cta btn-primary min-h-[44px]" href="#works">
+              <span>{content.primaryCta}</span>
               <ArrowDown size={16} aria-hidden="true" />
             </a>
-            <button type="button" className="btn-secondary min-h-[44px]" onClick={onOpenCv}>
-              {secondaryLabel}
+            <button type="button" className="magnetic-cta btn-secondary min-h-[44px]" onClick={onOpenCv}>
+              <span>{secondaryLabel}</span>
               <FileText size={16} aria-hidden="true" />
             </button>
           </div>

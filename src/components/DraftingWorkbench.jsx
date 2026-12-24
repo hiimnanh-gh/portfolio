@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import { Box, RotateCcw } from "lucide-react";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-const FINE_POINTER_QUERY = "(pointer: fine)";
+const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
 
 const DEFAULTS = {
   rotX: 24,
@@ -562,7 +562,59 @@ function drawObbBounds(ctx, cam, explode) {
   ctx.restore();
 }
 
-function drawAssembly3D(ctx, width, height, state, renderMode, showObb) {
+const PART_NAMES = {
+  main_beam: "Main Beam", hub: "Central Hub", linkage_arm: "Linkage Arm",
+  snap_pin: "Actuator Pin", side_collar: "Side Collar", rear_collar: "Rear Collar",
+};
+
+// Projected convex faces have consistent winding. Test nearest visible faces first.
+function pickPart(faces, point) {
+  if (!point) return null;
+  for (let i = faces.length - 1; i >= 0; i--) {
+    const { pts, facingCamera, part } = faces[i];
+    if (!facingCamera) continue;
+    let side = 0;
+    for (let j = 0; j < pts.length; j++) {
+      const a = pts[j];
+      const b = pts[(j + 1) % pts.length];
+      const cross = (b.x - a.x) * (point.y - a.y) - (b.y - a.y) * (point.x - a.x);
+      if (cross * side < 0) { side = 0; break; }
+      if (cross) side = Math.sign(cross);
+    }
+    if (side) return part;
+  }
+  return null;
+}
+
+function drawCallout(ctx, point, part, width, height) {
+  const label = PART_NAMES[part.id];
+  ctx.save();
+  ctx.font = '500 11px "JetBrains Mono", monospace';
+  const w = Math.ceil(ctx.measureText(label).width) + 18;
+  const right = point.x < width / 2;
+  const x = right ? width - w - 14 : 14;
+  const y = Math.round(point.y < height / 2 ? height - 39 : 43);
+  const end = right ? x : x + w;
+  ctx.strokeStyle = COLORS.signal;
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.moveTo(point.x, point.y);
+  ctx.lineTo(end + (right ? -16 : 16), y + 11);
+  ctx.lineTo(end, y + 11);
+  ctx.stroke();
+  ctx.fillStyle = COLORS.sheet;
+  ctx.fillRect(x, y, w, 22);
+  ctx.strokeRect(x + 0.5, y + 0.5, w, 22);
+  ctx.beginPath();
+  ctx.arc(point.x, point.y, 3, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = COLORS.inkPrimary;
+  ctx.fillText(label, x + 9, y + 15);
+  ctx.restore();
+}
+
+function drawAssembly3D(ctx, width, height, state, renderMode, showObb, pointer) {
   drawDraftingBackdrop(ctx, width, height);
 
   const isSolid = renderMode === "solid";
@@ -679,6 +731,7 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb) {
       }
 
       drawList.push({
+        part,
         pts: idxList.map((idx) => projVerts[idx]),
         distSq,
         facingCamera,
@@ -692,12 +745,14 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb) {
   drawList.sort((a, b) => b.distSq - a.distSq);
 
   ctx.save();
+  const hovered = pickPart(drawList, pointer);
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
 
   for (let i = 0; i < drawList.length; i += 1) {
     const face = drawList[i];
     const pts = face.pts;
+    const selected = hovered === face.part;
 
     ctx.beginPath();
     ctx.moveTo(pts[0].x, pts[0].y);
@@ -707,9 +762,28 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb) {
     if (isSolid) {
       ctx.fillStyle = face.fillStyle;
       ctx.fill();
-      ctx.strokeStyle = COLORS.inkPrimary;
-      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = selected ? COLORS.signal : COLORS.inkPrimary;
+      ctx.lineWidth = selected ? 2 : 1.25;
       ctx.stroke();
+
+      // Clip a narrow highlight to the lit, upper-left bevel.
+      if (!selected) {
+        ctx.save();
+        ctx.clip();
+        ctx.beginPath();
+        for (let j = 0; j < pts.length; j++) {
+          const a = pts[j];
+          const b = pts[(j + 1) % pts.length];
+          if (b.y - a.y > b.x - a.x) {
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+          }
+        }
+        ctx.strokeStyle = "rgba(255, 252, 238, 0.54)";
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Render crisp projected Stick'Em mounting hole sockets on visible faces
       if (face.faceHoles) {
@@ -739,8 +813,8 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb) {
       ctx.fill();
       if (face.facingCamera) {
         ctx.setLineDash([]);
-        ctx.strokeStyle = COLORS.blueprint;
-        ctx.lineWidth = 1.15;
+        ctx.strokeStyle = selected ? COLORS.signal : COLORS.blueprint;
+        ctx.lineWidth = selected ? 2 : 1.15;
       } else {
         ctx.setLineDash([3, 3]);
         ctx.strokeStyle = COLORS.wireBack;
@@ -767,6 +841,7 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb) {
   if (showObb) {
     drawObbBounds(ctx, cam, state.explode);
   }
+  if (hovered) drawCallout(ctx, pointer, hovered, width, height);
 }
 
 export default function DraftingWorkbench({ workbench }) {
@@ -807,7 +882,9 @@ export default function DraftingWorkbench({ workbench }) {
   const renderModeRef = useRef("solid");
   const showObbRef = useRef(false);
   const reducedMotionRef = useRef(false);
-  const isVisibleRef = useRef(true);
+  const isVisibleRef = useRef(false);
+  const driftRef = useRef(0);
+  const hoverRef = useRef(null);
   const rafIdRef = useRef(null);
   const lastFrameRef = useRef(0);
   const dragRef = useRef({
@@ -840,31 +917,30 @@ export default function DraftingWorkbench({ workbench }) {
       lastFrameRef.current = 0;
     }
 
-    function syncReadoutsDom() {
-      const c = currentRef.current;
-      const rx = Math.round(c.rotX);
-      const ry = Math.round(wrapAngleDeg(c.rotY));
-      const expPct = Math.round(c.explode * 100);
+    let progress = 0;
+    let targetProgress = 0;
+    let scrollDirty = true;
+    function markScroll() {
+      scrollDirty = true;
+      hoverRef.current = null;
+    }
 
-      if (coordRef.current) {
-        coordRef.current.textContent = `RX ${rx}° · RY ${ry}°`;
+    function write(node, value) {
+      if (node && node.textContent !== value) node.textContent = value;
+    }
+
+    function syncReadoutsDom(view) {
+      const orbit = Math.round(wrapAngleDeg(targetRef.current.rotY));
+      const pct = Math.round(targetRef.current.explode * 100);
+      const effective = Math.round(view.explode * 100);
+      write(coordRef.current, `RX ${Math.round(view.rotX)}° · RY ${Math.round(wrapAngleDeg(view.rotY))}°`);
+      const input = orbitInputRef.current;
+      if (input && input !== document.activeElement && input.valueAsNumber !== orbit) {
+        input.value = String(orbit);
       }
-      if (orbitInputRef.current && document.activeElement !== orbitInputRef.current) {
-        orbitInputRef.current.value = String(ry);
-      }
-      if (orbitValueRef.current) {
-        orbitValueRef.current.textContent = `${ry}°`;
-      }
-      if (explodeInputRef.current && document.activeElement !== explodeInputRef.current) {
-        explodeInputRef.current.value = String(expPct);
-      }
-      if (explodeValueRef.current) {
-        explodeValueRef.current.textContent = `${expPct}%`;
-      }
-      if (statusPillRef.current) {
-        statusPillRef.current.textContent =
-          expPct > 0 ? `${ASSEMBLY_PARTS.length}P · ${expPct}%` : `${ASSEMBLY_PARTS.length} PARTS`;
-      }
+      write(orbitValueRef.current, `${orbit}°`);
+      write(explodeValueRef.current, `${pct}%`);
+      write(statusPillRef.current, effective ? `${ASSEMBLY_PARTS.length}P · ${effective}%` : `${ASSEMBLY_PARTS.length} PARTS`);
     }
 
     function drawFrame() {
@@ -872,29 +948,14 @@ export default function DraftingWorkbench({ workbench }) {
       if (width <= 0 || height <= 0) return;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawAssembly3D(
-        ctx,
-        width,
-        height,
-        currentRef.current,
-        renderModeRef.current,
-        showObbRef.current
-      );
-      syncReadoutsDom();
-    }
-
-    function isSettled() {
-      const c = currentRef.current;
-      const t = targetRef.current;
-      const v = velocityRef.current;
-      return (
-        !dragRef.current.active &&
-        Math.abs(v.x) < EPSILON &&
-        Math.abs(v.y) < EPSILON &&
-        Math.abs(t.rotX - c.rotX) < EPSILON &&
-        Math.abs(t.rotY - c.rotY) < EPSILON &&
-        Math.abs(t.explode - c.explode) < EPSILON
-      );
+      const base = currentRef.current;
+      const view = {
+        rotX: base.rotX,
+        rotY: base.rotY + driftRef.current + 28 * progress,
+        explode: Math.min(1, base.explode + 0.42 * progress),
+      };
+      drawAssembly3D(ctx, width, height, view, renderModeRef.current, showObbRef.current, hoverRef.current);
+      syncReadoutsDom(view);
     }
 
     function snapCurrentToTarget() {
@@ -922,6 +983,17 @@ export default function DraftingWorkbench({ workbench }) {
       const c = currentRef.current;
       const v = velocityRef.current;
 
+      if (scrollDirty) {
+        const rect = canvasWrap.getBoundingClientRect();
+        const start = rect.top + window.scrollY;
+        targetProgress = clamp(window.scrollY / Math.max(1, start + rect.height), 0, 1);
+        scrollDirty = false;
+      }
+      progress += (targetProgress - progress) * (1 - Math.exp(-dt * 12));
+      if (!dragRef.current.active && !orbitInputRef.current?.matches(":active")) {
+        driftRef.current = wrapAngleDeg(driftRef.current + 0.0022 * frameScale / DEG2RAD);
+      }
+
       // Inertial decay after pointer release
       if (!dragRef.current.active && (Math.abs(v.x) >= EPSILON || Math.abs(v.y) >= EPSILON)) {
         t.rotY += v.x * frameScale;
@@ -938,15 +1010,6 @@ export default function DraftingWorkbench({ workbench }) {
       c.rotY += (t.rotY - c.rotY) * alpha;
       c.explode += (t.explode - c.explode) * alpha;
 
-      if (isSettled()) {
-        // Normalize accumulated yaw into [-180, 180] once fully settled
-        t.rotY = wrapAngleDeg(t.rotY);
-        snapCurrentToTarget();
-        drawFrame();
-        lastFrameRef.current = 0;
-        return;
-      }
-
       drawFrame();
       rafIdRef.current = requestAnimationFrame(tick);
     }
@@ -956,23 +1019,24 @@ export default function DraftingWorkbench({ workbench }) {
         cancelLoop();
         snapCurrentToTarget();
         drawFrame();
-        return;
       }
-
-      if (!isVisibleRef.current) return;
-
-      if (isSettled()) {
-        cancelLoop();
-        drawFrame();
-        return;
-      }
+      if (!isVisibleRef.current || reducedMotionRef.current) return;
 
       if (rafIdRef.current === null) {
         rafIdRef.current = requestAnimationFrame(tick);
       }
     }
 
-    requestDrawRef.current = requestDraw;
+    // Reduced motion uses a single on-demand frame for pointer input.
+    requestDrawRef.current = (immediate = false) => {
+      if (!reducedMotion || immediate) return requestDraw(immediate);
+      if (isVisibleRef.current && rafIdRef.current === null) {
+        rafIdRef.current = requestAnimationFrame(() => {
+          rafIdRef.current = null;
+          requestDraw();
+        });
+      }
+    };
 
     function syncCanvasSize() {
       const rect = canvasWrap.getBoundingClientRect();
@@ -985,6 +1049,7 @@ export default function DraftingWorkbench({ workbench }) {
         sizeRef.current.height !== height ||
         sizeRef.current.dpr !== dpr
       ) {
+        markScroll();
         sizeRef.current = { width, height, dpr };
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
@@ -995,24 +1060,22 @@ export default function DraftingWorkbench({ workbench }) {
     const resizeObserver = new ResizeObserver(() => syncCanvasSize());
     resizeObserver.observe(canvasWrap);
 
-    let intersectionObserver = null;
-    if (typeof IntersectionObserver === "function") {
-      intersectionObserver = new IntersectionObserver(
-        (entries) => {
-          const visible = entries.some((entry) => entry.isIntersecting);
-          isVisibleRef.current = visible;
-          if (!visible) {
-            velocityRef.current.x = 0;
-            velocityRef.current.y = 0;
-            cancelLoop();
-          } else {
-            requestDraw(false);
-          }
-        },
-        { threshold: 0.05 }
-      );
-      intersectionObserver.observe(container);
-    }
+    reducedMotionRef.current = reducedMotion;
+    if (reducedMotion) driftRef.current = 0;
+    const intersectionObserver = new IntersectionObserver(([entry]) => {
+      isVisibleRef.current = entry.isIntersecting;
+      markScroll();
+      if (entry.isIntersecting) {
+        if (!reducedMotion) window.addEventListener("scroll", markScroll, { passive: true });
+        requestDraw();
+      } else {
+        window.removeEventListener("scroll", markScroll);
+        velocityRef.current.x = 0;
+        velocityRef.current.y = 0;
+        cancelLoop();
+      }
+    });
+    intersectionObserver.observe(canvasWrap);
 
     syncCanvasSize();
     drawFrame();
@@ -1021,9 +1084,11 @@ export default function DraftingWorkbench({ workbench }) {
       cancelLoop();
       requestDrawRef.current = null;
       resizeObserver.disconnect();
-      intersectionObserver?.disconnect();
+      intersectionObserver.disconnect();
+      window.removeEventListener("scroll", markScroll);
+      isVisibleRef.current = false;
     };
-  }, []);
+  }, [reducedMotion]);
 
   useEffect(() => {
     renderModeRef.current = renderMode;
@@ -1040,6 +1105,8 @@ export default function DraftingWorkbench({ workbench }) {
   }
 
   function handleOrbitChange(event) {
+    currentRef.current.rotY += driftRef.current;
+    driftRef.current = 0;
     const deg = Number(event.target.value);
     velocityRef.current.x = 0;
     velocityRef.current.y = 0;
@@ -1052,6 +1119,8 @@ export default function DraftingWorkbench({ workbench }) {
   }
 
   function handleReset() {
+    currentRef.current.rotY += driftRef.current;
+    driftRef.current = 0;
     velocityRef.current.x = 0;
     velocityRef.current.y = 0;
     currentRef.current.rotY = wrapAngleDeg(currentRef.current.rotY);
@@ -1088,6 +1157,7 @@ export default function DraftingWorkbench({ workbench }) {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    hoverRef.current = null;
     const isTouch = event.pointerType === "touch";
     velocityRef.current.x = 0;
     velocityRef.current.y = 0;
@@ -1112,6 +1182,11 @@ export default function DraftingWorkbench({ workbench }) {
 
   function handlePointerMove(event) {
     const drag = dragRef.current;
+    if (!drag.active && hasFinePointer && event.pointerType !== "touch") {
+      hoverRef.current = { x: event.nativeEvent.offsetX, y: event.nativeEvent.offsetY };
+      if (reducedMotion) requestDrawRef.current?.();
+      return;
+    }
     if (!drag.active || drag.pointerId !== event.pointerId) return;
 
     const now = performance.now();
@@ -1302,6 +1377,10 @@ export default function DraftingWorkbench({ workbench }) {
           aria-label="Stick'Em 3D robotic joint interactive assembly viewer"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
+          onPointerLeave={() => {
+            hoverRef.current = null;
+            if (reducedMotion) requestDrawRef.current?.();
+          }}
           onPointerUp={handlePointerEnd}
           onPointerCancel={handlePointerEnd}
           className={`block h-full w-full touch-pan-y ${
