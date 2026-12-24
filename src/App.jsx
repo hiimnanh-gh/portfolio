@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, Copy, Check } from "lucide-react";
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
+import ProjectsLedger from "./components/ProjectsLedger";
+import ProjectDrawer from "./components/ProjectDrawer";
 import CvDialog from "./components/CvDialog";
 import Toast from "./components/Toast";
 import RevealSection from "./components/RevealSection";
@@ -26,30 +28,6 @@ function Section({ id, heading, children }) {
         <div className="min-w-0 space-y-5 leading-7">{children}</div>
       </div>
     </RevealSection>
-  );
-}
-
-function Works({ works }) {
-  return (
-    <Section id="works" heading={works.heading}>
-      {[works.flagship, ...works.items].map((project, index) => (
-        <article key={project.id} className="flex gap-4 border-b border-hairline pb-5 last:border-0">
-          <span aria-hidden="true" className="tabular-nums-mono text-sm leading-7 text-signal">
-            {String(index + 1).padStart(2, "0")}
-          </span>
-          <div className="min-w-0">
-            <h3 className="text-xl font-semibold">{project.title}</h3>
-            <p className="mt-2 text-ink-secondary">{project.summary}</p>
-            {project.liveUrl && (
-              <a className="inline-flex min-h-[44px] items-center gap-2 text-blueprint underline underline-offset-4"
-                href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-                {works.drawer.openDemo}<ArrowUpRight size={16} />
-              </a>
-            )}
-          </div>
-        </article>
-      ))}
-    </Section>
   );
 }
 
@@ -114,8 +92,21 @@ function Contact({ contact, copied, onCopy }) {
 export default function App() {
   const [lang, setLang] = useState(initialLanguage);
   const [isCvOpen, setIsCvOpen] = useState(false);
+  const [selectedProjectState, setSelectedProjectState] = useState(null);
   const { toastMessage, dismissToast, copiedEmail, copyToClipboard } = useToast();
   const content = PORTFOLIO_CONTENT[lang];
+  const allProjects = [content.works.flagship, ...content.works.items];
+  const selectedProject = selectedProjectState
+    ? allProjects.find((item) => item.id === selectedProjectState.id) ?? null
+    : null;
+  const selectedProjectMeta = selectedProject
+    ? {
+        indexLabel: selectedProjectState.indexLabel,
+        categoryLabel:
+          content.works.filters.find((f) => f.id === selectedProject.category)?.label ??
+          selectedProject.category,
+      }
+    : null;
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -140,13 +131,25 @@ export default function App() {
           cvLabel={content.meta.cvButtonLabel}
           onOpenCv={() => setIsCvOpen(true)}
         />
-        <Works works={content.works} />
+        <ProjectsLedger
+          works={content.works}
+          onSelectProject={(project, meta) =>
+            setSelectedProjectState({ id: project.id, indexLabel: meta?.indexLabel ?? null })
+          }
+        />
         <Teaching teaching={content.teaching} />
         <Capabilities capabilities={content.capabilities} />
         <Credentials credentials={content.credentials} />
         <Contact contact={content.contact} copied={copiedEmail}
           onCopy={() => copyToClipboard(PROFILE_META.email, content.contact.emailCopiedToast, content.contact.copyFailedToast)} />
       </main>
+      <ProjectDrawer
+        project={selectedProject}
+        projectMeta={selectedProjectMeta}
+        onClose={() => setSelectedProjectState(null)}
+        drawerCopy={content.works.drawer}
+        liveDemoCopy={content.dialogs.liveDemo}
+      />
       <CvDialog isOpen={isCvOpen} onClose={() => setIsCvOpen(false)} cvPath={cvPath} copy={content.dialogs.cv} />
       <Toast message={toastMessage} onDismiss={dismissToast} />
     </div>
