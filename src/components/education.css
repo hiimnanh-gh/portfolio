@@ -1,0 +1,1001 @@
+/* ============================================================================
+ * Batch 04 — Subsection 03.1: Education & Credentials ("The Engineering Archive")
+ * Scoped strictly to #credentials. Zero modifications to studio.css or capabilities.css.
+ * ============================================================================ */
+
+#credentials.edu-section {
+  position: relative;
+  margin-top: clamp(56px, 7vw, 108px);
+  padding-top: clamp(32px, 4vw, 56px);
+}
+
+/* --- 1. TOP REGISTRATION RULE & CINEMATIC SUBSECTION HEADING --- */
+#credentials .edu-top-rule {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  display: flex;
+  align-items: center;
+}
+
+#credentials .edu-top-rule-line {
+  width: 100%;
+  height: 1px;
+  background: rgba(22, 22, 20, 0.24);
+  transform-origin: left center;
+  transform: scaleX(1);
+}
+
+#credentials .edu-top-rule-node {
+  position: absolute;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 0 3px rgba(255, 104, 37, 0.22);
+}
+
+#credentials .edu-header {
+  margin-bottom: clamp(28px, 3.6vw, 48px);
+}
+
+#credentials .edu-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: none;
+  margin: 0 0 12px;
+  font: 500 12px/1.4 var(--technical);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  overflow-wrap: normal;
+}
+
+#credentials .edu-kicker-code {
+  flex: none;
+  white-space: nowrap;
+  color: var(--accent-signal);
+  font-weight: 600;
+}
+
+#credentials .edu-kicker-rule {
+  flex: none;
+  display: block;
+  width: 34px;
+  height: 1.5px;
+  background: var(--orange);
+  transform-origin: left center;
+}
+
+#credentials #credentials-heading.edu-scan-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.24em;
+  row-gap: 0.04em;
+  margin: 0;
+  padding-block: 0.08em;
+  font-size: clamp(30px, 4.1vw, 64px);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.055em;
+  color: var(--ink-primary);
+}
+
+#credentials .edu-scan-title .name-line {
+  display: inline-block;
+  position: relative;
+  width: fit-content;
+  white-space: nowrap;
+  cursor: crosshair;
+  --start: 60ms;
+  --sweep: 740ms;
+  --curve: cubic-bezier(0.42, 0, 0.16, 1);
+}
+
+#credentials .edu-scan-title .name-line:nth-child(2) {
+  --start: 240ms;
+  --sweep: 680ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #credentials[data-revealed="false"] .edu-top-rule-line {
+    transform: scaleX(0);
+  }
+  #credentials[data-revealed="false"] .edu-kicker {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  #credentials[data-revealed="false"] .edu-kicker-rule {
+    transform: scaleX(0);
+  }
+  #credentials[data-revealed="false"] .edu-scan-title .name-line::before,
+  #credentials[data-revealed="false"] .edu-scan-title .name-solid,
+  #credentials[data-revealed="false"] .edu-scan-title .name-beam {
+    animation: none;
+  }
+  #credentials[data-revealed="false"] .edu-scan-title .name-solid {
+    opacity: 0;
+  }
+
+  #credentials[data-revealed="true"] .edu-top-rule-line {
+    transition: transform 720ms var(--ease-enter);
+    transform: scaleX(1);
+  }
+  #credentials[data-revealed="true"] .edu-kicker {
+    transition: opacity 420ms var(--ease-enter) 90ms, transform 420ms var(--ease-enter) 90ms;
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  #credentials[data-revealed="true"] .edu-kicker-rule {
+    transition: transform 520ms var(--ease-enter) 140ms;
+    transform: scaleX(1);
+  }
+
+  #credentials .edu-scan-title .name-line::before {
+    inset: -0.24em -0.2em;
+    padding: 0.24em 0.2em;
+    -webkit-text-stroke: 1.15px var(--orange);
+    animation: edu-outline var(--sweep) var(--curve) var(--start) backwards;
+  }
+
+  #credentials .edu-scan-title .name-solid {
+    animation: edu-ink var(--sweep) var(--curve) var(--start) backwards;
+  }
+
+  #credentials .edu-scan-title .name-beam {
+    top: -0.1em;
+    bottom: -0.1em;
+    animation: edu-beam var(--sweep) var(--curve) var(--start) backwards;
+  }
+
+  #credentials .edu-scan-title .name-beam::before,
+  #credentials .edu-scan-title .name-line::after {
+    left: 0;
+    width: 1.75px;
+    background: #ff6825;
+    box-shadow: 0 0 8px 1px rgba(255, 104, 37, 0.72), 0 0 18px 2px rgba(255, 104, 37, 0.32);
+  }
+
+  #credentials .edu-scan-title .name-line::after {
+    top: -0.06em;
+    height: 1.12em;
+  }
+
+  #credentials .edu-scan-title .name-beam::after {
+    top: 0;
+    left: -4px;
+    width: 10px;
+    height: 4px;
+    background: #161614;
+    border-bottom: 1.5px solid var(--orange);
+  }
+
+  #credentials .edu-scan-title .name-copper {
+    inset: -0.24em -0.2em;
+    mask-image: linear-gradient(
+      90deg,
+      transparent calc(var(--probe, 0px) + 0.2em - 1.45em),
+      black calc(var(--probe, 0px) + 0.2em - 0.92em),
+      black calc(var(--probe, 0px) + 0.2em + 0.92em),
+      transparent calc(var(--probe, 0px) + 0.2em + 1.45em)
+    );
+  }
+
+  #credentials .edu-scan-title .name-copper::before {
+    inset: 0;
+    padding: 0.24em 0.2em;
+    background-color: #d44d15;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='46' fill='none' stroke='%23591b04' stroke-width='1.55'%3E%3Cpath d='M0 5h16l10 10h22L58 5h26M0 12h13l10 10h14M84 12H62L47 27v9M0 34h20l7-7h5M84 34H62l-6-6V23l6-6h13M0 41h33l6-6M84 41H61l-7-7'/%3E%3Cg fill='%23ffe9bf'%3E%3Ccircle cx='37' cy='22' r='2.5'/%3E%3Ccircle cx='47' cy='36' r='2.5'/%3E%3Ccircle cx='75' cy='17' r='2.5'/%3E%3Ccircle cx='32' cy='27' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 0.76em auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 0.65px #8e2e07;
+  }
+
+  @keyframes edu-outline {
+    0% { clip-path: inset(-26% 108% -26% -14%); opacity: 0; }
+    36% { clip-path: inset(-26% -14% -26% -14%); opacity: 0.92; }
+    82% { opacity: 0.52; }
+    100% { opacity: 0; }
+  }
+  @keyframes edu-ink {
+    0%, 14% { clip-path: inset(-26% 108% -26% -14%); }
+    100% { clip-path: inset(-26% -14% -26% -14%); }
+  }
+  @keyframes edu-beam {
+    0%, 14% { transform: translateX(-3%); opacity: 0; }
+    20%, 84% { opacity: 1; }
+    100% { transform: translateX(104%); opacity: 0; }
+  }
+}
+
+/* --- 2. INTERACTIVE ENGINEERING TIMELINE SPINE --- */
+#credentials .edu-archive {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(36px, 4.5vw, 60px);
+  padding-left: clamp(32px, 4.2vw, 62px);
+}
+
+#credentials .edu-spine {
+  position: absolute;
+  left: 11px;
+  top: 18px;
+  bottom: 24px;
+  width: 2px;
+  pointer-events: none;
+}
+
+#credentials .edu-spine-track {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(22, 22, 20, 0.22) 0 6px,
+    transparent 6px 10px
+  );
+}
+
+#credentials .edu-spine-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--accent-blueprint), var(--orange));
+  transform-origin: top center;
+  transform: scaleY(var(--timeline-progress, 0.25));
+  transition: transform 220ms linear;
+}
+
+#credentials .edu-spine-signal {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orange);
+  border: 1.5px solid var(--bg-paper);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #credentials .edu-archive[data-in-view="true"] .edu-spine-signal {
+    opacity: 1;
+    animation: edu-spine-travel 4.2s var(--ease-enter) infinite;
+  }
+  @keyframes edu-spine-travel {
+    0% { transform: translateY(0); opacity: 0; }
+    12%, 82% { opacity: 0.95; }
+    100% { transform: translateY(340px); opacity: 0; }
+  }
+}
+
+/* Individual Milestone Nodes & Orthogonal PCB Connectors */
+#credentials .edu-milestone {
+  position: relative;
+}
+
+#credentials .edu-node-wrap {
+  position: absolute;
+  left: calc(-1 * clamp(32px, 4.2vw, 62px) + 12px);
+  top: 7px;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+#credentials .edu-node-ring {
+  position: relative;
+  left: -10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(22, 22, 20, 0.34);
+  background: var(--bg-paper);
+  transition: border-color 280ms var(--ease-enter), transform 520ms var(--ease-enter);
+}
+
+#credentials .edu-node-core {
+  position: absolute;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-blueprint);
+  transition: background-color 240ms, transform 280ms var(--ease-enter);
+}
+
+#credentials .edu-milestone[data-active="true"] .edu-node-ring {
+  border-color: var(--orange);
+  transform: rotate(90deg) scale(1.1);
+}
+
+#credentials .edu-milestone[data-active="true"] .edu-node-core {
+  background: var(--orange);
+  transform: scale(1.22);
+}
+
+#credentials .edu-connector {
+  width: 26px;
+  height: 20px;
+  margin-left: -8px;
+  stroke: rgba(22, 22, 20, 0.24);
+  stroke-width: 1.4;
+  transition: stroke 260ms var(--ease-enter);
+}
+
+#credentials .edu-connector path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+#credentials .edu-milestone[data-active="true"] .edu-connector {
+  stroke: var(--orange);
+}
+
+/* --- 3. UNIVERSITY EDUCATION ENTRY & ARCHITECTURAL ILLUSTRATION --- */
+#credentials .edu-university-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: clamp(24px, 3.8vw, 56px);
+  align-items: start;
+  padding-bottom: clamp(28px, 3.5vw, 44px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+#credentials .edu-university-copy,
+#credentials .edu-university-visual {
+  min-width: 0;
+}
+
+#credentials .edu-university-copy {
+  padding-top: 6px;
+}
+
+#credentials .edu-entry-kicker,
+#credentials .edu-archive-divider {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-blueprint);
+}
+
+#credentials .edu-entry-kicker > span:first-child,
+#credentials .edu-archive-divider > span:first-child {
+  color: var(--accent-signal);
+  font-weight: 600;
+}
+
+#credentials .edu-date-display {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 14px;
+  margin-bottom: 18px;
+}
+
+#credentials .edu-date-years {
+  font-size: clamp(26px, 3vw, 44px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  color: var(--ink-primary);
+}
+
+#credentials .edu-date-dash {
+  margin-inline: 0.16em;
+  color: var(--orange);
+}
+
+#credentials .edu-date-qualifier {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px solid rgba(27, 73, 101, 0.34);
+  background: rgba(27, 73, 101, 0.07);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent-blueprint);
+}
+
+#credentials .edu-university-title {
+  margin: 0;
+  font-size: clamp(21px, 2vw, 30px);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.03em;
+  color: var(--ink-primary);
+  text-wrap: balance;
+}
+
+#credentials .edu-university-desc {
+  margin: 14px 0 0;
+  max-width: 52ch;
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.65;
+  color: var(--ink-secondary);
+}
+
+#credentials .edu-tag-list,
+#credentials .credential-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+#credentials .edu-tag-list li,
+#credentials .credential-tag-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+#credentials .edu-tag-dot,
+#credentials .credential-tag-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--orange);
+  flex: none;
+}
+
+/* Isometric Architectural Blueprint Plate */
+.arch-plate {
+  position: relative;
+}
+
+.arch-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 460 / 310;
+  border-radius: 8px;
+  border: 1px solid rgba(22, 22, 20, 0.22);
+  background: var(--bg-sheet);
+  overflow: clip;
+  isolation: isolate;
+  --lens-x: 52%;
+  --lens-y: 48%;
+  transition: border-color 240ms var(--ease-snappy);
+}
+
+.arch-plate[data-active="true"] .arch-stage {
+  border-color: rgba(27, 73, 101, 0.36);
+}
+
+.arch-stage:is(:hover, :focus-within, [data-blueprint="true"]) {
+  border-color: rgba(255, 104, 37, 0.62);
+}
+
+.arch-corners {
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.arch-corners i {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 0 solid rgba(27, 73, 101, 0.45);
+  transition: transform 260ms var(--ease-enter), border-color 220ms;
+}
+
+.arch-corners i:nth-child(1) { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; }
+.arch-corners i:nth-child(2) { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; }
+.arch-corners i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.arch-corners i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+.arch-stage:is(:hover, [data-blueprint="true"]) .arch-corners i {
+  border-color: var(--orange);
+}
+.arch-stage:hover .arch-corners i:nth-child(1) { transform: translate3d(2px, 2px, 0); }
+.arch-stage:hover .arch-corners i:nth-child(2) { transform: translate3d(-2px, 2px, 0); }
+.arch-stage:hover .arch-corners i:nth-child(3) { transform: translate3d(2px, -2px, 0); }
+.arch-stage:hover .arch-corners i:nth-child(4) { transform: translate3d(-2px, -2px, 0); }
+
+.arch-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.arch-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Circular Blueprint Inspection Lens (Hero arm lineage) */
+.arch-layer-blueprint {
+  clip-path: circle(0px at var(--lens-x) var(--lens-y));
+  transition: clip-path 460ms var(--ease-enter);
+  pointer-events: none;
+}
+
+.arch-stage[data-inspect="true"][data-blueprint="false"] .arch-layer-blueprint {
+  transition: none;
+  clip-path: circle(76px at var(--lens-x) var(--lens-y));
+}
+
+.arch-stage[data-blueprint="true"] .arch-layer-blueprint {
+  clip-path: circle(150% at var(--lens-x) var(--lens-y));
+}
+
+.arch-lens-reticle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 152px;
+  height: 152px;
+  border-radius: 50%;
+  border: 1.2px solid rgba(255, 244, 219, 0.85);
+  box-shadow: 0 0 0 1px rgba(255, 104, 37, 0.55);
+  transform: translate3d(calc(var(--lens-x) - 50%), calc(var(--lens-y) - 50%), 0);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 3;
+  transition: opacity 180ms;
+}
+
+.arch-lens-reticle i {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+}
+
+.arch-lens-reticle i::before,
+.arch-lens-reticle i::after {
+  content: "";
+  position: absolute;
+  background: var(--orange);
+}
+.arch-lens-reticle i::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+.arch-lens-reticle i::after { top: 50%; left: 0; right: 0; height: 1px; }
+
+.arch-stage[data-inspect="true"][data-blueprint="false"] .arch-lens-reticle {
+  opacity: 1;
+}
+
+.arch-plate-tag {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  z-index: 5;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(22, 22, 20, 0.16);
+  background: rgba(250, 248, 244, 0.9);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--ink-secondary);
+  pointer-events: none;
+}
+
+.arch-stage[data-blueprint="true"] .arch-plate-tag {
+  border-color: rgba(155, 213, 242, 0.35);
+  background: rgba(13, 35, 51, 0.88);
+  color: #bce4f8;
+}
+
+/* Blueprint / Model Toggle Button (Hero scan-switch lineage, >= 44px touch target) */
+.arch-mode-toggle {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 7px;
+  border: 1px solid rgba(22, 22, 20, 0.32);
+  background: rgba(16, 20, 24, 0.88);
+  color: #fff4db;
+  font: 500 11.5px/1 var(--technical);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  --roll: #fff4db;
+  transition: border-color 200ms var(--ease-snappy), color 200ms var(--ease-snappy), transform 140ms;
+}
+
+.arch-mode-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(158, 223, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(158, 223, 255, 0.16) 1px, transparent 1px),
+    #142f40;
+  background-size: 9px 9px;
+  clip-path: inset(100% 0 0);
+  transition: clip-path 380ms var(--ease-enter);
+}
+
+.arch-mode-toggle:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+.arch-mode-toggle:is(:hover, :focus-visible)::before {
+  clip-path: inset(0);
+}
+
+.arch-mode-toggle[aria-pressed="true"]::before {
+  background: #27180e;
+  clip-path: inset(0);
+}
+
+.arch-mode-toggle:active {
+  transform: scale(0.96);
+}
+
+.arch-mode-toggle .action-trace {
+  left: 10%;
+  width: 80%;
+  bottom: 2px;
+  height: 6px;
+}
+
+.arch-mode-toggle:is(:hover, :focus-visible) .action-window span {
+  transform: translateY(-100%);
+}
+
+.arch-mode-toggle:is(:hover, :focus-visible) .action-trace {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+
+/* 4-Phase Blueprint Construction Choreography */
+@media (prefers-reduced-motion: no-preference) {
+  .arch-plate[data-built="false"] .arch-phase-1,
+  .arch-plate[data-built="false"] .arch-phase-2,
+  .arch-plate[data-built="false"] .arch-phase-3,
+  .arch-plate[data-built="false"] .arch-phase-4 {
+    opacity: 0;
+  }
+  .arch-plate[data-built="false"] .arch-phase-2 { transform: translateY(10px); }
+  .arch-plate[data-built="false"] .arch-phase-3 { transform: translateY(14px); }
+  .arch-plate[data-built="false"] .arch-circuit-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+
+  .arch-plate[data-built="true"] .arch-phase-1 {
+    opacity: 1;
+    transition: opacity 420ms var(--ease-enter) 60ms;
+  }
+  .arch-plate[data-built="true"] .arch-phase-2 {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 520ms var(--ease-enter) 260ms, transform 620ms var(--ease-enter) 260ms;
+  }
+  .arch-plate[data-built="true"] .arch-phase-3 {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 560ms var(--ease-enter) 520ms, transform 680ms var(--ease-enter) 520ms;
+  }
+  .arch-plate[data-built="true"] .arch-phase-4 {
+    opacity: 1;
+    transition: opacity 460ms var(--ease-enter) 860ms;
+  }
+  .arch-plate[data-built="true"] .arch-circuit-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 780ms var(--ease-enter) 680ms;
+  }
+}
+
+/* --- 4. INTERACTIVE IELTS CREDENTIAL DOCUMENT & 0–9 BAND INSTRUMENT --- */
+#credentials .edu-credential-slot {
+  min-width: 0;
+}
+
+.credential-plate {
+  position: relative;
+  border-radius: 8px;
+  border: 1px solid rgba(22, 22, 20, 0.22);
+  background:
+    linear-gradient(rgba(22, 22, 20, 0.032) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, rgba(22, 22, 20, 0.032) 1px, transparent 1px) 0 0 / 22px 22px,
+    #faf8f4;
+  overflow: clip;
+  transform: perspective(1000px) rotateX(var(--cred-rx, 0deg)) rotateY(var(--cred-ry, 0deg));
+  transition: transform 380ms var(--ease-enter), border-color 240ms var(--ease-snappy);
+}
+
+.credential-plate[data-tilting="true"] {
+  transition: border-color 180ms var(--ease-snappy);
+}
+
+.credential-plate[data-active="true"] {
+  border-color: rgba(27, 73, 101, 0.38);
+}
+
+.credential-plate:is(:hover, :focus-within) {
+  border-color: rgba(255, 104, 37, 0.6);
+}
+
+/* Narrow moving light sheen across technical paper */
+.credential-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  background: radial-gradient(
+    340px circle at var(--sheen-x, 50%) var(--sheen-y, 40%),
+    rgba(255, 244, 219, 0.55),
+    transparent 68%
+  );
+  transition: opacity 280ms var(--ease-enter);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .credential-plate:hover .credential-sheen {
+    opacity: 1;
+  }
+}
+
+.credential-corners {
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.credential-corners i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 0 solid rgba(27, 73, 101, 0.36);
+  transition: transform 260ms var(--ease-enter), border-color 220ms;
+}
+
+.credential-corners i:nth-child(1) { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; }
+.credential-corners i:nth-child(2) { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; }
+.credential-corners i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.credential-corners i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+.credential-plate:hover .credential-corners i {
+  border-color: var(--orange);
+}
+.credential-plate:hover .credential-corners i:nth-child(1) { transform: translate3d(3px, 3px, 0); }
+.credential-plate:hover .credential-corners i:nth-child(2) { transform: translate3d(-3px, 3px, 0); }
+.credential-plate:hover .credential-corners i:nth-child(3) { transform: translate3d(3px, -3px, 0); }
+.credential-plate:hover .credential-corners i:nth-child(4) { transform: translate3d(-3px, -3px, 0); }
+
+.credential-plate-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 20px;
+  background: #142f40;
+  color: #fff4db;
+  font-size: 11px;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+.credential-plate-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #d6e9f4;
+}
+
+.credential-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+
+.credential-plate-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.15fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: center;
+  padding: clamp(20px, 2.6vw, 34px);
+}
+
+/* Band Score Instrument */
+.ielts-instrument {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 12px 6px;
+  border-right: 1px solid var(--border-hairline);
+}
+
+.ielts-gauge-svg {
+  display: block;
+  width: 100%;
+  max-width: 268px;
+  height: auto;
+}
+
+.ielts-score-bead {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 260ms var(--ease-enter);
+}
+
+.credential-plate:hover .ielts-score-bead {
+  transform: scale(1.22);
+}
+
+.ielts-score-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: -10px;
+}
+
+.ielts-score-digits {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-size: clamp(46px, 5vw, 72px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ielts-score-dot {
+  color: var(--orange);
+  margin-inline: 0.02em;
+}
+
+.ielts-score-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--accent-blueprint);
+}
+
+/* Credential Text Info */
+.credential-plate-info {
+  min-width: 0;
+}
+
+.credential-plate-index {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--accent-signal);
+}
+
+.credential-plate-title {
+  margin: 0;
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.028em;
+  color: var(--ink-primary);
+  text-wrap: balance;
+}
+
+.credential-plate-desc {
+  margin: 12px 0 0;
+  max-width: 48ch;
+  font-size: clamp(14.5px, 1.15vw, 16.5px);
+  line-height: 1.62;
+  color: var(--ink-secondary);
+}
+
+/* --- 5. RESPONSIVE DESIGN (320px .. 1920px, ZERO OVERFLOW) --- */
+@media (max-width: 959px) {
+  #credentials .edu-university-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .credential-plate-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .ielts-instrument {
+    border-right: 0;
+    border-bottom: 1px solid var(--border-hairline);
+    padding: 4px 0 18px;
+  }
+}
+
+@media (max-width: 720px) {
+  #credentials .edu-archive {
+    padding-left: 26px;
+  }
+  #credentials .edu-spine {
+    left: 7px;
+  }
+  #credentials .edu-node-wrap {
+    left: -18px;
+  }
+  #credentials .edu-connector {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  #credentials #credentials-heading.edu-scan-title {
+    font-size: clamp(26px, 8.2vw, 38px);
+    letter-spacing: -0.045em;
+  }
+  .credential-plate-header {
+    padding: 9px 14px;
+    font-size: 10px;
+  }
+  .credential-plate-grid {
+    padding: 16px;
+  }
+  .arch-plate-tag {
+    font-size: 9px;
+    left: 10px;
+    top: 10px;
+  }
+  .arch-mode-toggle {
+    right: 8px;
+    bottom: 8px;
+    padding: 0 11px;
+    font-size: 10.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #credentials[data-revealed="false"] .edu-top-rule-line,
+  #credentials[data-revealed="false"] .edu-kicker,
+  #credentials[data-revealed="false"] .edu-kicker-rule,
+  #credentials[data-revealed="false"] .edu-scan-title .name-solid {
+    opacity: 1;
+    transform: none;
+  }
+  #credentials .edu-spine-fill {
+    transform: scaleY(1);
+    transition: none;
+  }
+  #credentials .edu-spine-signal {
+    display: none;
+  }
+  .arch-plate *,
+  .credential-plate,
+  .credential-plate * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .credential-plate {
+    transform: none !important;
+  }
+}
