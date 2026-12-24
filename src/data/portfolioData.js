@@ -47,15 +47,28 @@ function createContent(lang) {
         t("Giáo dục robotics", "Robotics education"),
       ],
       workbench: {
-        modes: { obb: "Stick'Em OBB / SAT", pid: "STM32F4 PID Step" },
-        sliders: {
-          kp: t("Kp · Hệ số tỉ lệ", "Kp · Proportional gain"),
-          kd: t("Kd · Hệ số vi phân", "Kd · Derivative gain"),
-          angle: t("Góc xoay (°)", "Rotation (°)"),
-          offset: t("Độ dịch chuyển", "Offset"),
+        modes: {
+          solid: t("Khối đặc", "Solid"),
+          wireframe: t("Khung dây", "Wireframe"),
+          obb: t("Khối đặc", "Solid"),
+          pid: t("Khung dây", "Wireframe"),
         },
-        status: { clear: t("Không va chạm", "Clear"), collision: t("Va chạm", "Collision") },
-        reducedMotionCaption: t("Hình tĩnh theo chế độ giảm chuyển động.", "Static view for reduced motion."),
+        obbLabel: t("Khung OBB", "OBB Bounds"),
+        explodeLabel: t("Tách chi tiết", "Explode"),
+        orbitLabel: t("Góc xoay", "Orbit"),
+        resetLabel: t("Đặt lại", "Reset"),
+        hintDesktop: t(
+          "Kéo để xoay 3D · Trượt để tách cụm khớp Stick'Em",
+          "Drag to orbit 3D · Slide to explode Stick'Em joint"
+        ),
+        hintTouch: t(
+          "Trượt thanh bên dưới để xoay & tách cụm khớp 3D",
+          "Use sliders below to orbit & explode 3D joint"
+        ),
+        reducedMotionNote: t(
+          "Chế độ tĩnh (giảm chuyển động)",
+          "Static schematic (reduced motion)"
+        ),
       },
     },
     works: {

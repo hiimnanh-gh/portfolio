@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUpRight, Copy, Check } from "lucide-react";
+import { ArrowUpRight, Copy, Check } from "lucide-react";
 import Navbar from "./components/Navbar";
+import HeroSection from "./components/HeroSection";
 import CvDialog from "./components/CvDialog";
 import Toast from "./components/Toast";
 import RevealSection from "./components/RevealSection";
@@ -15,29 +16,6 @@ function initialLanguage() {
   } catch {
     return "vi";
   }
-}
-
-function Hero({ hero }) {
-  return (
-    <section id="hero" className="scroll-mt-[68px] py-12 sm:py-20 lg:py-24">
-      <p className="flex items-center gap-3 text-sm font-medium text-forest">
-        <span className="h-2 w-2 shrink-0 rounded-full bg-forest" />{hero.status}
-      </p>
-      <h1 className="my-7 max-w-[24ch] text-[clamp(2rem,5.25vw,4.75rem)] font-semibold leading-[1.15] tracking-[-0.045em]">
-        {hero.headlinePrefix}{" "}
-        <em className="font-serif font-medium tracking-tight text-blueprint">{hero.headlineAccent}</em>{" "}
-        {hero.headlineSuffix}
-      </h1>
-      <p className="max-w-3xl leading-7 text-ink-secondary sm:text-lg sm:leading-8">{hero.lead}</p>
-      <div className="mt-8 flex flex-wrap gap-3 text-sm">
-        <a className="btn-primary" href="#works">{hero.primaryCta}<ArrowDown size={18} /></a>
-        <a className="btn-secondary" href="#contact">{hero.secondaryCta}</a>
-      </div>
-      <ul className="tabular-nums-mono mt-12 flex flex-wrap gap-x-8 gap-y-3 text-xs text-ink-muted">
-        {hero.positioningStrip.map((item) => <li key={item}>{item}</li>)}
-      </ul>
-    </section>
-  );
 }
 
 function Section({ id, heading, children }) {
@@ -157,7 +135,11 @@ export default function App() {
         onLanguageChange={(code) => { if (code === "vi" || code === "en") setLang(code); }}
         onOpenCv={() => setIsCvOpen(true)} />
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl scroll-mt-[68px] px-4 [overflow-wrap:anywhere] sm:px-8 lg:px-12">
-        <Hero hero={content.hero} />
+        <HeroSection
+          content={content.hero}
+          cvLabel={content.meta.cvButtonLabel}
+          onOpenCv={() => setIsCvOpen(true)}
+        />
         <Works works={content.works} />
         <Teaching teaching={content.teaching} />
         <Capabilities capabilities={content.capabilities} />
