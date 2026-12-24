@@ -38,7 +38,7 @@ export default function CvDialog({ isOpen, onClose, cvPath, copy }) {
           </button>
         </div>
         {isOpen && (desktop ? (
-          <iframe src={cvPath} title={copy.title} className="my-4 h-[60vh] w-full border border-hairline" />
+          <iframe tabIndex={-1} src={cvPath} title={copy.title} className="my-4 h-[60vh] w-full border border-hairline" />
         ) : (
           <p className="my-5 leading-relaxed text-ink-secondary">{copy.mobilePreviewNote}</p>
         ))}
