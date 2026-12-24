@@ -1,57 +1,589 @@
+/* ============================================================================
+ * Batch 05 — Interactive XY Cable Plotter & Final Footer Colophon
+ * Scoped strictly to .plotter. Preserves Deep Technical Navy #0C1924 palette.
+ * ============================================================================ */
+
 .plotter {
-  background:#0c1924;
-  color:#fff5df;
-  box-shadow:0 0 0 100vmax #0c1924;
-  clip-path:inset(0 -100vmax);
-  padding-top:22px;
+  background: #0c1924;
+  color: #fff5df;
+  box-shadow: 0 0 0 100vmax #0c1924;
+  clip-path: inset(0 -100vmax);
+  padding-top: 24px;
+  padding-bottom: 24px;
 }
-.plotter-head, .plotter-head span, .plotter-bar, .plotter-bar div, .plotter-bar button {
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-.plotter-head,.plotter-bar { justify-content:space-between; }
+
+/* --- 1. ENGINEERING TELEMETRY HEADER --- */
 .plotter-head {
-  font:500 clamp(10px,1vw,14px) var(--technical);
-  text-transform:uppercase;
-  letter-spacing:.06em;
-  padding-bottom:18px;
-  border-bottom:1px solid #92afc44d;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(142, 202, 230, 0.22);
+  font: 500 clamp(10.5px, 0.95vw, 13px) / 1.3 var(--technical);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
-.plotter-head i { width:9px; height:9px; background:#ff7535; border-radius:50%; box-shadow:0 0 14px #ff6925aa; }
-.plotter-head output { color:#ff915c; white-space:pre; }
+
+.plotter-head-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff5df;
+}
+
+.plotter-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 10px rgba(255, 104, 37, 0.72);
+  flex: none;
+}
+
+.plotter[data-playing="true"][data-in-view="true"] .plotter-led {
+  animation: plotter-led-pulse 1.3s ease-in-out infinite;
+}
+
+@keyframes plotter-led-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.52; transform: scale(0.84); }
+}
+
+.plotter-telemetry {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.plotter-state-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(142, 202, 230, 0.32);
+  background: rgba(142, 202, 230, 0.09);
+  color: #bce4f8;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.plotter-state-pill[data-state="down"],
+.plotter-state-pill[data-state="manual"] {
+  border-color: rgba(255, 104, 37, 0.65);
+  background: rgba(255, 104, 37, 0.16);
+  color: #ff9c66;
+}
+
+.plotter-state-pill[data-state="lift"],
+.plotter-state-pill[data-state="calibrate"] {
+  border-color: rgba(255, 244, 219, 0.45);
+  background: rgba(255, 244, 219, 0.09);
+  color: #fff4db;
+}
+
+.plotter-stroke-readout {
+  color: rgba(188, 228, 248, 0.78);
+  white-space: nowrap;
+}
+
+.plotter-coord-readout {
+  color: #ff915c;
+  white-space: pre;
+  font-weight: 600;
+}
+
+/* --- 2. MECHANICAL BED & PEN LIFT STATES --- */
+.plotter-stage {
+  position: relative;
+  overflow: clip;
+  border-bottom: 1px solid rgba(142, 202, 230, 0.22);
+}
+
 .plotter-bed {
-  width:100%;
-  display:block;
-  background:radial-gradient(ellipse at center,#19394e,transparent 72%);
-  user-select:none;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 420;
+  user-select: none;
+  -webkit-user-select: none;
 }
-.plotter[data-manual=true] .plotter-bed { cursor:crosshair; touch-action:none; }
-.plotter-bar { border-top:1px solid #92afc44d; padding:22px 0; }
-.plotter-bar p { font-size:14px; color:#c0d1dc; }
-.plotter-bar button {
-  justify-content:center;
-  border:1px solid #92afc477;
-  padding:0 20px;
-  min-height:46px;
-  border-radius:6px;
-  font-size:14px;
-  font-weight:600;
+
+.plotter[data-manual="true"] .plotter-bed {
+  cursor: crosshair;
+  touch-action: none;
 }
-.plotter-bar button:last-child { color:#101317; background:var(--orange); border-color:transparent; }
-.plotter-bar button:hover { background:#fff5df; color:#0c1924; }
-.plotter-bar button:focus-visible { outline-color:#ffab80; }
-.plotter-bar svg { width:17px; }
-@media(max-width:680px){
-  .plotter-head { gap:4px; padding-bottom:12px; }
-  .plotter-head span { gap:6px; }
-  .plotter-bar { flex-direction:column-reverse; gap:22px; }
-  .plotter-bar div { width:100%; gap:8px; }
-  .plotter-bar button { flex:1; padding:0 5px; font-size:13px; gap:6px; }
-  .plotter-bar p { font-size:12px; }
-  .plotter-bed { height:clamp(186px,50vw,280px); }
+
+.plotter-pen-body {
+  transition: transform 140ms var(--ease-snappy);
+  transform: translateY(0) scale(1);
+}
+
+.plotter-pen-shadow {
+  opacity: 0.44;
+  transition: transform 140ms var(--ease-snappy), opacity 140ms var(--ease-snappy);
+  transform: scale(1);
+}
+
+.plotter-pen-contact {
+  opacity: 0;
+  transform: scale(0.65);
+  transition: opacity 150ms, transform 180ms var(--ease-enter);
+}
+
+/* Pen actively touching the bed */
+[data-pen-state="down"] .plotter-pen-contact,
+[data-pen-state="manual"] .plotter-pen-contact {
+  opacity: 0.9;
+  transform: scale(1.12);
+}
+
+/* Pen lifted while calibrating, travelling between strokes, paused, or ready */
+[data-pen-state="lift"] .plotter-pen-body,
+[data-pen-state="calibrate"] .plotter-pen-body,
+[data-pen-state="paused"] .plotter-pen-body,
+[data-pen-state="ready"] .plotter-pen-body {
+  transform: translateY(-7px) scale(1.06);
+}
+
+[data-pen-state="lift"] .plotter-pen-shadow,
+[data-pen-state="calibrate"] .plotter-pen-shadow,
+[data-pen-state="paused"] .plotter-pen-shadow,
+[data-pen-state="ready"] .plotter-pen-shadow {
+  opacity: 0.24;
+  transform: scale(1.25);
+}
+
+.plotter-empty-prompt {
+  position: absolute;
+  inset: 50% 16px auto 16px;
+  transform: translateY(-50%);
+  margin: 0;
+  text-align: center;
+  font-size: clamp(11px, 1.15vw, 13.5px);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(188, 228, 248, 0.72);
+  pointer-events: none;
+}
+
+/* --- 3. CONTROLS & SKETCH TOOLBAR (>= 44px TOUCH TARGETS) --- */
+.plotter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding: 18px 0;
+}
+
+.plotter-hint {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #b7cad6;
+}
+
+.plotter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.plotter-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 6px;
+  border: 1px solid rgba(142, 202, 230, 0.34);
+  background: rgba(16, 36, 52, 0.72);
+  color: #fff5df;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  --roll: #fff5df;
+  transition:
+    background-color 180ms var(--ease-snappy),
+    border-color 180ms var(--ease-snappy),
+    color 180ms var(--ease-snappy),
+    transform 120ms var(--ease-snappy),
+    opacity 160ms;
+}
+
+.plotter-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.plotter-btn:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.plotter-btn:focus-visible {
+  outline: 2px solid #ff9d69;
+  outline-offset: 2px;
+}
+
+.plotter-btn-primary {
+  background: var(--orange);
+  border-color: transparent;
+  color: #101317;
+  --roll: #101317;
+}
+
+.plotter-btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #fff4db;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 340ms var(--ease-enter);
+}
+
+.plotter-btn-primary:not(:disabled):is(:hover, :focus-visible)::before {
+  clip-path: inset(0);
+}
+
+.plotter-btn-secondary:not(:disabled):is(:hover, :focus-visible),
+.plotter-btn-ghost:not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--orange);
+  background: rgba(255, 104, 37, 0.14);
+  color: #fff5df;
+}
+
+.plotter-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 320ms var(--ease-enter);
+}
+
+.plotter-btn[data-action="replay"]:not(:disabled):is(:hover, :focus-visible) .plotter-btn-icon {
+  transform: rotate(-135deg);
+}
+
+.plotter-btn .action-trace {
+  left: 10%;
+  width: 80%;
+  bottom: 2px;
+  height: 6px;
+}
+
+.plotter-btn:not(:disabled):is(:hover, :focus-visible) .action-window span {
+  transform: translateY(-100%);
+}
+
+.plotter-btn:not(:disabled):is(:hover, :focus-visible) .action-trace {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+
+/* Sketch Tool Group (Swatches & Width Presets) */
+.plotter-sketch-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.plotter-tool-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 7px;
+  border: 1px solid rgba(142, 202, 230, 0.24);
+  background: rgba(8, 20, 30, 0.65);
+}
+
+.plotter-swatch-btn,
+.plotter-width-btn {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 160ms, background-color 160ms, transform 120ms;
+}
+
+.plotter-swatch-btn:hover,
+.plotter-width-btn:hover {
+  background: rgba(142, 202, 230, 0.12);
+}
+
+.plotter-swatch-btn[aria-pressed="true"],
+.plotter-width-btn[aria-pressed="true"] {
+  border-color: var(--orange);
+  background: rgba(255, 104, 37, 0.16);
+}
+
+.plotter-swatch-btn:focus-visible,
+.plotter-width-btn:focus-visible {
+  outline: 2px solid #ff9d69;
+  outline-offset: 1px;
+}
+
+.plotter-swatch-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(12, 25, 36, 0.65);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.plotter-width-sample {
+  display: block;
+  width: 20px;
+  border-radius: 999px;
+  background: #fff5df;
+}
+
+/* --- 4. FINAL FOOTER COLOPHON & RETURN-TO-ORIGIN LINK --- */
+.plotter-colophon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(142, 202, 230, 0.16);
+}
+
+.plotter-colophon-id {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #b7cad6;
+}
+
+.plotter-na-mark {
+  color: var(--orange);
+  flex: none;
+}
+
+.plotter-colophon-sep {
+  color: rgba(142, 202, 230, 0.42);
+}
+
+.plotter-colophon-year {
+  font-size: 12px;
+  color: rgba(188, 228, 248, 0.78);
+}
+
+.plotter-origin-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 6px;
+  color: #fff5df;
+  font: 500 12px / 1 var(--technical);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  --roll: var(--orange);
+  transition: color 180ms var(--ease-snappy);
+}
+
+.plotter-origin-link:is(:hover, :focus-visible) {
+  color: var(--orange);
+}
+
+.plotter-origin-link:focus-visible {
+  outline: 2px solid #ff9d69;
+  outline-offset: 2px;
+}
+
+.plotter-origin-link .origin-brackets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.plotter-origin-link .origin-brackets i {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 6px;
+  border: 0 solid rgba(142, 202, 230, 0.36);
+  transition: transform 240ms var(--ease-enter), border-color 200ms;
+}
+
+.plotter-origin-link .origin-brackets i:first-child {
+  left: 0;
+  border-left-width: 1.5px;
+  border-top-width: 1.5px;
+  border-bottom-width: 1.5px;
+}
+
+.plotter-origin-link .origin-brackets i:last-child {
+  right: 0;
+  border-right-width: 1.5px;
+  border-top-width: 1.5px;
+  border-bottom-width: 1.5px;
+}
+
+.plotter-origin-link:is(:hover, :focus-visible) .origin-brackets i {
+  border-color: var(--orange);
+}
+.plotter-origin-link:is(:hover, :focus-visible) .origin-brackets i:first-child {
+  transform: translateX(3px);
+}
+.plotter-origin-link:is(:hover, :focus-visible) .origin-brackets i:last-child {
+  transform: translateX(-3px);
+}
+
+.plotter-origin-link .origin-icon-box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  overflow: hidden;
+  color: var(--orange);
+}
+
+.plotter-origin-link .origin-code,
+.plotter-origin-link .origin-arrow {
+  grid-area: 1 / 1;
+  transition: transform 320ms var(--ease-enter), opacity 220ms;
+}
+
+.plotter-origin-link .origin-arrow {
+  transform: translateY(120%);
+  opacity: 0;
+}
+
+.plotter-origin-link:is(:hover, :focus-visible) .origin-code {
+  transform: translateY(-120%);
+  opacity: 0;
+}
+
+.plotter-origin-link:is(:hover, :focus-visible) .origin-arrow {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.plotter-origin-link .action-trace {
+  left: 14px;
+  width: calc(100% - 28px);
+  bottom: 4px;
+  height: 6px;
+}
+
+.plotter-origin-link:is(:hover, :focus-visible) .action-window span {
+  transform: translateY(-100%);
+}
+
+.plotter-origin-link:is(:hover, :focus-visible) .action-trace {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+
+/* --- 5. RESPONSIVE ADJUSTMENTS (320px .. 1920px, ZERO DISTORTION / ZERO OVERFLOW) --- */
+@media (max-width: 720px) {
+  .plotter {
+    padding-top: 18px;
+    padding-bottom: 20px;
+  }
+
+  .plotter-head {
+    padding-bottom: 12px;
+    font-size: 11px;
+  }
+
+  .plotter-telemetry {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px 10px;
+  }
+
+  .plotter-bar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 14px;
+    padding: 16px 0;
+  }
+
+  .plotter-bar-sketch {
+    flex-direction: column;
+  }
+
+  .plotter-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+
+  .plotter-actions-sketch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plotter-actions-sketch .plotter-btn:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .plotter-btn {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .plotter-sketch-tools {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .plotter-colophon {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 400px) {
+  .plotter-stroke-readout {
+    display: none;
+  }
+
+  .plotter-btn {
+    padding: 0 8px;
+    font-size: 12.5px;
+    gap: 6px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plotter[data-manual=false] .plotter-bar button:first-child { display:none; }
+  .plotter-led,
+  .plotter-pen-body,
+  .plotter-pen-shadow,
+  .plotter-pen-contact,
+  .plotter-btn,
+  .plotter-btn::before,
+  .plotter-btn-icon,
+  .plotter-origin-link .origin-brackets i,
+  .plotter-origin-link .origin-code,
+  .plotter-origin-link .origin-arrow {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -1,8 +1,28 @@
-import { ArrowUpRight, Check, Copy, Download } from "lucide-react";
-import { SectionLink } from "./Navbar";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import ChapterFlow from "./ChapterFlow";
 import RevealSection from "./RevealSection";
+import ScanText from "./ScanText";
 import Plotter from "./Plotter";
+import {
+  CopyEmailButton,
+  DownloadCvButton,
+  GithubSourceButton,
+  ReturnToOriginLink,
+} from "./ContactAction";
+import "./contact.css";
+
+function formatHanoiTime() {
+  try {
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Ho_Chi_Minh",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date());
+  } catch {
+    return "";
+  }
+}
 
 export default function ContactFooter({
   contact,
@@ -11,7 +31,66 @@ export default function ContactFooter({
   copiedEmail,
   onCopyEmail,
 }) {
+  const vi = lang === "vi";
   const cvPath = `/${profileMeta.cvFileName}`;
+
+  const wrapRef = useRef(null);
+  const timeRef = useRef(null);
+  const [revealed, setRevealed] = useState(false);
+  const [inView, setInView] = useState(false);
+
+  // Viewport reveal + offscreen/hidden-tab suspension for lightweight Hanoi clock
+  useEffect(() => {
+    const node = wrapRef.current;
+    if (!node) return undefined;
+
+    let visible = false;
+    let timerId = null;
+
+    function updateClock() {
+      if (timeRef.current) {
+        timeRef.current.textContent = formatHanoiTime();
+      }
+    }
+
+    function stopClock() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function syncClock() {
+      stopClock();
+      if (!visible || document.hidden) return;
+      updateClock();
+      timerId = setInterval(updateClock, 15000);
+    }
+
+    updateClock();
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = Boolean(entry?.isIntersecting);
+        setInView(visible);
+        if (visible) setRevealed(true);
+        syncClock();
+      },
+      { threshold: 0.08 }
+    );
+
+    io.observe(node);
+    document.addEventListener("visibilitychange", syncClock);
+
+    return () => {
+      stopClock();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", syncClock);
+    };
+  }, []);
+
+  // Split email at "@" strictly for clean responsive break hint without altering real copy
+  const [emailUser, emailDomain] = String(profileMeta.email || "").split("@");
 
   return (
     <>
@@ -19,79 +98,121 @@ export default function ContactFooter({
         id="contact"
         showRule={false}
         ariaLabelledBy="contact-heading"
-        className="scroll-mt-[68px] py-12 sm:py-16 lg:py-20"
+        className="contact-stage scroll-mt-[68px]"
       >
-        <div className="return-line">
-          <span>{profileMeta.location[lang]} / UTC+7</span>
-          <SectionLink href="#hero">{lang === "vi" ? "Về đầu trang" : "Back to top"} ↑</SectionLink>
-        </div>
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
-          {/* Left Column — Editorial Invitation */}
-          <div className="min-w-0 lg:col-span-7">
-            <h2
-              id="contact-heading"
-              className="font-sans text-[clamp(2rem,4.2vw,3.35rem)] font-bold leading-[1.12] tracking-[-0.03em] text-ink-primary text-balance"
-            >
-              {contact.heading}
-              <span
-                aria-hidden="true"
-                className="font-serif italic font-medium text-blueprint"
-              >
-                .
-              </span>
-            </h2>
-            <p className="mt-4 max-w-[52ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
-              {contact.lead}
-            </p>
+        <div
+          ref={wrapRef}
+          className="contact-shell"
+          data-revealed={revealed ? "true" : "false"}
+          data-in-view={inView ? "true" : "false"}
+        >
+          {/* Top Technical Registration Rule & Location / Return-to-Origin Bar */}
+          <div className="contact-top-bar">
+            <div className="contact-top-rule" aria-hidden="true">
+              <span className="contact-top-rule-dot" />
+              <span className="contact-top-rule-line" />
+            </div>
+
+            <div className="contact-meta-strip">
+              <p className="contact-location tabular-nums-mono">
+                <span className="contact-chapter-code">04</span>
+                <span aria-hidden="true" className="contact-meta-slash">/</span>
+                <span>{profileMeta.location[lang]}</span>
+                <span aria-hidden="true" className="contact-meta-dot">·</span>
+                <span>UTC+7</span>
+                <time ref={timeRef} className="contact-local-time" />
+              </p>
+
+              <ReturnToOriginLink label={vi ? "Về đầu trang" : "Back to top"} />
+            </div>
           </div>
 
-          {/* Right Column — High-Contrast Tactile Action Sheet */}
-          <div className="min-w-0 lg:col-span-5">
-            <div className="contact-actions rounded-studio-md border border-hairline bg-sheet p-5 sm:p-6">
+          {/* Asymmetric Editorial Contact Composition */}
+          <div className="contact-grid">
+            {/* Left Column — Oversized ScanText Heading & Factual Invitation */}
+            <div className="contact-editorial">
+              <p className="contact-kicker tabular-nums-mono">
+                <span className="contact-kicker-rule" aria-hidden="true" />
+                <span>{vi ? "KẾT NỐI TRỰC TIẾP" : "THE FINAL CONNECTION"}</span>
+              </p>
+
+              <h2 id="contact-heading" className="contact-scan-title">
+                <ScanText text={contact.heading} />
+                <span aria-hidden="true" className="contact-period">
+                  .
+                </span>
+              </h2>
+
+              <p className="contact-lead">{contact.lead}</p>
+
+              <ul
+                className="contact-disciplines tabular-nums-mono"
+                aria-label={vi ? "Lĩnh vực trao đổi" : "Areas of focus"}
+              >
+                <li>{vi ? "Kỹ thuật phần mềm" : "Software engineering"}</li>
+                <li>{vi ? "Hệ nhúng STM32" : "Embedded systems"}</li>
+                <li>{vi ? "Giáo dục Robotics" : "Robotics education"}</li>
+              </ul>
+            </div>
+
+            {/* Right Column — Direct Email Signal & Tactile Conversion Actions */}
+            <div className="contact-channel-panel">
+              <div className="contact-channel-head tabular-nums-mono">
+                <span className="contact-signal-dot" aria-hidden="true" />
+                <span>{vi ? "EMAIL CHÍNH THỨC" : "DIRECT EMAIL"}</span>
+              </div>
+
+              {/* Primary Selectable Email Link with Electrical Signal Hover */}
               <a
                 href={`mailto:${profileMeta.email}`}
-                className="tabular-nums-mono block break-words text-base font-medium text-blueprint underline decoration-blueprint/40 underline-offset-4 transition-colors hover:text-blueprint-hover hover:decoration-blueprint [overflow-wrap:anywhere] sm:text-lg"
+                className="contact-email-link tabular-nums-mono"
               >
-                {profileMeta.email}
+                <span className="contact-email-text">
+                  {emailDomain ? (
+                    <>
+                      {emailUser}@<wbr />
+                      {emailDomain}
+                    </>
+                  ) : (
+                    profileMeta.email
+                  )}
+                </span>
+                <ArrowUpRight size={20} aria-hidden="true" className="contact-email-arrow" />
+
+                <span className="contact-email-circuit" aria-hidden="true">
+                  <svg viewBox="0 0 360 10" preserveAspectRatio="none">
+                    <line
+                      className="email-rail-base"
+                      x1="0"
+                      y1="5"
+                      x2="360"
+                      y2="5"
+                    />
+                    <path
+                      className="email-rail-active"
+                      pathLength="1"
+                      d="M0 5 H280 L286 2 H348 L354 5 H360"
+                    />
+                  </svg>
+                  <span className="email-signal-pulse" />
+                </span>
               </a>
 
-              <div className="mt-5 flex flex-col gap-3 text-sm">
-                <button
-                  type="button"
+              {/* Action Controls — Copy Email, Download CV, GitHub */}
+              <div className="contact-cta-stack">
+                <CopyEmailButton
+                  copied={copiedEmail}
+                  copyLabel={contact.copyEmailLabel}
+                  copiedLabel={contact.copiedLabel}
                   onClick={onCopyEmail}
-                  className="btn-primary min-h-[44px] w-full"
-                >
-                  <span aria-hidden="true" className="relative h-4 w-4 shrink-0">
-                    <Copy
-                      size={16}
-                      className={`absolute inset-0 transition-[transform,opacity] duration-150 ease-[var(--ease-snappy)] motion-reduce:transition-none ${
-                        copiedEmail ? "scale-75 opacity-0" : "scale-100 opacity-100"
-                      }`}
-                    />
-                    <Check
-                      size={16}
-                      className={`absolute inset-0 transition-[transform,opacity] duration-150 ease-[var(--ease-snappy)] motion-reduce:transition-none ${
-                        copiedEmail ? "scale-100 opacity-100" : "scale-75 opacity-0"
-                      }`}
-                    />
-                  </span>
-                  <span>{copiedEmail ? contact.copiedLabel : contact.copyEmailLabel}</span>
-                </button>
+                />
 
-                <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
-                  <a href={cvPath} download className="btn-secondary min-h-[44px]">
-                    <Download size={16} aria-hidden="true" />
-                    <span>{contact.downloadCvLabel}</span>
-                  </a>
-                  <a
+                <div className="contact-cta-pair">
+                  <DownloadCvButton href={cvPath} label={contact.downloadCvLabel} />
+                  <GithubSourceButton
                     href={profileMeta.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-secondary min-h-[44px]"
-                  >
-                    <span>{contact.githubLabel}</span>
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                  </a>
+                    label={contact.githubLabel}
+                  />
                 </div>
               </div>
             </div>
