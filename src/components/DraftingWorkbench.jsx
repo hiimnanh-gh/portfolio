@@ -295,7 +295,7 @@ function createCameraTransform(rotXDeg, rotYDeg, explode, width, height) {
 
   // Pull back smoothly as parts explode so full silhouette stays generously framed
   const camDist = 6.0 + explode * 1.45;
-  const fovScale = Math.min(width, height) * 1.42;
+  const fovScale = Math.min(width, height) * 1.58;
   const cx = width * 0.5;
   const cy = height * 0.51;
 
@@ -844,10 +844,12 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb, pointer)
   if (hovered) drawCallout(ctx, pointer, hovered, width, height);
 }
 
-export default function DraftingWorkbench({ workbench }) {
+export default function DraftingWorkbench({ workbench, phase }) {
   const uid = useId();
-  const [renderMode, setRenderMode] = useState("solid");
-  const [showObb, setShowObb] = useState(false);
+  const [manualMode, setRenderMode] = useState(null);
+  const [manualBounds, setShowObb] = useState(null);
+  const renderMode = manualMode ?? (phase === 1 ? "wireframe" : "solid");
+  const showObb = manualBounds ?? (phase > 0);
 
   const reducedMotion = useSyncExternalStore(
     reducedMotionStore.subscribe,
@@ -917,6 +919,7 @@ export default function DraftingWorkbench({ workbench }) {
       lastFrameRef.current = 0;
     }
 
+    const story = container.closest(".joint-story") ?? container;
     let progress = 0;
     let targetProgress = 0;
     let scrollDirty = true;
@@ -951,8 +954,8 @@ export default function DraftingWorkbench({ workbench }) {
       const base = currentRef.current;
       const view = {
         rotX: base.rotX,
-        rotY: base.rotY + driftRef.current + 28 * progress,
-        explode: Math.min(1, base.explode + 0.42 * progress),
+        rotY: base.rotY + driftRef.current + 72 * progress,
+        explode: Math.min(1, base.explode + 0.74 * Math.pow(Math.sin(Math.PI * progress), 2)),
       };
       drawAssembly3D(ctx, width, height, view, renderModeRef.current, showObbRef.current, hoverRef.current);
       syncReadoutsDom(view);
@@ -984,9 +987,8 @@ export default function DraftingWorkbench({ workbench }) {
       const v = velocityRef.current;
 
       if (scrollDirty) {
-        const rect = canvasWrap.getBoundingClientRect();
-        const start = rect.top + window.scrollY;
-        targetProgress = clamp(window.scrollY / Math.max(1, start + rect.height), 0, 1);
+        const rect = story.getBoundingClientRect();
+        targetProgress = clamp((window.innerHeight * 0.5 - rect.top) / rect.height, 0, 1);
         scrollDirty = false;
       }
       progress += (targetProgress - progress) * (1 - Math.exp(-dt * 12));
@@ -1119,6 +1121,8 @@ export default function DraftingWorkbench({ workbench }) {
   }
 
   function handleReset() {
+    setRenderMode(null);
+    setShowObb(null);
     currentRef.current.rotY += driftRef.current;
     driftRef.current = 0;
     velocityRef.current.x = 0;
@@ -1344,7 +1348,7 @@ export default function DraftingWorkbench({ workbench }) {
           <button
             type="button"
             aria-pressed={showObb}
-            onClick={() => setShowObb((prev) => !prev)}
+            onClick={() => setShowObb(!showObb)}
             className={`tabular-nums-mono inline-flex min-h-[44px] items-center gap-1.5 rounded-studio-sm border px-2.5 text-[11px] font-medium transition-colors sm:min-h-[36px] sm:text-xs ${
               showObb
                 ? "border-signal/45 bg-signal/10 text-signal"

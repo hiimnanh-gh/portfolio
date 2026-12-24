@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
-import ScrollVelocityBand from "./components/ScrollVelocityBand";
+import "./studio.css";
+import ChapterFlow from "./components/ChapterFlow";
 import ProjectsLedger from "./components/ProjectsLedger";
 import TeachingLabSection from "./components/TeachingLabSection";
 import TechMatrixSection from "./components/TechMatrixSection";
@@ -72,37 +73,46 @@ export default function App() {
       <Navbar content={content} profileMeta={PROFILE_META} lang={lang}
         onLanguageChange={(code) => { if (code === "vi" || code === "en") setLang(code); }}
         onOpenCv={() => setIsCvOpen(true)} />
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl scroll-mt-[68px] px-4 [overflow-wrap:anywhere] sm:px-8 lg:px-12">
+      <main id="main-content" tabIndex={-1} className="studio-main scroll-mt-[68px] [overflow-wrap:anywhere]">
         <HeroSection
           content={content.hero}
+          lang={lang}
+          name={PROFILE_META.fullName}
           cvLabel={content.meta.cvButtonLabel}
           onOpenCv={() => setIsCvOpen(true)}
         />
-        <ScrollVelocityBand lang={lang} />
-        <ProjectsLedger
-          works={content.works}
-          onSelectProject={(project, meta) =>
-            setSelectedProjectState({ id: project.id, indexLabel: meta?.indexLabel ?? null })
-          }
-        />
-        <TeachingLabSection teaching={content.teaching} />
-        <TechMatrixSection
-          capabilities={content.capabilities}
-          credentials={content.credentials}
-        />
-        <ContactFooter
-          contact={content.contact}
-          profileMeta={PROFILE_META}
-          lang={lang}
-          copiedEmail={copiedEmail}
-          onCopyEmail={() =>
-            copyToClipboard(
-              PROFILE_META.email,
-              content.contact.emailCopiedToast,
-              content.contact.copyFailedToast
-            )
-          }
-        />
+        <div className="studio-body">
+          <ChapterFlow chapter={1} />
+          <ProjectsLedger
+            works={content.works}
+            workbench={content.hero.workbench}
+            onSelectProject={(project, meta) =>
+              setSelectedProjectState({ id: project.id, indexLabel: meta?.indexLabel ?? null })
+            }
+          />
+          <ChapterFlow chapter={2} />
+          <TeachingLabSection teaching={content.teaching} />
+          <ChapterFlow chapter={3} />
+          <TechMatrixSection
+            lead={content.hero.lead}
+            capabilities={content.capabilities}
+            credentials={content.credentials}
+          />
+          <ChapterFlow chapter={4} />
+          <ContactFooter
+            contact={content.contact}
+            profileMeta={PROFILE_META}
+            lang={lang}
+            copiedEmail={copiedEmail}
+            onCopyEmail={() =>
+              copyToClipboard(
+                PROFILE_META.email,
+                content.contact.emailCopiedToast,
+                content.contact.copyFailedToast
+              )
+            }
+          />
+        </div>
       </main>
       <ProjectDrawer
         project={selectedProject}

@@ -1,9 +1,11 @@
+import SkillScope from "./SkillScope";
 import RevealSection from "./RevealSection";
 
-export default function TechMatrixSection({ capabilities, credentials }) {
+export default function TechMatrixSection({ capabilities, credentials, lead }) {
   return (
     <RevealSection
       id="capabilities"
+      showRule={false}
       ariaLabelledBy="capabilities-heading"
       className="scroll-mt-[68px] py-12 sm:py-16 lg:py-20"
     >
@@ -15,38 +17,9 @@ export default function TechMatrixSection({ capabilities, credentials }) {
         >
           {capabilities.heading}
         </h2>
+        <p className="profile-lead">{lead}</p>
 
-        <div className="mt-8 divide-y divide-hairline border-b border-t border-hairline">
-          {capabilities.groups.map((group, index) => (
-            <div
-              key={group.id}
-              className="grid grid-cols-1 gap-3 py-5 md:grid-cols-12 md:items-baseline md:gap-8"
-            >
-              <div className="flex min-w-0 items-baseline gap-3.5 md:col-span-5">
-                <span
-                  aria-hidden="true"
-                  className="tabular-nums-mono shrink-0 text-xs font-medium text-blueprint"
-                >
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <h3 className="text-base font-semibold text-ink-primary sm:text-lg">
-                  {group.title}
-                </h3>
-              </div>
-
-              <ul className="flex min-w-0 flex-wrap items-center gap-2 md:col-span-7">
-                {group.skills.map((skill) => (
-                  <li
-                    key={skill}
-                    className="tabular-nums-mono rounded-studio-sm border border-hairline bg-sheet px-2.5 py-1 text-xs text-ink-primary"
-                  >
-                    {skill}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+        <SkillScope groups={capabilities.groups} />
       </div>
 
       {/* Credentials — Horizontal Drafting Strip (no rounded card boxes) */}

@@ -8,7 +8,7 @@ export default function RevealSection({
   ariaLabelledBy,
   children,
 }) {
-  const { ref, isVisible } = useRevealOnce();
+  const { ref, isVisible } = useRevealOnce({ threshold: 0, rootMargin: "160px 0px" });
 
   return (
     <Tag ref={ref} id={id} className={className} aria-labelledby={ariaLabelledBy}>

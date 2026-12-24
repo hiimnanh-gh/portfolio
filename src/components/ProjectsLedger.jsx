@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, Lock } from "lucide-react";
+import { ArrowUpRight, LayoutGrid, List } from "lucide-react";
+import ProjectPrint from "./ProjectPrint";
 import RevealSection from "./RevealSection";
 
 const previewQuery = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (min-width: 640px)";
@@ -168,7 +169,78 @@ function LedgerPreview({ rows }) {
   );
 }
 
-export default function ProjectsLedger({ works, onSelectProject }) {
+const DraftingWorkbench = lazy(() => import("./DraftingWorkbench"));
+
+function JointSequence({ project, workbench, vi, label, onInspect }) {
+  const sequence = useRef(null);
+  const [phase, setPhase] = useState(0);
+  function selectStep(index) {
+    setPhase(index);
+    const viewer = sequence.current.querySelector(".joint-frame");
+    const box = viewer.getBoundingClientRect();
+    if (box.bottom < 180 || box.top > innerHeight - 180) {
+      viewer.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+  }
+  const titles = vi
+    ? ["Lắp ráp", "Hộp bao", "Va chạm"]
+    : ["Assembly", "Bounds", "Collision"];
+
+  useEffect(() => {
+    const stage = sequence.current;
+    const media = matchMedia("(min-width: 960px) and (min-height: 740px) and (prefers-reduced-motion: no-preference)");
+    let observer;
+    function sync() {
+      observer?.disconnect();
+      if (!media.matches) return;
+      const middle = Math.floor((innerHeight - 4) / 2);
+      observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setPhase(Number(entry.target.dataset.step));
+        }
+      }, { rootMargin: `-${middle}px 0px` });
+      stage.querySelectorAll("[data-step]").forEach(node => observer.observe(node));
+    }
+    sync();
+    window.addEventListener("resize", sync);
+    media.addEventListener("change", sync);
+    return () => {
+      observer?.disconnect();
+      media.removeEventListener("change", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, []);
+
+  return (
+    <article className="joint-story" ref={sequence}>
+      <div className="joint-frame">
+        <div className="chapter-tag"><span>00 / Stick’Em</span> <span>3D · TypeScript · SAT</span></div>
+        <Suspense fallback={<div className="aspect-square surface-drafting-grid" aria-busy="true" />}>
+          <DraftingWorkbench workbench={workbench} phase={phase} />
+        </Suspense>
+      </div>
+      <div className="joint-script">
+        <h3>{project.title}</h3>
+        <p>{project.summary}</p>
+        {project.architecture.map((point, i) => (
+          <div key={i} data-step={i} className="joint-step">
+            <button type="button" aria-pressed={phase === i} onClick={() => selectStep(i)}>
+              <span>0{i + 1}</span>{titles[i]}
+            </button>
+            <p>{point}</p>
+            {i === 2 && <code>{project.equation.formula}</code>}
+          </div>
+        ))}
+        <button type="button" className="btn-primary" onClick={onInspect}>
+          {label} <ArrowUpRight size={18} />
+        </button>
+      </div>
+    </article>
+  );
+}
+
+export default function ProjectsLedger({ works, onSelectProject, workbench }) {
+  const [grid, setGrid] = useState(true);
   const [activeFilter, setActiveFilter] = useState("all");
 
   const rows = useRef(null);
@@ -245,11 +317,12 @@ export default function ProjectsLedger({ works, onSelectProject }) {
   return (
     <RevealSection
       id="works"
+      showRule={false}
       ariaLabelledBy="works-title"
       className="scroll-mt-[68px] py-12 sm:py-16 lg:py-20"
     >
       {/* Section Header */}
-      <div className="max-w-3xl">
+      <div className="works-heading">
         <h2
           id="works-title"
           className="font-sans text-3xl font-bold tracking-[-0.025em] text-ink-primary sm:text-4xl"
@@ -261,143 +334,30 @@ export default function ProjectsLedger({ works, onSelectProject }) {
         </p>
       </div>
 
-      {/* Flagship Showcase — Stick'Em 3D (Full-Width 2-Column Architectural Card) */}
-      <article className="mt-8 overflow-hidden rounded-studio-md border border-hairline bg-sheet lg:mt-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12">
-          {/* Left Architectural Spec Sheet */}
-          <div className="surface-drafting-grid flex flex-col justify-between gap-6 border-b border-hairline bg-recessed/45 p-5 sm:p-6 lg:col-span-5 lg:border-b-0 lg:border-r">
-            <div className="space-y-4">
-              <div className="tabular-nums-mono flex items-center justify-between gap-2 border-b border-hairline pb-3 text-xs">
-                <span className="font-semibold text-signal">00</span>
-                <span className="text-ink-muted">
-                  {categoryLabels[flagship.category] ?? flagship.category}
-                </span>
-              </div>
+      <JointSequence project={flagship} workbench={workbench} vi={isVietnamese}
+        label={flagshipActionLabel}
+        onInspect={() => onSelectProject(flagship, {
+          indexLabel: "00",
+          categoryLabel: categoryLabels[flagship.category] ?? flagship.category,
+        })}
+      />
 
-              {flagship.equation && (
-                <div className="rounded-studio-sm border border-hairline bg-sheet p-3.5">
-                  <p className="text-xs font-medium text-ink-muted">
-                    {works.drawer.equationNote}
-                  </p>
-                  <p className="tabular-nums-mono mt-2 overflow-x-auto text-sm font-medium text-blueprint">
-                    {flagship.equation.formula}
-                  </p>
-                  <dl className="mt-3 space-y-1 border-t border-hairline pt-2.5 text-xs">
-                    {flagship.equation.legend.map(({ symbol, label }) => (
-                      <div key={symbol} className="flex items-baseline gap-2">
-                        <dt className="tabular-nums-mono shrink-0 font-semibold text-ink-primary">
-                          {symbol}
-                        </dt>
-                        <dd className="text-ink-secondary">{label}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              )}
-            </div>
-
-            <ul className="flex flex-wrap gap-1.5">
-              {flagship.stack.map((tech) => (
-                <li
-                  key={tech}
-                  className="tabular-nums-mono rounded-studio-sm border border-hairline bg-sheet px-2.5 py-1 text-xs text-ink-primary"
-                >
-                  {tech}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Right Narrative & Case Study CTA */}
-          <div className="flex flex-col justify-between gap-6 p-5 sm:p-7 lg:col-span-7 lg:p-8">
-            <div>
-              <h3 className="text-2xl font-bold tracking-[-0.02em] text-ink-primary sm:text-[1.75rem]">
-                {flagship.title}
-              </h3>
-              <p className="mt-3 text-base leading-relaxed text-ink-secondary">
-                {flagship.summary}
-              </p>
-
-              <ol className="mt-5 space-y-2.5">
-                {flagship.architecture.map((item, idx) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-3 text-sm leading-relaxed text-ink-secondary"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="tabular-nums-mono mt-0.5 shrink-0 text-xs font-medium text-blueprint"
-                    >
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ol>
-
-              {flagship.equation?.note && (
-                <p className="mt-5 border-l-2 border-blueprint/40 pl-3.5 text-sm leading-relaxed text-ink-muted">
-                  {flagship.equation.note}
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 border-t border-hairline pt-5 text-sm">
-              <button
-                type="button"
-                className="btn-primary min-h-[44px]"
-                onClick={() =>
-                  onSelectProject(flagship, {
-                    indexLabel: "00",
-                    categoryLabel: categoryLabels[flagship.category] ?? flagship.category,
-                  })
-                }
-              >
-                {flagshipActionLabel}
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </button>
-
-              {flagship.liveUrl && (
-                <a
-                  href={flagship.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-secondary min-h-[44px]"
-                >
-                  {works.drawer.openDemo}
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              )}
-
-              {flagship.repoUrl && (
-                <a
-                  href={flagship.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-secondary min-h-[44px]"
-                >
-                  {works.drawer.viewRepo}
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              )}
-
-              {!flagship.repoUrl && !flagship.liveUrl && flagship.visibilityNote && (
-                <p className="inline-flex items-center gap-2 text-xs text-ink-muted">
-                  <Lock size={14} aria-hidden="true" className="shrink-0" />
-                  <span>{flagship.visibilityNote}</span>
-                </p>
-              )}
-            </div>
-          </div>
+      <div className="project-view">
+        <h3>{isVietnamese ? "Danh mục dự án" : "Project index"}</h3>
+        <div role="group" aria-label={isVietnamese ? "Cách hiển thị" : "View"}>
+          <button type="button" aria-pressed={grid} aria-label={isVietnamese ? "Lưới" : "Grid"} onClick={() => setGrid(true)}>
+            <LayoutGrid size={18} />
+          </button>
+          <button type="button" aria-pressed={!grid} aria-label={isVietnamese ? "Danh sách" : "List"} onClick={() => setGrid(false)}>
+            <List size={19} />
+          </button>
         </div>
-      </article>
-
-      {/* Filter Bar with 0KB Compositor-Only Sliding Active Indicator */}
+      </div>
       <div
         ref={filterListRef}
         role="group"
         aria-label={works.heading}
-        className="relative mt-10 flex flex-wrap items-center gap-1 border-b border-hairline"
+        className="relative mt-4 flex flex-wrap items-center gap-1 border-b border-hairline"
       >
         {works.filters.map((filter) => {
           const isActive = activeFilter === filter.id;
@@ -430,10 +390,10 @@ export default function ProjectsLedger({ works, onSelectProject }) {
       </div>
 
       {/* Engineering Index Ledger */}
-      {previewEnabled && <LedgerPreview rows={rows} />}
-      <div ref={rows} className="divide-y divide-hairline border-b border-hairline">
-        {ledgerItems.map((item, idx) => {
-          const indexLabel = String(idx + 1).padStart(2, "0");
+      {!grid && previewEnabled && <LedgerPreview rows={rows} />}
+      <div ref={rows} className={grid ? "project-grid" : "divide-y divide-hairline border-b border-hairline"}>
+        {ledgerItems.map((item) => {
+          const indexLabel = String(works.items.indexOf(item) + 1).padStart(2, "0");
           const categoryLabel = categoryLabels[item.category] ?? item.category;
 
           return (
@@ -442,6 +402,15 @@ export default function ProjectsLedger({ works, onSelectProject }) {
               data-project={item.id}
               className="group relative isolate px-2 py-5 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-studio-sm before:bg-sheet before:opacity-0 before:transition-opacity before:duration-150 sm:px-4 [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100 motion-reduce:before:transition-none"
             >
+              {grid && (
+                <div className="project-graphic" aria-hidden="true">
+                  <span>{captions[item.id][1]}</span>
+                  {item.id !== "stickem" ? <ProjectPrint id={item.id} /> : <svg viewBox="0 20 280 155" stroke="currentColor" fill="none"
+                    className="font-mono text-[10px] [&_text]:fill-current [&_text]:stroke-none">
+                    {diagrams[item.id]}
+                  </svg>}
+                </div>
+              )}
               <div className="grid grid-cols-[auto_1fr_auto] items-start gap-4 sm:items-center sm:gap-6">
                 <span
                   aria-hidden="true"

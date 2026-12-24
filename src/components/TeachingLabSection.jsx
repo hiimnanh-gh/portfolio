@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import SensorLab from "./SensorLab";
 import RevealSection from "./RevealSection";
 
 const STAGE_CODES = ["L01", "L02", "L03"];
@@ -215,6 +216,38 @@ function ProgressColumnSchematic({ activeStage, levels }) {
   );
 }
 
+function LessonStrip({ index, active }) {
+  return <svg className="lesson-strip" data-active={active} viewBox="0 0 440 96" aria-hidden="true"
+    fill="none" stroke="#101e2c" strokeWidth="4" strokeLinejoin="round">
+    {index===0 && <>
+      {["4×","↑","↱","90°"].map((item,i)=>
+        <g key={item} transform={"translate("+(i*66+4)+" 19)"}>
+          <path d="M0 0H54V19H66V39H54V58H0V39H12V19H0Z" fill={i%2?"#ff803e":"#132e40"}/>
+          <text x="31" y="37" textAnchor="middle" fontSize="20" fontWeight="600" fill={i%2?"black":"white"} stroke="none">{item}</text>
+        </g>)}
+      <path d="M288 48H323M312 37L323 48L312 59"/>
+      <path d="M356 80V16H420V80Z" stroke="#c1bbb2"/>
+      <path className="lesson-ink" pathLength="1" d="M356 80V16H420V80Z" stroke="#f5641f" strokeWidth="7"/>
+      <circle cx="356" cy="80" r="8" fill="#fff"/>
+    </>}
+    {index===1 && <>
+      <path d="M6 78H434M390 8V78" strokeWidth="7"/>
+      <path d="M44 55L66 23H129L142 35H180V61H44Z" fill="#fff5e5"/>
+      <path d="M68 22V12H127V22M142 35V21H161V35" fill="#ff732f"/>
+      {[68,110,152].map(x=><g key={x}><circle cx={x} cy="61" r="16" fill="#111e2a"/><circle cx={x} cy="61" r="8" fill="#fff"/></g>)}
+      {[0,1,2,3,4].map(i=><path key={i} className="lesson-ink" pathLength="1" style={{animationDelay:i*.11+"s"}}
+        stroke="#b43c11" d={"M"+(201+i*34)+" 17q"+(18+i*3)+" 24 0 49"}/>)}
+      <path d="M398 10l16 16m-16 2 16 16m-16 2 16 16" strokeWidth="6"/>
+    </>}
+    {index===2 && <>
+      <path strokeWidth="7" d="M22 42V8H416V46M22 68V88H416V70M76 8V50H116M158 88V46H206V8M250 8V48H292M332 88V44H365"/>
+      <path className="lesson-ink" stroke="#fff9e7" strokeWidth="7" pathLength="1" d="M5 56H48V69H136V27H179V65H227V68H311V25H386V58H430"/>
+      <circle cx="8" cy="56" r="6" fill="#fff"/>
+      <path d="M418 46L431 58L418 70" stroke="#fff9e7" strokeWidth="6"/>
+    </>}
+  </svg>;
+}
+
 export default function TeachingLabSection({ teaching }) {
   const [activeStage, setActiveStage] = useState(0);
   const stageRefs = useRef([]);
@@ -223,49 +256,25 @@ export default function TeachingLabSection({ teaching }) {
     const nodes = stageRefs.current.filter(Boolean);
     if (nodes.length === 0) return undefined;
 
-    const visibleStages = new Set();
-
-    const observer = new IntersectionObserver(
-      (entries) => {
+    // Track the original grid rows. A sticky card can stay visible long after
+    // its lesson has passed, so it cannot serve as its own scroll marker.
+    let observer;
+    function observeStages() {
+      observer?.disconnect();
+      const inset = Math.max(0, Math.floor(window.innerHeight / 2) - 2);
+      observer = new IntersectionObserver(entries => {
         for (const entry of entries) {
-          const idx = Number(entry.target.dataset.stageIndex);
-          if (Number.isNaN(idx)) continue;
-          if (entry.isIntersecting) visibleStages.add(idx);
-          else visibleStages.delete(idx);
+          if (entry.isIntersecting) setActiveStage(Number(entry.target.dataset.marker));
         }
-
-        if (visibleStages.size === 0) return;
-
-        const viewportMid = window.innerHeight * 0.5;
-        let closestStage = -1;
-        let minDistance = Infinity;
-
-        for (const idx of visibleStages) {
-          const node = stageRefs.current[idx];
-          if (!node) continue;
-          const rect = node.getBoundingClientRect();
-          const distance = Math.abs(rect.top + rect.height * 0.5 - viewportMid);
-          if (distance < minDistance) {
-            minDistance = distance;
-            closestStage = idx;
-          }
-        }
-
-        if (closestStage !== -1) {
-          setActiveStage(closestStage);
-        }
-      },
-      {
-        rootMargin: "-32% 0px -32% 0px",
-        threshold: [0, 0.25, 0.5],
-      }
-    );
-
-    for (const node of nodes) {
-      observer.observe(node);
+      }, { rootMargin: `-${inset}px 0px` });
+      nodes.forEach(node => observer.observe(node));
     }
-
-    return () => observer.disconnect();
+    observeStages();
+    window.addEventListener("resize", observeStages);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", observeStages);
+    };
   }, [teaching.roadmapLevels]);
 
   function scrollToStage(index) {
@@ -286,9 +295,11 @@ export default function TeachingLabSection({ teaching }) {
   return (
     <RevealSection
       id="teaching"
+      showRule={false}
       ariaLabelledBy="teaching-heading"
       className="scroll-mt-[68px] py-12 sm:py-16 lg:py-20"
     >
+      <SensorLab vi={isVietnamese} />
       <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left Column — Sticky Narrative & Architectural Progress Column */}
         <div className="min-w-0 lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
@@ -353,7 +364,7 @@ export default function TeachingLabSection({ teaching }) {
         </div>
 
         {/* Right Column — Scroll-Choreographed Editorial Stage Blocks */}
-        <div className="min-w-0 space-y-6 lg:col-span-7">
+        <div className="lesson-stack min-w-0 lg:col-span-7">
           {teaching.roadmapLevels.map((level, index) => {
             const isActive = activeStage === index;
             const isCapstone = index === teaching.roadmapLevels.length - 1;
@@ -367,75 +378,81 @@ export default function TeachingLabSection({ teaching }) {
               : "border-l-hairline";
 
             return (
-              <article
-                key={level.id}
-                ref={(node) => {
-                  stageRefs.current[index] = node;
-                }}
-                data-stage-index={index}
-                className={`relative overflow-hidden rounded-studio-md border border-hairline border-l-[3px] bg-sheet p-6 transition-colors duration-200 sm:p-8 lg:min-h-[300px] ${activeBorderClass}`}
-              >
-                {/* Compositor-only left highlight rail */}
+              <Fragment key={level.id}>
                 <span
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-y-0 left-0 w-[3px] origin-top transition-[transform,opacity] duration-200 ease-[var(--ease-enter)] motion-reduce:transition-none ${
-                    isCapstone ? "bg-signal" : "bg-blueprint"
-                  } ${isActive ? "scale-y-100 opacity-100" : "scale-y-50 opacity-0"}`}
+                  data-marker={index}
+                  ref={node => { stageRefs.current[index] = node; }}
+                  style={{ gridArea: `${index + 1} / 1` }}
                 />
+                <article
+                  data-stage-index={index}
+                  style={{ "--stage": index, gridArea: `${index + 1} / 1` }}
+                  className={`relative overflow-hidden rounded-studio-md border border-hairline border-l-[3px] bg-sheet p-6 transition-colors duration-200 sm:p-8 lg:min-h-[300px] ${activeBorderClass}`}
+                >
+                  {/* Compositor-only left highlight rail */}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-y-0 left-0 w-[3px] origin-top transition-[transform,opacity] duration-200 ease-[var(--ease-enter)] motion-reduce:transition-none ${
+                      isCapstone ? "bg-signal" : "bg-blueprint"
+                    } ${isActive ? "scale-y-100 opacity-100" : "scale-y-50 opacity-0"}`}
+                  />
 
-                <div className="flex h-full flex-col justify-between gap-6">
-                  <div>
-                    <div className="tabular-nums-mono flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3 text-xs">
-                      <span
-                        className={`font-semibold ${
-                          isCapstone ? "text-signal" : "text-blueprint"
-                        }`}
-                      >
-                        {`${stageCode} · ${String(index + 1).padStart(2, "0")}`}
-                      </span>
-                      <span
-                        className={`inline-flex items-center gap-1.5 text-[11px] font-medium ${
-                          isActive
-                            ? isCapstone
-                              ? "text-signal"
-                              : "text-blueprint"
-                            : "text-ink-muted"
-                        }`}
-                      >
+                  <div className="stage-sheet flex h-full flex-col justify-between gap-6">
+                    <div>
+                      <div className="tabular-nums-mono flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3 text-xs">
                         <span
-                          aria-hidden="true"
-                          className={`h-1.5 w-1.5 rounded-full transition-opacity duration-200 ${
-                            isCapstone ? "bg-signal" : "bg-blueprint"
-                          } ${isActive ? "opacity-100" : "opacity-30"}`}
-                        />
-                        {isActive
-                          ? isVietnamese
-                            ? "Đang theo dõi"
-                            : "Active stage"
-                          : stageCode}
-                      </span>
+                          className={`font-semibold ${
+                            isCapstone ? "text-signal" : "text-blueprint"
+                          }`}
+                        >
+                          {`${stageCode} · ${String(index + 1).padStart(2, "0")}`}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1.5 text-[11px] font-medium ${
+                            isActive
+                              ? isCapstone
+                                ? "text-signal"
+                                : "text-blueprint"
+                              : "text-ink-muted"
+                          }`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`h-1.5 w-1.5 rounded-full transition-opacity duration-200 ${
+                              isCapstone ? "bg-signal" : "bg-blueprint"
+                            } ${isActive ? "opacity-100" : "opacity-30"}`}
+                          />
+                          {isActive
+                            ? isVietnamese
+                              ? "Đang theo dõi"
+                              : "Active stage"
+                            : stageCode}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-5 font-sans text-xl font-bold tracking-[-0.02em] text-ink-primary sm:text-2xl">
+                        {level.title}
+                      </h3>
+                      <p className="mt-3 max-w-[54ch] text-base leading-relaxed text-ink-secondary">
+                        {level.description}
+                      </p>
                     </div>
 
-                    <h3 className="mt-5 font-sans text-xl font-bold tracking-[-0.02em] text-ink-primary sm:text-2xl">
-                      {level.title}
-                    </h3>
-                    <p className="mt-3 max-w-[54ch] text-base leading-relaxed text-ink-secondary">
-                      {level.description}
-                    </p>
+                    <LessonStrip index={index} active={isActive} />
+                    {philosophyPoint && (
+                      <div className="rounded-studio-sm border border-hairline bg-paper/75 p-4">
+                        <p className="tabular-nums-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
+                          {`${principleHeading} // ${String(index + 1).padStart(2, "0")}`}
+                        </p>
+                        <p className="mt-1.5 text-sm leading-relaxed text-ink-primary sm:text-base">
+                          {philosophyPoint}
+                        </p>
+                      </div>
+                    )}
                   </div>
-
-                  {philosophyPoint && (
-                    <div className="rounded-studio-sm border border-hairline bg-paper/75 p-4">
-                      <p className="tabular-nums-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
-                        {`${principleHeading} // ${String(index + 1).padStart(2, "0")}`}
-                      </p>
-                      <p className="mt-1.5 text-sm leading-relaxed text-ink-primary sm:text-base">
-                        {philosophyPoint}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </article>
+                </article>
+              </Fragment>
             );
           })}
         </div>
