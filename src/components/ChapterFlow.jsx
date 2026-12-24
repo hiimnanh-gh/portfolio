@@ -4,9 +4,8 @@ import "./chapter-flow.css";
 const tau = 2 * Math.PI;
 const clamp = n => Math.max(0, Math.min(1, n));
 
-// The colour boundary and copper strands share a centreline. Every coordinate
-// depends on scroll position, so reversing or jumping needs no animation queue.
-function paint(ctx, width, height, progress, chapter, colour) {
+// Scroll positions the chapter. Only the ribbon and its marker oscillate.
+function paint(ctx, width, height, progress, chapter, colour, time) {
   const p = progress * progress * (3 - 2 * progress);
   const direction = chapter % 2 ? 1 : -1;
   const phase = (p - .5) * 3.8 + chapter * 1.17;
@@ -20,10 +19,12 @@ function paint(ctx, width, height, progress, chapter, colour) {
     const x = i / segments;
     const u = direction > 0 ? x : 1-x;
     const wave = u * tau;
-    const y = height * (.69 - .38*p) + amp * (
+    const ripple = .042 * Math.sin(wave*1.25 - time*1.95)
+      + .012 * Math.sin(wave*2.5 + time*3.4);
+    const y = height * (.69 - .38*p + ripple) + amp * (
       .78 * Math.sin(wave + phase) + .21 * Math.cos(wave * 2 - phase)
     );
-    const twist = wave * (chapter === 1 ? 1.45 : 1) - phase * 1.7;
+    const twist = wave * (chapter === 1 ? 1.45 : 1) - phase * 1.7 + .16 * Math.sin(time*1.6 + wave);
     const spread = height * .174 * Math.cos(twist);
     const curl = height * .06 * Math.sin(twist);
     spine.push({ x:x*width, y, spread, curl });
@@ -97,30 +98,40 @@ export default function ChapterFlow({ chapter }) {
     const node = ref.current;
     const ctx = node.getContext("2d");
     if (!ctx) return;
-    let frame = 0, visible = false, width, height, last;
+    let frame = 0, visible = false, width, height;
+    let last = 0, time = 0, progress = .5, dirty = true;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const colour = getComputedStyle(node).getPropertyValue("--out").trim();
-    function draw() {
+    function draw(now) {
       frame = 0;
-      if (!visible || !width || !height) return;
-      const progress = reduced.matches ? .5 :
-        clamp((innerHeight - node.getBoundingClientRect().top)/(innerHeight + height - 68));
-      if (last === progress) return;
-      last = progress;
-      paint(ctx,width,height,progress,chapter,colour);
-    }
-    function schedule() {
-      if (visible && !frame) frame = requestAnimationFrame(draw);
-    }
-    function listen() {
-      window.removeEventListener("scroll",schedule);
-      if (visible && !reduced.matches) window.addEventListener("scroll",schedule,{ passive:true });
-      schedule();
+      if (!visible || document.hidden || !width || !height) return;
+      if (!reduced.matches) {
+        frame = requestAnimationFrame(draw);
+        // Cap idle rendering near 30 fps, but respond immediately to scroll.
+        if (!dirty && now - last < 32) return;
+        if (last) time += Math.min(now - last, 80) / 1000;
+        last = now;
+      }
+      if (dirty) {
+        progress = reduced.matches ? .5 :
+          clamp((innerHeight - node.getBoundingClientRect().top)/(innerHeight + height - 68));
+        dirty = false;
+      }
+      paint(ctx,width,height,progress,chapter,colour,reduced.matches ? 0 : time);
     }
     function refresh() {
-      last = undefined;
-      schedule();
+      dirty = true;
+      if (visible && !document.hidden && !frame) frame = requestAnimationFrame(draw);
     }
+    function listen() {
+      window.removeEventListener("scroll",refresh);
+      cancelAnimationFrame(frame);
+      frame = last = 0;
+      if (!visible || document.hidden) return;
+      if (!reduced.matches) window.addEventListener("scroll",refresh,{ passive:true });
+      refresh();
+    }
+    document.addEventListener("visibilitychange",listen);
     document.fonts.addEventListener("loadingdone",refresh);
     const resize = new ResizeObserver(()=>{
       width = node.clientWidth;
@@ -129,13 +140,12 @@ export default function ChapterFlow({ chapter }) {
       node.width = width * ratio;
       node.height = height * ratio;
       ctx.setTransform(ratio,0,0,ratio,0,0);
-      last = undefined;
-      schedule();
+      refresh();
     });
     const observer = new IntersectionObserver(([entry])=>{
       visible = entry.isIntersecting;
       listen();
-    }, {rootMargin:"120px 0px"});
+    }, {rootMargin:"-68px 0px 0px"});
     resize.observe(node);
     observer.observe(node);
     reduced.addEventListener("change",listen);
@@ -145,7 +155,8 @@ export default function ChapterFlow({ chapter }) {
       resize.disconnect();
       document.fonts.removeEventListener("loadingdone",refresh);
       reduced.removeEventListener("change",listen);
-      window.removeEventListener("scroll",schedule);
+      window.removeEventListener("scroll",refresh);
+      document.removeEventListener("visibilitychange",listen);
     };
   },[chapter]);
 

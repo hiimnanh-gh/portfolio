@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDownRight, ArrowDown, Rotate3D, Undo2, Play, Pause, MoveUpRight } from "lucide-react";
+import { ArrowDownRight, ArrowDown, Undo2, Play, Pause, MoveUpRight } from "lucide-react";
+import ScanText from "./ScanText";
+import ActionLabel from "./ActionLabel";
 import { SectionLink } from "./Navbar";
 import "./drive.css";
 
@@ -12,15 +14,15 @@ function ramp(start, end, value) {
 export default function DriveSequence({ vi, children }) {
   const story = useRef(null);
   const [running, setRunning] = useState(false);
+  const [paused, setPaused] = useState(false);
   const motor = useRef(null);
   const launch = useRef(null);
 
   useEffect(() => {
-    motor.current?.(running);
-  }, [running]);
+    motor.current?.(running, paused);
+  }, [running, paused]);
   const display = useRef(null);
   const amount = useRef(null);
-  const dial = useRef(null);
   const reset = useRef(null);
 
   useEffect(() => {
@@ -33,7 +35,6 @@ export default function DriveSequence({ vi, children }) {
     const copy = pin.querySelector(".cover-copy");
     const readout = scene.querySelector("output");
     const slider = amount.current;
-    const rotate = dial.current;
     const restore = reset.current;
     const media = matchMedia("(prefers-reduced-motion: reduce), (max-height: 540px)");
     const abort = new AbortController();
@@ -41,7 +42,9 @@ export default function DriveSequence({ vi, children }) {
     let renderer;
     let frame = 0;
     let observer;
-    let visible = false;
+    let visible = false, inViewport = false;
+    let orbitPaused = false, orbitTime = 0, orbit = 0;
+    let scrollDirty = true;
     let dirty = true;
     let travel, origin, end, width;
     let angle = 0, pitch = 0, override = null;
@@ -51,7 +54,9 @@ export default function DriveSequence({ vi, children }) {
     let lastTime = 0;
     const entry = section.querySelector(".motor-launch");
 
-    function switchPower(value) {
+    function switchPower(value, pause = orbitPaused) {
+      orbitPaused = pause;
+      orbitTime = 0;
       powered = value;
       lastTime = 0;
       schedule();
@@ -87,7 +92,8 @@ export default function DriveSequence({ vi, children }) {
       if (!visible || !renderer) return;
       if (dirty) layout();
       const reduced = media.matches;
-      const progress = reduced ? 1 : clamp((68 - section.getBoundingClientRect().top) / travel);
+      const progress = reduced ? 1 : scrollDirty ? clamp((68 - section.getBoundingClientRect().top) / travel) : lastScroll;
+      scrollDirty = false;
       if (lastScroll !== -1 && progress !== lastScroll) override = null;
       lastScroll = progress;
       const emerge = ramp(.065,.49,progress);
@@ -95,6 +101,17 @@ export default function DriveSequence({ vi, children }) {
       const reveal = ramp(.31,.49,progress);
       const expand = override ?? (reduced ? .72 : ramp(.47,.935,progress));
       const show = progress > .35;
+      // Idle orbit is limited to about 30 fps. Direct input stays responsive.
+      const orbiting = !reduced && !orbitPaused && !drag && progress >= .49;
+      if (orbiting) {
+        schedule();
+        if (!orbitTime) orbitTime = now;
+        const elapsed = now - orbitTime;
+        if (elapsed >= 32) {
+          orbit = (orbit + Math.min(elapsed,100) * Math.PI / 10000) % (2 * Math.PI);
+          orbitTime = now;
+        } else if (previous && progress === previous.progress && expand === previous.expand && !powered) return;
+      } else orbitTime = 0;
       if (powered && show) {
         // One revolution every two seconds. The trace follows rotor angle.
         if (lastTime) rotation = (rotation + Math.PI * Math.min(100, now - lastTime) / 1000) % (Math.PI * 2);
@@ -108,11 +125,15 @@ export default function DriveSequence({ vi, children }) {
       const x = origin.x + (end.x-origin.x)*emerge;
       const y = origin.y + (end.y-origin.y)*emerge;
       const scale = origin.size / width + (1 - origin.size / width)*emerge;
-      const yaw = .38 + .49*emerge + .26*expand + angle;
+      const yaw = .38 + .49*emerge + .26*expand + angle + orbit*emerge;
       const tilt = .32 + .21*emerge + pitch;
-      const key = [progress,expand,angle,pitch,width,x,y,reduced,rotation].join(":");
-      if (key === previous) return;
-      previous = key;
+      const draw = () => renderer.draw(yaw, tilt, progress * 5.2 + expand * 2.6 + rotation, expand);
+      // Rotation alone needs a GPU draw, without rewriting the controls.
+      if (previous && previous.progress === progress && previous.expand === expand) {
+        draw();
+        return;
+      }
+      previous = { progress, expand };
 
       scene.inert = !show;
       entry.inert = show;
@@ -130,17 +151,21 @@ export default function DriveSequence({ vi, children }) {
       surface.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${scale})`;
       const resolution = Math.min(1440, Math.max(192, Math.ceil(width*scale*Math.min(devicePixelRatio,1.65)/192)*192));
       if (surface.width !== resolution) surface.width = surface.height = resolution;
-      renderer.draw(yaw, tilt, progress * 5.2 + expand * 2.6 + rotation, expand);
+      draw();
       const pct = Math.round(expand * 100);
       if (slider.valueAsNumber !== pct) slider.value = pct;
       if (readout.textContent !== pct + "%") readout.textContent = pct + "%";
-      rotate.value = Math.round(angle * 180 / Math.PI);
     }
 
     function schedule() {
       if (!frame && visible) frame = requestAnimationFrame(render);
     }
+    function onScroll() {
+      scrollDirty = true;
+      schedule();
+    }
     function resize() {
+      scrollDirty = true;
       dirty = true;
       previous = null;
       schedule();
@@ -148,20 +173,21 @@ export default function DriveSequence({ vi, children }) {
     function suspend() {
       cancelAnimationFrame(frame);
       frame = 0;
-      window.removeEventListener("scroll", schedule);
+      orbitTime = lastTime = 0;
+      window.removeEventListener("scroll", onScroll);
     }
     function configure() {
       suspend();
       override = null;
       switchPower(false);
       setRunning(false);
-      angle = pitch = 0;
-      if (visible && !media.matches) window.addEventListener("scroll", schedule, { passive:true });
+      angle = pitch = orbit = 0;
+      if (visible && !media.matches) window.addEventListener("scroll", onScroll, { passive:true });
       resize();
     }
     function unavailable() {
       suspend();
-      visible = false;
+      inViewport = visible = false;
       powered = false;
       section.dataset.drive = "fallback";
       scene.inert = true;
@@ -185,9 +211,9 @@ export default function DriveSequence({ vi, children }) {
           window.scrollTo({ top: destination, behavior: media.matches ? "instant" : "smooth" });
         };
         slider.addEventListener("input", () => { override = slider.valueAsNumber / 100; schedule(); }, { signal });
-        rotate.addEventListener("input", () => { angle = rotate.valueAsNumber * Math.PI / 180; schedule(); }, { signal });
         restore.addEventListener("click", () => {
-          angle = pitch = rotation = 0;
+          angle = pitch = rotation = orbit = 0;
+          previous = null;
           setRunning(false);
           override = 0;
           schedule();
@@ -204,20 +230,24 @@ export default function DriveSequence({ vi, children }) {
           pitch = Math.max(-1.3,Math.min(.85,drag.pitch+(e.clientY-drag.y)*.009));
           schedule();
         }, { signal });
-        surface.addEventListener("lostpointercapture", () => { drag = null; }, { signal });
+        surface.addEventListener("lostpointercapture", () => { drag = null; schedule(); }, { signal });
         surface.addEventListener("webglcontextlost", () => {
           observer?.disconnect();
           unavailable();
         }, { signal });
-        observer = new IntersectionObserver(([observation]) => {
-          visible = observation.isIntersecting;
-          lastTime = 0;
-          if (visible) {
-            if (!media.matches) window.addEventListener("scroll", schedule, { passive:true });
-            resize();
-          } else suspend();
-        });
-        observer.observe(pin);
+        function syncVisibility() {
+          visible = inViewport && !document.hidden;
+          scene.toggleAttribute("data-visible", visible);
+          if (!visible) return suspend();
+          if (!media.matches) window.addEventListener("scroll", onScroll, { passive:true });
+          resize();
+        }
+        observer = new IntersectionObserver(entries => {
+          inViewport = entries[entries.length - 1].isIntersecting;
+          syncVisibility();
+        }, { rootMargin:"-68px 0px 0px" });
+        observer.observe(scene);
+        document.addEventListener("visibilitychange",syncVisibility,{ signal });
         media.addEventListener("change",configure,{ signal });
         window.addEventListener("resize",resize,{ signal });
         document.fonts.ready.then(() => { if (!signal.aborted) resize(); });
@@ -235,13 +265,24 @@ export default function DriveSequence({ vi, children }) {
     };
   }, []);
 
+  const orbitLabel = paused
+    ? (vi ? "Tiếp tục tự xoay" : "Resume auto-rotation")
+    : (vi ? "Tạm dừng tự xoay" : "Pause auto-rotation");
   return (
     <section ref={story} id="hero" className="drive-story" aria-labelledby="hero-heading">
       <div className="drive-pin">
         {children}
         <button type="button" className="motor-launch" onClick={() => launch.current?.()}>
           <span className="rotor-target" aria-hidden="true" />
-          <span className="launch-label"><b>3D</b> <span>{vi ? "Khám phá" : "Inspect"}</span> <MoveUpRight size={14} /></span>
+          <svg className="rotor-lock" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <path d="M5 23V5H23M77 5H95V23M95 77V95H77M23 95H5V77"/>
+            <path d="M50 0V12M50 88V100M0 50H12M88 50H100"/>
+          </svg>
+          <span className="launch-label">
+            <b>3D</b>
+            <ActionLabel>{vi ? "Khám phá" : "Inspect"}</ActionLabel>
+            <MoveUpRight size={14} aria-hidden="true" />
+          </span>
         </button>
         <button className="cover-index" type="button" onClick={() => launch.current?.()}>
           <ArrowDown size={16} /> {vi ? "Cuộn để tách lớp" : "Scroll to disassemble"}
@@ -260,7 +301,10 @@ export default function DriveSequence({ vi, children }) {
           <canvas className="drive-object" role="img" aria-label={vi ? "Mô hình động cơ điện 3D" : "3D electric motor model"} />
           <div className="drive-caption">
             <p className="drive-kicker">J.02 <span /> {vi ? "Mô phỏng 3D" : "3D simulation"}</p>
-            <h2>{vi ? <>Bên trong <br/>động cơ</> : <>Inside the <br/>motor</>}<i>.</i></h2>
+            <h2 aria-label={vi ? "Bên trong động cơ" : "Inside the motor"}>
+              <ScanText text={vi ? "Bên trong" : "Inside the"} />{" "}
+              <ScanText text={vi ? "động cơ" : "motor"} last />
+            </h2>
             <p className="drive-description">
               {vi ? "Kéo để xoay động cơ. Tách từng lớp để thấy cuộn dây đồng ôm quanh rôto."
                 : "Drag to rotate the motor. Separate its layers to see the copper windings around the rotor."}
@@ -270,19 +314,21 @@ export default function DriveSequence({ vi, children }) {
                 <span>{vi ? "Tách lớp" : "Explode"} <output>0%</output></span>
                 <input aria-label={vi ? "Mức tách lớp" : "Separation"} ref={amount} type="range" min="0" max="100" defaultValue="0" />
               </label>
-              <button ref={reset} title={vi ? "Lắp lại" : "Assemble"} aria-label={vi ? "Lắp lại" : "Assemble"}><Undo2 size={18} /></button>
+              <button type="button" className="orbit-toggle" title={orbitLabel} aria-label={orbitLabel}
+                onClick={() => setPaused(value => !value)}>
+                {paused ? <Play size={16}/> : <Pause size={16}/>}
+              </button>
+              <button type="button" className="motor-reset" ref={reset} title={vi ? "Lắp lại" : "Assemble"} aria-label={vi ? "Lắp lại" : "Assemble"}><Undo2 size={18} /></button>
             </div>
-            <label className="rotation-control">
-              <Rotate3D size={18} />
-              {vi ? "Góc nhìn" : "Orbit"}
-              <input ref={dial} type="range" min="-180" max="180" defaultValue="0" />
-            </label>
-            <SectionLink href="#works" className="drive-next">Stick’Em 3D <ArrowDownRight size={17}/></SectionLink>
+            <SectionLink href="#works" className="drive-next">
+              <ActionLabel>Stick’Em 3D</ActionLabel>
+              <ArrowDownRight size={17} aria-hidden="true"/>
+            </SectionLink>
           </div>
           <div className="motor-power">
             <button type="button" aria-pressed={running} onClick={() => setRunning(value => !value)}>
               {running ? <Pause size={15} /> : <Play size={15} />}
-              {running ? (vi ? "Dừng" : "Stop") : (vi ? "Chạy động cơ" : "Run motor")}
+              <ActionLabel>{running ? (vi ? "Dừng" : "Stop") : (vi ? "Chạy động cơ" : "Run motor")}</ActionLabel>
             </button>
             <svg viewBox="0 0 110 32" aria-hidden="true">
               <path d="M0 16H110" strokeDasharray="2 3" stroke="#b8d4e562" />

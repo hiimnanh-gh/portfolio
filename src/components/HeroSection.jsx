@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDownRight, FileText, Bot, ScanLine, Image as Photo } from "lucide-react";
+import { ArrowDownRight, FileText, ScanLine, Image as Photo } from "lucide-react";
+import ScanText from "./ScanText";
+import ActionLabel from "./ActionLabel";
 import SignalField from "./SignalField";
 import DriveSequence from "./DriveSequence";
 import { SectionLink } from "./Navbar";
@@ -90,8 +92,10 @@ function ArmStudy({ vi }) {
         </svg>
       </div>
       <button type="button" aria-pressed={blueprint} className="scan-switch" onClick={() => setBlueprint(!blueprint)}>
-        {blueprint ? <Photo size={17} /> : <ScanLine size={18} />}
-        {blueprint ? (vi ? "Ảnh gốc" : "Photo") : (vi ? "Bản vẽ" : "Blueprint")}
+        <span className="scan-icon" aria-hidden="true">
+          {blueprint ? <Photo size={18} /> : <ScanLine size={18} />}
+        </span>
+        <ActionLabel>{blueprint ? (vi ? "Ảnh gốc" : "Photo") : (vi ? "Bản vẽ" : "Blueprint")}</ActionLabel>
       </button>
     </>
   );
@@ -138,15 +142,25 @@ export default function HeroSection({ content, lang, name, cvLabel, onOpenCv }) 
         <div className="cover-copy">
           <p className="availability"><span />{content.status}</p>
           <h1 id="hero-heading" aria-label={name}>
-            <span className="masked-line"><span className="masked-line-inner">{name.slice(0, split)}</span></span>
-            <span className="masked-line" style={{ "--delay": "85ms" }}>
-              <span className="masked-line-inner">{name.slice(split + 1)}<i /></span>
-            </span>
+            <ScanText text={name.slice(0, split)} />
+            <ScanText text={name.slice(split + 1)} last />
           </h1>
           <p className="cover-intro">{content.headlinePrefix} <em>{content.headlineAccent}</em> {content.headlineSuffix}</p>
           <div ref={actions} className="cover-actions">
-            <SectionLink href="#works">{content.primaryCta} <ArrowDownRight size={19} /></SectionLink>
-            <SectionLink href="#sensor-lab" className="try-rover">{vi ? "Thử robot" : "Try the rover"} <Bot size={20} /></SectionLink>
+            <SectionLink href="#works" className="project-action">
+              <ActionLabel>{content.primaryCta}</ActionLabel>
+              <ArrowDownRight size={19} aria-hidden="true" />
+            </SectionLink>
+            <SectionLink href="#sensor-lab" className="try-rover">
+              <ActionLabel>{vi ? "Thử robot" : "Try the rover"}</ActionLabel>
+              <svg className="bot-face" viewBox="0 0 24 24" width="22" height="22" fill="none"
+                stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <path d="M12 8V4H9M2 12v4M22 12v4"/>
+                <rect x="5" y="8" width="14" height="12" rx="3"/>
+                <path className="bot-eyes" d="M10 13v2m4-2v2"/>
+                <path className="bot-signal" d="M15 4q2 0 2 2M16 .5Q21 1 21 6"/>
+              </svg>
+            </SectionLink>
             <button onClick={onOpenCv}>{cvLabel} <FileText size={16} /></button>
           </div>
         </div>

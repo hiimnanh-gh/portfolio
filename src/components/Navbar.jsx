@@ -1,5 +1,29 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, House, Menu, X, Globe2 } from "lucide-react";
+import { ArrowUpRight, Menu, X, Globe2, House, Box, GraduationCap, Cpu, Mail } from "lucide-react";
+
+const chapterIcons = {
+  "#hero": House,
+  "#works": Box,
+  "#teaching": GraduationCap,
+  "#capabilities": Cpu,
+  "#contact": Mail,
+};
+
+function NavLabel({ href, label, index }) {
+  const Icon = chapterIcons[href];
+  return (
+    <span className="nav-label">
+      <span className="nav-index" aria-hidden="true">
+        <b>0{index}</b>
+        <Icon size={16} strokeWidth={2} />
+      </span>
+      <span className="nav-window"><span>{label}</span></span>
+      <svg className="nav-trace" aria-hidden="true" viewBox="0 0 100 8" preserveAspectRatio="none">
+        <path pathLength="1" d="M1 6H16L21 2H79L84 6H99" />
+      </svg>
+    </span>
+  );
+}
 
 export function SectionLink({ href, onNavigate, ...props }) {
   function navigate(event) {
@@ -141,10 +165,10 @@ export default function Navbar({ content, profileMeta, lang, onLanguageChange, o
   }, [mobileMenuOpen]);
 
   const chapters = [{ href: "#hero", label: lang === "vi" ? "Giới thiệu" : "Intro" }, ...meta.nav];
-  const links = meta.nav.map(({ href, label }) => (
+  const links = meta.nav.map(({ href, label }, index) => (
     <SectionLink key={href} href={href} onNavigate={() => setMobileMenuOpen(false)}
       aria-current={activeId === href.slice(1) ? "location" : undefined}>
-      {label}
+      <NavLabel href={href} label={label} index={index + 1} />
     </SectionLink>
   ));
 
@@ -153,19 +177,37 @@ export default function Navbar({ content, profileMeta, lang, onLanguageChange, o
       if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMobileMenuOpen(false);
     }}>
       <div className="mast-row">
-        <SectionLink href="#hero" aria-label={profileMeta.fullName} className="signature" onNavigate={() => setMobileMenuOpen(false)}>
-          <svg viewBox="0 0 66 34" width="54" aria-hidden="true" fill="currentColor">
-            <path d="M1 33 8 1h8l9 19 4-19h8l-7 32h-8L13 14 9 33Zm32 0L50 1h9l6 32h-8l-1-7H45l-4 7Zm15-14h7l-1.5-10Z" fillRule="evenodd" />
+        <SectionLink href="#hero" className="signature" onNavigate={() => setMobileMenuOpen(false)}
+          aria-label={profileMeta.fullName + (lang === "vi" ? " · Về đầu trang" : " · Back to top")}>
+          <svg viewBox="0 0 72 48" width="66" height="44" aria-hidden="true" fill="currentColor">
+            <g className="na-glyph">
+              <path d="M1 40 8 8H17L26 25 30 8H39L32 40H23L14 23 10 40Z"/>
+              <path d="M34 40 55 8H64L71 40H61L57 20 44 40Z"/>
+              <path fill="#fff4db" d="M48 40 53 32H58L59.5 40Z"/>
+            </g>
+            <g className="na-return">
+              <path d="M19 25 36 8 53 25H42L36 19 30 25Z"/>
+              <path fill="#fff4db" d="M26 35 36 25 46 35H39V41H33V35Z"/>
+              <g fill="none" stroke="currentColor" strokeWidth="1.7">
+                <path d="M1 32H11L17 38H22M71 32H61L55 38H50M1 17H11L20 8H24M71 17H61L52 8H48"/>
+                <circle cx="12" cy="24.5" r="2.4"/><circle cx="60" cy="24.5" r="2.4"/>
+              </g>
+            </g>
+            <path className="na-scan" stroke="#fff4db" strokeWidth="1.6" d="M1 1H71"/>
           </svg>
-          <span>Portfolio <b>/</b> 2026</span>
+          <span aria-hidden="true">
+            <span>Portfolio <b>/</b> 2026</span>
+            <span>{lang === "vi" ? "Về đầu trang" : "Back to top"} <b>↑</b></span>
+          </span>
         </SectionLink>
-        <div className="chapter-track" aria-hidden="true">
+        <nav className="chapter-track" aria-label={lang === "vi" ? "Điều hướng chính" : "Main navigation"}>
           {chapters.map(({ href, label }, index) => (
-            <span key={href} data-current={href === "#" + activeId}>
-              <b>0{index}</b> {label}
-            </span>
+            <SectionLink key={href} href={href} aria-current={href === "#" + activeId ? "location" : undefined}
+              onNavigate={() => setMobileMenuOpen(false)}>
+              <NavLabel href={href} label={label} index={index} />
+            </SectionLink>
           ))}
-        </div>
+        </nav>
         <HanoiTime lang={lang} />
         <div className="mast-tools">
           <div role="group" aria-label={meta.langSwitchLabel}>
@@ -176,6 +218,9 @@ export default function Navbar({ content, profileMeta, lang, onLanguageChange, o
             ))}
           </div>
           <a href={profileMeta.githubUrl} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={16} /></a>
+          <button type="button" className="mast-cv" onClick={onOpenCv}>
+            {meta.cvButtonLabel} <ArrowUpRight size={16} />
+          </button>
           <button ref={trigger} className="menu-trigger" aria-expanded={mobileMenuOpen} aria-controls="mobile-nav"
             aria-label={mobileMenuOpen ? meta.menuCloseLabel : meta.menuOpenLabel}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
@@ -183,12 +228,6 @@ export default function Navbar({ content, profileMeta, lang, onLanguageChange, o
           </button>
         </div>
       </div>
-      <nav className="chapter-dock" aria-label={lang === "vi" ? "Điều hướng chính" : "Main navigation"}>
-        <SectionLink href="#hero" aria-current={activeId === "hero" ? "location" : undefined}
-          aria-label={lang === "vi" ? "Trang đầu" : "Home"}><House size={18} /></SectionLink>
-        {links}
-        <button type="button" onClick={onOpenCv}>{meta.cvButtonLabel} <ArrowUpRight size={16} /></button>
-      </nav>
       {mobileMenuOpen && (
         <div aria-hidden="true" className="fixed inset-x-0 bottom-0 top-[68px] bg-ink-primary/30"
           onPointerDown={(event) => event.preventDefault()} onClick={closeMenu} />

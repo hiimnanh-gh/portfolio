@@ -83,7 +83,8 @@ function driveMesh() {
   ring(0.77,0.915,-0.405,0.32,steel,0.02);
   repeat(18, a => {
     const sector = [8,0,0,a-0.135,0.27];
-    ring(0.43,0.84,-0.4,0.35,carbon,0.015,...sector);
+    // Recess the core on both sides so its end faces never coincide with the winding.
+    ring(0.43,0.84,-0.4,0.35,carbon,0.015,8,0,0,a-0.125,0.25);
     for (let j=0; j<8; j++) {
       const r = 0.485 + j*0.047;
       ring(r,r+0.044,-0.4,0.47 - Math.abs(3.5-j)*0.013,copper,0.016,...sector);
@@ -93,7 +94,6 @@ function driveMesh() {
   // Mid-body: orange cast shell with milled, interrupted radial vents.
   shift = 0;
   ring(0.69,0.97,0.04,0.37,enamel,0.036);
-  ring(0.69,0.715,0.045,0.3,rubber);
   ring(0.959,0.983,-0.078,0.032,carbon);
   ring(0.8,0.99,0.203,0.052,enamel);
   ring(0.716,0.745,0.22,0.018,silver);
