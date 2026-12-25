@@ -53,6 +53,50 @@ export const pages = {
     contactCardCta: "Đi đến trang Liên hệ",
   },
   about: {
+    hello: "Tôi là",
+    intro: "Sinh ra và lớn lên ở Hà Nội, tôi làm web full-stack và tập trung nhiều nhất vào frontend. Ngoài giờ đứng lớp, tôi đang học cách kết nối phần mềm với phần cứng qua Arduino và ESP32.",
+    moreArts: "Âm nhạc và điện ảnh",
+    postcard: {
+      lake: "Hồ Gươm, Hà Nội",
+      time: "Thời điểm trong ngày",
+      day: "Ban ngày",
+      dusk: "Hoàng hôn",
+      night: "Ban đêm"
+    },
+    journey: {
+      heading: "Những cột mốc",
+      hint: "Chọn năm để xem câu chuyện",
+      piano: {
+        title: "Bắt đầu với piano",
+        body: "Tôi yêu âm nhạc từ nhỏ và bắt đầu chơi piano vào năm 2015. Đến giờ, đây vẫn là một trong hai nhạc cụ chính của tôi, cùng với guitar.",
+        link: "Khám phá âm nhạc"
+      },
+      photo: {
+        title: "Sau ống kính",
+        body: "Tôi bắt đầu chụp ảnh khoảng năm 2017, khi còn học cấp hai. Từ chân dung và thể thao, tôi dần thử sức với ánh sáng sân khấu và những khoảnh khắc hậu trường.",
+        link: "Thử đổi khung hình"
+      },
+      guitar: {
+        title: "Thêm một cây đàn",
+        body: "Năm 2021, tôi bắt đầu chơi guitar. Tôi chơi cả guitar acoustic lẫn guitar điện, hát và từng biểu diễn cùng ban nhạc.",
+        link: "Xem góc âm nhạc"
+      },
+      campus: {
+        title: "Đại học CMC và phim trường",
+        body: "Tôi vào Đại học CMC, học ngành Công nghệ thông tin và truyền thông, chuyên ngành Kỹ thuật phần mềm. Cùng năm ấy, tôi bắt đầu tham gia các đoàn phim sinh viên, từ hỗ trợ máy quay đến phụ trách ánh sáng.",
+        link: "Xem dự án phần mềm"
+      },
+      intern: {
+        title: "Thực tập tại Rikkeisoft",
+        body: "Từ tháng 8 đến tháng 11, tôi làm cả frontend và backend. Tôi xây dựng giao diện React, kết nối API Spring Boot và làm việc với SQL Server cùng Redis.",
+        link: "Xem dự án lập trình"
+      },
+      degree: {
+        title: "Đứng lớp và hoàn thành đồ án",
+        body: "Tháng 9, tôi bắt đầu dạy lập trình bán thời gian. Tháng 11, tôi hoàn thành chương trình tại Đại học CMC. Với đồ án EMS-CAD, tôi phát triển toàn bộ giao diện web cho ba vai trò Admin, Dispatcher và Provider, đồng thời tham gia triển khai.",
+        link: "Xem đồ án EMS-CAD"
+      }
+    },
     kicker: "01 // Hồ sơ cá nhân",
     title: "Giới thiệu",
     lead: "Tôi là Đào Nguyên Anh (Nguyên Anh) — Full-stack Developer thiên về Frontend và Giảng viên Công nghệ tại Hà Nội, luôn tìm cách kết nối kỹ thuật phần mềm chính xác với trải nghiệm trực quan và giáo dục thực nghiệm.",

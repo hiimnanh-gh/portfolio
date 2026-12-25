@@ -53,6 +53,50 @@ export const pages = {
     contactCardCta: "Go to Contact page",
   },
   about: {
+    hello: "I’m",
+    intro: "I grew up in Hanoi and build full-stack web applications with a focus on frontend development. Outside the classroom, I’m exploring how software interacts with hardware using Arduino and ESP32.",
+    moreArts: "Music and filmmaking",
+    postcard: {
+      lake: "Hoàn Kiếm Lake, Hanoi",
+      time: "Time of day",
+      day: "Daylight",
+      dusk: "Sunset",
+      night: "Night"
+    },
+    journey: {
+      heading: "My journey",
+      hint: "Choose a year to read the story",
+      piano: {
+        title: "Starting with piano",
+        body: "I loved music as a child and started playing piano in 2015. Alongside guitar, it remains one of my two main instruments.",
+        link: "Explore music"
+      },
+      photo: {
+        title: "Behind the lens",
+        body: "I started taking photos around 2017, while I was in middle school. I went from portraits and sports to photographing live shows and moments behind the scenes.",
+        link: "Try the viewfinder"
+      },
+      guitar: {
+        title: "Picking up the guitar",
+        body: "I started learning guitar in 2021. I play both acoustic and electric guitar, sing and have performed with a band.",
+        link: "Explore music"
+      },
+      campus: {
+        title: "University and film sets",
+        body: "I began studying Information and Communications Technology at CMC University, specializing in Software Engineering. That same year, I joined student film crews, working on camera support and lighting.",
+        link: "Explore software projects"
+      },
+      intern: {
+        title: "Interning at Rikkeisoft",
+        body: "From August to November, I worked across the stack. I built React interfaces, connected them to Spring Boot APIs and worked with SQL Server and Redis.",
+        link: "Explore development"
+      },
+      degree: {
+        title: "Teaching and my capstone",
+        body: "In September, I started teaching programming part-time. In November, I completed my studies at CMC University. For EMS-CAD, I developed the web frontend for the Admin, Dispatcher and Provider roles and helped deploy the system.",
+        link: "Explore EMS-CAD"
+      }
+    },
     kicker: "01 // Personal profile",
     title: "About",
     lead: "I am Đào Nguyên Anh (Nguyên Anh) — a frontend-focused Full-stack Developer and Technology Educator based in Hanoi, bridging maintainable software engineering with interactive explanation and hands-on teaching.",
