@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
 import "./studio.css";
+import "./styles/motion.css";
 import ChapterFlow from "./components/ChapterFlow";
 import ProjectsLedger from "./components/ProjectsLedger";
 import TeachingLabSection from "./components/TeachingLabSection";

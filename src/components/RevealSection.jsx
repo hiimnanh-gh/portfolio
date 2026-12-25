@@ -11,7 +11,14 @@ export default function RevealSection({
   const { ref, isVisible } = useRevealOnce({ threshold: 0, rootMargin: "160px 0px" });
 
   return (
-    <Tag ref={ref} id={id} className={className} aria-labelledby={ariaLabelledBy}>
+    <Tag
+      ref={ref}
+      id={id}
+      className={className}
+      aria-labelledby={ariaLabelledBy}
+      data-reveal-section="true"
+      data-revealed={isVisible ? "true" : "false"}
+    >
       {showRule && (
         <div
           aria-hidden="true"

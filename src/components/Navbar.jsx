@@ -100,10 +100,25 @@ function HanoiTime({ lang }) {
     const formatter = new Intl.DateTimeFormat("en-GB", {
       timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", second: "2-digit",
     });
-    const update = () => { clock.current.textContent = formatter.format(new Date()); };
-    update();
-    const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
+    let timer = null;
+    const update = () => {
+      if (clock.current) clock.current.textContent = formatter.format(new Date());
+    };
+    const sync = () => {
+      if (timer !== null) {
+        clearInterval(timer);
+        timer = null;
+      }
+      if (document.hidden) return;
+      update();
+      timer = setInterval(update, 1000);
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      if (timer !== null) clearInterval(timer);
+      document.removeEventListener("visibilitychange", sync);
+    };
   }, []);
   return (
     <span className="hanoi-time">

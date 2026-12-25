@@ -1,0 +1,63 @@
+/* ============================================================================
+ * Batch 06 — Consolidated Global Motion Tokens & Section Choreography Rules
+ * Preserves existing design tokens while unifying timing, easing, and
+ * reduced-motion guarantees across all chapters.
+ * ============================================================================ */
+
+:root {
+  --dur-instant: 140ms;
+  --dur-action: 340ms;
+  --dur-type: 760ms;
+  --dur-section: 820ms;
+  --dur-assembly: 1350ms;
+  --ease-mech: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-scan: cubic-bezier(0.42, 0, 0.16, 1);
+  --ease-restore: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Smooth reveal rules for RevealSection wrappers — never permanently hide content */
+[data-reveal-section="true"] .motion-safe-reveal {
+  transition-property: transform, opacity;
+  transition-duration: 520ms;
+  transition-timing-function: var(--ease-enter);
+}
+
+/* Internal Transition 03 -> 03.1: restrained travelling copper spark along Education top rule */
+@media (prefers-reduced-motion: no-preference) {
+  #credentials .edu-top-rule::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -1px;
+    width: 72px;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #ff6825 65%, #fff4db);
+    opacity: 0;
+    transform: translateX(-10%);
+    pointer-events: none;
+  }
+
+  #credentials[data-revealed="true"] .edu-top-rule::after {
+    animation: edu-handoff-pulse 1050ms var(--ease-enter) 180ms 1 both;
+  }
+
+  @keyframes edu-handoff-pulse {
+    0% { opacity: 0; transform: translateX(0); }
+    18%, 74% { opacity: 0.92; }
+    100% { opacity: 0; transform: translateX(min(92vw, 1180px)); }
+  }
+}
+
+/* Comprehensive reduced-motion safety net — no element ever remains stuck invisible */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal-section] .motion-safe-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  #credentials .edu-top-rule::after {
+    display: none;
+  }
+}

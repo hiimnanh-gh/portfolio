@@ -23,6 +23,10 @@
   display: block;
   height: 155svh;
 }
+.drive-story[data-running] .arm-study {
+  transform: translate3d(0, calc(var(--extract, 0) * -20px), 0) scale(calc(1 + var(--extract, 0) * 0.03));
+  transform-origin: 50% 62%;
+}
 .drive-story[data-running] .arm-study canvas {
   transition: none;
   clip-path: inset(0 0 calc(100% - var(--sweep)) 0);
@@ -54,7 +58,7 @@
   inset: 0;
   opacity: var(--reveal);
   background:
-    linear-gradient(to top,#0c1116,transparent 14%),
+    linear-gradient(to top, #0c1116 0%, #0c1116 6%, rgba(12, 17, 22, 0.72) 18%, transparent 36%),
     radial-gradient(ellipse at 66% 47%, #25475b 0%, transparent 52%),
     linear-gradient(110deg, #0c1116 15%, #10202c 80%);
 }

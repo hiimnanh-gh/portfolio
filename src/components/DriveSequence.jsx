@@ -145,6 +145,7 @@ export default function DriveSequence({ vi, children }) {
       scene.style.setProperty("--lift", (1 - reveal) * 38 + "px");
       scene.style.setProperty("--progress", progress*100 + "%");
       cover.style.setProperty("--sweep", ramp(.005,.265,progress)*100 + "%");
+      cover.style.setProperty("--extract", reduced ? "0" : ramp(.04,.44,progress).toFixed(4));
       cover.style.opacity = reduced ? "1" : 1 - ramp(.19,.455,progress);
       copy.style.transform = reduced ? "none" : `translate3d(0,${-fade*54}px,0)`;
       copy.style.opacity = reduced ? "1" : 1 - fade;
@@ -237,6 +238,7 @@ export default function DriveSequence({ vi, children }) {
         }, { signal });
         function syncVisibility() {
           visible = inViewport && !document.hidden;
+          section.dataset.inView = visible ? "true" : "false";
           scene.toggleAttribute("data-visible", visible);
           if (!visible) return suspend();
           if (!media.matches) window.addEventListener("scroll", onScroll, { passive:true });
@@ -269,7 +271,7 @@ export default function DriveSequence({ vi, children }) {
     ? (vi ? "Tiếp tục tự xoay" : "Resume auto-rotation")
     : (vi ? "Tạm dừng tự xoay" : "Pause auto-rotation");
   return (
-    <section ref={story} id="hero" className="drive-story" aria-labelledby="hero-heading">
+    <section ref={story} id="hero" className="drive-story" data-in-view="true" aria-labelledby="hero-heading">
       <div className="drive-pin">
         {children}
         <button type="button" className="motor-launch" onClick={() => launch.current?.()}>

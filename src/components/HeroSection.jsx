@@ -45,11 +45,16 @@ function ArmStudy({ vi }) {
     const node = stage.current;
     const image = photo.current;
     const fine = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-    let frame;
-    let x, y;
+    let frame = 0;
+    let x = 0;
+    let y = 0;
+    let cachedRect = null;
+    function cacheRect() {
+      cachedRect = node.getBoundingClientRect();
+    }
     function paint() {
       frame = 0;
-      const rect = node.getBoundingClientRect();
+      const rect = cachedRect ?? node.getBoundingClientRect();
       node.style.setProperty("--lx", `${x - rect.left}px`);
       node.style.setProperty("--ly", `${y - rect.top}px`);
       node.dataset.inspect = "";
@@ -65,11 +70,17 @@ function ArmStudy({ vi }) {
       frame = 0;
       delete node.dataset.inspect;
     }
+    cacheRect();
+    const ro = new ResizeObserver(cacheRect);
+    ro.observe(node);
+    window.addEventListener("scroll", cacheRect, { passive: true });
     node.addEventListener("pointermove", move);
     node.addEventListener("pointerleave", leave);
     fine.addEventListener("change", leave);
     return () => {
       leave();
+      ro.disconnect();
+      window.removeEventListener("scroll", cacheRect);
       node.removeEventListener("pointermove", move);
       node.removeEventListener("pointerleave", leave);
       fine.removeEventListener("change", leave);
