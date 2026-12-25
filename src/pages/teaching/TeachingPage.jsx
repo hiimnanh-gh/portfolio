@@ -1,53 +1,54 @@
 import { Link } from "react-router";
-import { ArrowRight } from "lucide-react";
-import PageIntro from "@/shared/ui/PageIntro";
+import { ArrowRight, Plus } from "lucide-react";
+import LoopStudio from "@/features/teaching-roadmap/LoopStudio";
 import TeachingLabSection from "@/features/teaching-roadmap/TeachingLabSection";
 import { getTeachingView } from "@/content";
 import { useLanguage } from "@/shared/contexts/languageContext";
 import { ROUTES } from "@/app/routes/routePaths";
+import "./classroom.css";
 
 export default function TeachingPage() {
   const { lang, locale } = useLanguage();
   const teaching = getTeachingView(lang);
-  const pageCopy = locale.pages.teaching;
-
-  const roboticsCallout = (
-    <div className="mt-14 rounded-studio-md border border-white/20 bg-[#0c1e2b] p-6 text-[#f4f1ea] sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-8">
-      <div className="max-w-[54ch]">
-        <h3 className="text-lg font-semibold text-[#fff4db] sm:text-xl">
-          {pageCopy.roboticsLabCalloutTitle}
-        </h3>
-        <p className="mt-2 text-sm leading-relaxed text-[#c9dce6] sm:text-base">
-          {pageCopy.roboticsLabCalloutBody}
-        </p>
-      </div>
-      <div className="mt-5 shrink-0 sm:mt-0">
-        <Link
-          to={ROUTES.robotics}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-studio-sm bg-[var(--orange)] px-4 text-sm font-semibold text-[#111] transition-colors hover:bg-[#fff4db]"
-        >
-          <span>{pageCopy.roboticsLabCalloutCta}</span>
-          <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      </div>
-    </div>
-  );
-
+  const copy = locale.pages.teaching;
   return (
-    <div className="studio-body">
-      <PageIntro
-        headingId="teaching-page-heading"
-        kicker={pageCopy.kicker}
-        title={pageCopy.title}
-        lead={teaching.lead}
-        badge={teaching.ageRangeBadge}
-      />
-
-      <TeachingLabSection
-        lang={lang}
-        includeSensorLab={false}
-        footerCallout={roboticsCallout}
-      />
+    <div className="studio-body classroom">
+      <div className="class-intro">
+        <header>
+          <p className="class-index">{copy.kicker}</p>
+          <h1 id="teaching-page-heading">{copy.firstLine}<br /><em>{copy.secondLine}</em></h1>
+          <p>{teaching.lead}</p>
+          <div className="class-question">
+            <h2>{copy.question}</h2>
+            <p>{copy.experiment}</p>
+          </div>
+        </header>
+        <LoopStudio copy={copy.loop} />
+      </div>
+      <section className="class-profile" aria-labelledby="class-scope">
+        <div>
+          <h2 id="class-scope">{teaching.workAreasHeading}</h2>
+          <dl aria-label={teaching.statsHeading}>
+            {teaching.statistics.items.map(stat => (
+              <div key={stat.id}><dt>{stat.label}</dt><dd>{stat.value}</dd></div>
+            ))}
+          </dl>
+          <p>{teaching.statsFootnote}</p>
+        </div>
+        <div>
+          {teaching.workAreas.map((area, i) => (
+            <details key={area.id} open={i === 0}>
+              <summary><span>0{i + 1}</span>{area.label}<Plus size={20} aria-hidden="true" /></summary>
+              <p>{area.summary}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+      <TeachingLabSection lang={lang} />
+      <aside className="class-next">
+        <div><h2>{copy.roboticsLabCalloutTitle}</h2><p>{copy.roboticsLabCalloutBody}</p></div>
+        <Link to={ROUTES.robotics}>{copy.roboticsLabCalloutCta}<ArrowRight size={18} aria-hidden="true" /></Link>
+      </aside>
     </div>
   );
 }

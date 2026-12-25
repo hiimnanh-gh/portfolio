@@ -1,5 +1,3 @@
-import ActionLabel from "@/shared/ui/ActionLabel";
-
 function MilestoneIcon({ index }) {
   if (index === 0) {
     return (
@@ -90,7 +88,7 @@ export default function TeachingRoadmap({
                   {`${code} // 0${index + 1}`}
                 </span>
                 <span className="roadmap-node-title">
-                  <ActionLabel>{level.title}</ActionLabel>
+                  {level.title}
                 </span>
               </span>
             </button>

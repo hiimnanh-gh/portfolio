@@ -1,26 +1,12 @@
-import { Fragment, lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import RevealSection from "@/shared/motion/RevealSection";
 import ScanText from "@/shared/motion/ScanText";
 import TeachingRoadmap from "./TeachingRoadmap";
 import LessonIllustration from "./LessonIllustration";
 import { getTeachingView } from "@/content";
+import { getReducedSnapshot, useLessonMotion } from "./useLessonMotion";
+import { useLanguage } from "@/shared/contexts/languageContext";
 import "./teaching.css";
-
-const SensorLab = lazy(() => import("@/features/robot-simulation/SensorLab"));
-
-const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
-
-function subscribeReduced(notify) {
-  if (typeof window === "undefined") return () => {};
-  const m = window.matchMedia(REDUCED_QUERY);
-  m.addEventListener("change", notify);
-  return () => m.removeEventListener("change", notify);
-}
-
-function getReducedSnapshot() {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia(REDUCED_QUERY).matches;
-}
 
 function splitRoadmapHeading(heading) {
   const parts = String(heading || "").split("&");
@@ -33,12 +19,9 @@ function splitRoadmapHeading(heading) {
   return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
 }
 
-export default function TeachingLabSection({
-  lang,
-  roboticsCopy,
-  includeSensorLab = true,
-  footerCallout = null,
-}) {
+export default function TeachingLabSection({ lang }) {
+  const { locale } = useLanguage();
+  const { mapTitle, mapLead } = locale.pages.teaching;
   const teaching = getTeachingView(lang);
   const [activeStage, setActiveStage] = useState(0);
   const [roadmapInView, setRoadmapInView] = useState(false);
@@ -50,7 +33,7 @@ export default function TeachingLabSection({
   const manualLockRef = useRef(false);
   const manualLockTimerRef = useRef(null);
 
-  const reducedMotion = useSyncExternalStore(subscribeReduced, getReducedSnapshot, () => false);
+  const reducedMotion = useLessonMotion();
 
   useEffect(() => {
     if (titleRevealed) return undefined;
@@ -175,7 +158,7 @@ export default function TeachingLabSection({
     });
   }
 
-  const headingGroups = splitRoadmapHeading(teaching.heading);
+  const headingGroups = splitRoadmapHeading(mapTitle);
 
   return (
     <RevealSection
@@ -184,70 +167,6 @@ export default function TeachingLabSection({
       ariaLabelledBy="teaching-heading"
       className="scroll-mt-[var(--header-height)] py-12 sm:py-16 lg:py-20"
     >
-      {/* Interactive Educational Sensor Simulation Example (lazy-loaded only when enabled) */}
-      {includeSensorLab && roboticsCopy && (
-        <Suspense fallback={null}>
-          <SensorLab copy={roboticsCopy} />
-        </Suspense>
-      )}
-
-      {/* Teaching & Curriculum Development Scope + Verified Non-Cumulative Stats */}
-      <div className="mb-14 border-b border-white/15 pb-12">
-        <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <h3 className="tabular-nums-mono text-xs font-semibold uppercase tracking-[0.08em] text-[#ffb085]">
-            {teaching.workAreasHeading}
-          </h3>
-          <span className="tabular-nums-mono rounded-studio-sm border border-white/20 bg-white/5 px-2.5 py-1 text-xs text-[#e3edf2]">
-            {teaching.ageRangeBadge}
-          </span>
-        </div>
-
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {teaching.workAreas.map((area) => (
-            <div
-              key={area.id}
-              className="rounded-studio-md border border-white/15 bg-[#0e2433]/85 p-4 text-[#f4f1ea]"
-            >
-              <h4 className="text-sm font-semibold text-[#fff4db]">{area.label}</h4>
-              <p className="mt-2 text-xs leading-relaxed text-[#c9dce6]">{area.summary}</p>
-              <ul className="mt-3 flex flex-wrap gap-1.5">
-                {area.topics.map((topic) => (
-                  <li
-                    key={topic}
-                    className="tabular-nums-mono rounded-studio-sm border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] text-[#dcebf2]"
-                  >
-                    {topic}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        {/* Independent Verified Statistics — never summed, zero "+" suffix */}
-        <div className="mt-6 rounded-studio-md border border-white/15 bg-[#0c1e2b]/90 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="tabular-nums-mono text-xs font-semibold uppercase tracking-[0.06em] text-[#9cb8c9]">
-              {teaching.statsHeading}
-            </p>
-            <p className="text-xs text-[#9cb8c9]">{teaching.statsFootnote}</p>
-          </div>
-          <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {teaching.statistics.items.map((stat) => (
-              <div
-                key={stat.id}
-                className="rounded-studio-sm border border-white/10 bg-white/[0.03] px-4 py-3"
-              >
-                <dd className="tabular-nums-mono text-2xl font-bold text-[#ff8b4f]">
-                  {stat.value}
-                </dd>
-                <dt className="mt-1 text-xs text-[#dcebf2]">{stat.label}</dt>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </div>
-
       {/* Teaching Roadmap */}
       <div
         ref={roadmapRef}
@@ -262,7 +181,7 @@ export default function TeachingLabSection({
           >
             <h2
               id="teaching-heading"
-              aria-label={teaching.heading}
+              aria-label={mapTitle}
               className="roadmap-scan-title font-sans font-semibold text-balance"
             >
               {headingGroups.map((group) => (
@@ -270,13 +189,13 @@ export default function TeachingLabSection({
               ))}
             </h2>
             <p className="roadmap-lead mt-4 max-w-[50ch] text-base leading-relaxed sm:text-lg">
-              {teaching.lead}
+              {mapLead}
             </p>
           </div>
 
           <TeachingRoadmap
             stageLabel={teaching.stageLabel}
-            heading={teaching.heading}
+            heading={mapTitle}
             activeStage={activeStage}
             levels={teaching.roadmapLevels}
             inView={roadmapInView}
@@ -353,8 +272,6 @@ export default function TeachingLabSection({
           })}
         </div>
       </div>
-
-      {footerCallout}
     </RevealSection>
   );
 }

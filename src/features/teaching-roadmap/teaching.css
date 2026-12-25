@@ -1349,9 +1349,9 @@
   line-height: 1.35;
 }
 
-.roadmap-node-btn .action-trace {
-  bottom: -2px;
-  height: 5px;
+.roadmap-node-btn:is(:hover, :focus-visible) .roadmap-node-title {
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
 
 /* Lesson Cards (High-Contrast Editorial Cards) */
