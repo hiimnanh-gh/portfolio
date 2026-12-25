@@ -80,7 +80,7 @@ export const pages = {
     motorKicker: "MÔ PHỎNG 3D TƯƠNG TÁC",
     motorHeading: "Động cơ điện tách lớp",
     motorLead:
-      "Tái sử dụng cùng lõi WebGL2 động cơ điện từ trang chủ: xoay 360°, kéo thanh tách lớp để quan sát cuộn dây đồng và bật chuyển động rôto.",
+      "Kéo để xoay động cơ, tách các bộ phận để xem cuộn dây đồng rồi bật rôto để quan sát chuyển động.",
     sensorHeading: "Phòng thí nghiệm cảm biến khoảng cách",
     teachingLinkLabel: "Xem trang Giảng dạy công nghệ",
     embeddedLinkLabel: "Xem Hệ thống nhúng & IoT",

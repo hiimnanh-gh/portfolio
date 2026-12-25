@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import ActionLabel from "@/shared/ui/ActionLabel";
 import ScanText from "@/shared/motion/ScanText";
+import TrialLog from "./TrialLog";
 import SensorGraph from "./SensorGraph";
 import SensorViewport from "./SensorViewport";
 import { MagneticButton, ResetRewindIcon } from "@/features/projects/ProjectInteractions";
@@ -76,7 +77,10 @@ function LiveCodeRule({ copy, thresholdCm, status, phase }) {
   );
 }
 
-export default function SensorLab({ copy }) {
+export default function SensorLab({ copy, practice = false }) {
+  const [guess, setGuess] = useState(50);
+  const [trials, setTrials] = useState([]);
+  const pendingGuess = useRef(null);
   const labRef = useRef(null);
   const headingRef = useRef(null);
   const viewportRef = useRef(null);
@@ -132,6 +136,24 @@ export default function SensorLab({ copy }) {
   const handleFrame = useCallback((frame) => {
     viewportRef.current?.renderFrame(frame);
     graphRef.current?.update(frame);
+    // A stopped frame can repeat during settling, resize or redraw.
+    if (frame.status === "stopped" && pendingGuess.current !== null) {
+      const prediction = pendingGuess.current;
+      pendingGuess.current = null;
+      const travel = Math.round(frame.travelledCm);
+      const result = {
+        guess: prediction,
+        travel,
+        obstacle: frame.obstacleCm,
+        threshold: frame.thresholdCm,
+        error: Math.abs(prediction - travel),
+        seconds: frame.elapsedS.toFixed(2),
+      };
+      setTrials(previous => [
+        { ...result, id: (previous[0]?.id ?? 0) + 1 },
+        ...previous.slice(0, 2),
+      ]);
+    }
   }, []);
 
   const sim = useRobotSimulation({
@@ -140,6 +162,7 @@ export default function SensorLab({ copy }) {
   });
 
   const [firstGroup, secondGroup] = copy.titleLines;
+  const prediction = Math.min(guess, sim.obstacleCm);
   const sliderPct = ((sim.thresholdCm - 10) / (80 - 10)) * 100;
 
   function handlePrimaryAction() {
@@ -148,6 +171,7 @@ export default function SensorLab({ copy }) {
     } else if (sim.status === "paused") {
       sim.resume();
     } else {
+      if (practice) pendingGuess.current = prediction;
       sim.run();
     }
   }
@@ -198,7 +222,7 @@ export default function SensorLab({ copy }) {
             <ScanText text={secondGroup} />
           </h3>
 
-          <p className="teaching-lab-subtitle">{copy.subtitle}</p>
+          <p className="teaching-lab-subtitle">{practice ? copy.log.instructions : copy.subtitle}</p>
         </div>
 
         <LiveCodeRule
@@ -255,6 +279,17 @@ export default function SensorLab({ copy }) {
         />
 
         <SensorGraph ref={graphRef} copy={copy.graph} thresholdCm={sim.thresholdCm} />
+
+        {practice && (
+          <label className="rover-prediction">
+            {copy.log.prompt}
+            <span aria-hidden="true">{prediction} cm</span>
+            <input type="range" min="0" max={sim.obstacleCm} value={prediction}
+              aria-valuetext={prediction + " cm"}
+              disabled={sim.status === "running" || sim.status === "paused"}
+              onChange={event => setGuess(Number(event.target.value))} />
+          </label>
+        )}
 
         <div className="sensor-instrument-bar">
           <div className="threshold-instrument">
@@ -322,7 +357,11 @@ export default function SensorLab({ copy }) {
             <button
               type="button"
               className="lab-reset-btn"
-              onClick={sim.reset}
+              onClick={() => {
+                pendingGuess.current = null;
+                setGuess(50);
+                sim.reset();
+              }}
               title={copy.actions.resetTitle}
               aria-label={copy.actions.resetAria}
             >
@@ -332,6 +371,9 @@ export default function SensorLab({ copy }) {
           </div>
         </div>
       </div>
+      {practice && (
+        <TrialLog trials={trials} copy={copy.log} onClear={() => setTrials([])} />
+      )}
     </div>
   );
 }

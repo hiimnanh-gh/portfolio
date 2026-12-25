@@ -1,5 +1,9 @@
-import { useEffect, useId, useRef, useState } from "react";
-import { Pause, Play, Undo2 } from "lucide-react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { Layers, Pause, Play, Undo2 } from "lucide-react";
+import { useMotionPreference } from "@/shared/hooks/useMotionPreference";
+import "./motor-inspector.css";
+
+const parts = ["rear", "stator", "shell", "rotor", "bearing", "hub"];
 
 /**
  * Minimal standalone scene wrapper that reuses the exact WebGL2 motor engine
@@ -11,6 +15,10 @@ export default function MotorShowcase({ copy, kicker, heading, lead }) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const sliderId = useId();
+  const reduced = useMotionPreference();
+  const [selection, setSelection] = useState(null);
+  const rotates = !selection || selection === "rotor" || selection === "hub";
+  const selected = selection ? copy.parts[selection] : null;
 
   const [explodePct, setExplodePct] = useState(55);
   const [orbitPaused, setOrbitPaused] = useState(false);
@@ -18,6 +26,7 @@ export default function MotorShowcase({ copy, kicker, heading, lead }) {
   const [status, setStatus] = useState("loading"); // loading | ready | fallback
 
   const controlsRef = useRef({
+    selection: null,
     explode: 0.55,
     orbitPaused: false,
     motorRunning: false,
@@ -25,12 +34,16 @@ export default function MotorShowcase({ copy, kicker, heading, lead }) {
     schedule: null,
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (controlsRef.current.selection !== selection) {
+      controlsRef.current.resetRequested = true;
+    }
     controlsRef.current.explode = explodePct / 100;
     controlsRef.current.orbitPaused = orbitPaused;
-    controlsRef.current.motorRunning = motorRunning;
+    controlsRef.current.selection = selection;
+    controlsRef.current.motorRunning = motorRunning && rotates;
     controlsRef.current.schedule?.();
-  }, [explodePct, orbitPaused, motorRunning]);
+  }, [explodePct, orbitPaused, motorRunning, selection, rotates]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -104,9 +117,13 @@ export default function MotorShowcase({ copy, kicker, heading, lead }) {
       renderer.draw(
         yaw + orbit,
         pitch,
-        state.explode * 2.4 + spin,
-        state.explode
+        spin,
+        state.explode,
+        state.selection
       );
+
+      const rendered = state.selection ?? "assembly";
+      if (canvas.dataset.part !== rendered) canvas.dataset.part = rendered;
 
       if (shouldOrbit || (!reduced && state.motorRunning)) {
         rafId = requestAnimationFrame(drawFrame);
@@ -122,7 +139,18 @@ export default function MotorShowcase({ copy, kicker, heading, lead }) {
       }
     }
 
-    controls.schedule = schedule;
+    // Commit a newly selected part synchronously with the label, even when
+    // the animation loop is paused. Never run two frame loops at once.
+    controls.schedule = () => {
+      if (controls.resetRequested && renderer && !document.hidden) {
+        const rect = canvas.getBoundingClientRect();
+        inViewport = rect.bottom > 0 && rect.top < window.innerHeight;
+        stopLoop();
+        drawFrame(performance.now());
+      } else {
+        schedule();
+      }
+    };
 
     function initRenderer() {
       if (initialized || signal.aborted) return;
@@ -153,22 +181,32 @@ export default function MotorShowcase({ copy, kicker, heading, lead }) {
     }
 
     const io = new IntersectionObserver(
-      ([entry]) => {
-        inViewport = Boolean(entry?.isIntersecting);
+      (entries) => {
+        // Rapid scrolling can deliver exit and re-entry in the same batch.
+        inViewport = entries.at(-1).isIntersecting;
         syncVisibility();
       },
-      { threshold: 0, rootMargin: "120px 0px 120px 0px" }
+      { threshold: 0 }
     );
-    io.observe(container);
+    io.observe(canvas);
 
     const ro =
       typeof ResizeObserver === "function"
-        ? new ResizeObserver(() => {
-            syncResolution();
-            schedule();
-          })
+        ? new ResizeObserver(schedule)
         : null;
-    ro?.observe(container);
+    ro?.observe(canvas);
+
+    canvas.addEventListener("keydown", event => {
+      const step = Math.PI / 18;
+      if (event.key === "ArrowLeft") yaw += step;
+      else if (event.key === "ArrowRight") yaw -= step;
+      else if (event.key === "ArrowUp") pitch = Math.max(-1.15, pitch - step);
+      else if (event.key === "ArrowDown") pitch = Math.min(.85, pitch + step);
+      else return;
+      event.preventDefault();
+      setOrbitPaused(true);
+      schedule();
+    }, { signal });
 
     canvas.addEventListener(
       "pointerdown",
@@ -222,7 +260,8 @@ export default function MotorShowcase({ copy, kicker, heading, lead }) {
 
   function handleReset() {
     controlsRef.current.resetRequested = true;
-    setExplodePct(55);
+    setSelection(null);
+    setExplodePct(0);
     setMotorRunning(false);
     setOrbitPaused(false);
     controlsRef.current.schedule?.();
@@ -240,12 +279,29 @@ export default function MotorShowcase({ copy, kicker, heading, lead }) {
         >
           {heading}
         </h2>
-        <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-[#c5d4da] sm:text-base">
-          {lead}
-        </p>
+        <div className="motor-inspector" role="group" aria-label={copy.inspectParts}>
+          <button type="button" aria-label={copy.overview} title={copy.overview}
+            aria-pressed={!selection} onClick={() => setSelection(null)}>
+            <Layers size={19} aria-hidden="true" />
+          </button>
+          {parts.map((key, i) => (
+            <button type="button" key={key} aria-pressed={selection === key}
+              title={copy.parts[key].name} aria-label={copy.parts[key].name}
+              onClick={() => {
+                setSelection(key);
+                setMotorRunning(false);
+              }}>
+              0{i + 1}
+            </button>
+          ))}
+        </div>
+        <div className="motor-caption" aria-live="polite" aria-atomic="true">
+          <strong>{selected?.name ?? copy.overview}</strong>
+          <p>{selected?.description ?? lead}</p>
+        </div>
 
-        <div className="mt-6 space-y-4">
-          <div>
+        <div className="motor-controls space-y-4">
+          <div hidden={Boolean(selection)}>
             <div className="tabular-nums-mono flex items-center justify-between text-xs uppercase tracking-[0.06em] text-[#c5d4da]">
               <label htmlFor={sliderId}>{copy.explodeLabel}</label>
               <output htmlFor={sliderId} className="font-semibold text-[#ff8b4f]">
@@ -267,9 +323,11 @@ export default function MotorShowcase({ copy, kicker, heading, lead }) {
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
+              hidden={!rotates}
+              disabled={!rotates || reduced || status !== "ready"}
               aria-pressed={motorRunning}
               onClick={() => setMotorRunning((prev) => !prev)}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-studio-sm bg-[var(--orange)] px-4 text-xs font-semibold uppercase tracking-[0.05em] text-[#111] transition-colors hover:bg-[#fff4db]"
+              className="motor-spin inline-flex min-h-[44px] items-center gap-2 rounded-studio-sm bg-[var(--orange)] px-4 text-xs font-semibold uppercase tracking-[0.05em] text-[#111] transition-colors hover:bg-[#fff4db]"
             >
               {motorRunning ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
               <span>{motorRunning ? copy.stopMotor : copy.runMotor}</span>
@@ -277,6 +335,7 @@ export default function MotorShowcase({ copy, kicker, heading, lead }) {
 
             <button
               type="button"
+              disabled={reduced || status !== "ready"}
               aria-pressed={orbitPaused}
               onClick={() => setOrbitPaused((prev) => !prev)}
               className="inline-flex min-h-[44px] items-center gap-2 rounded-studio-sm border border-white/25 px-3.5 text-xs font-medium text-[#f4f1ea] transition-colors hover:border-[var(--orange)] hover:text-[var(--orange)]"
@@ -303,12 +362,16 @@ export default function MotorShowcase({ copy, kicker, heading, lead }) {
         <canvas
           ref={canvasRef}
           role="img"
-          aria-label={copy.canvasAria}
+          tabIndex={status === "ready" ? 0 : -1}
+          aria-label={(selected?.name ?? copy.canvasAria) + ". " + copy.keys}
           className="motor-showcase-canvas"
         />
+        <span className="motor-plate" aria-hidden="true">
+          {selection ? "0" + (parts.indexOf(selection) + 1) + " / 06" : explodePct + "%"}
+        </span>
         {status === "fallback" && (
           <p className="tabular-nums-mono absolute inset-0 grid place-items-center p-6 text-center text-xs text-[#c5d4da]">
-            {copy.canvasAria}
+            {copy.noWebGL}
           </p>
         )}
       </div>

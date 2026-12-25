@@ -1,3 +1,4 @@
+import StackExplorer from "@/features/projects/StackExplorer";
 import { useSearchParams } from "react-router";
 import ProjectsLedger from "@/features/projects/ProjectsLedger";
 import TechMatrixSection from "@/features/capabilities/TechMatrixSection";
@@ -28,10 +29,11 @@ export default function DevelopmentPage() {
 
   return (
     <div className="studio-body">
+      <StackExplorer lang={lang} copy={locale.development.stack} />
       <ProjectsLedger
         lang={lang}
         copy={locale.development}
-        headingAs="h1"
+        headingAs="h2"
         activeCategory={validCategory}
         onCategoryChange={handleCategoryChange}
       />

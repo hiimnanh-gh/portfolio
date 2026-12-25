@@ -80,7 +80,7 @@ export const pages = {
     motorKicker: "INTERACTIVE 3D SIMULATION",
     motorHeading: "Exploded electric motor",
     motorLead:
-      "Reuses the exact WebGL2 electric motor engine from the Home sequence: drag to orbit 360°, adjust layer separation and toggle rotor rotation.",
+      "Drag to orbit the motor, separate its parts to inspect the copper windings and run the rotor to see how it moves.",
     sensorHeading: "Interactive distance sensor lab",
     teachingLinkLabel: "Visit Technology Teaching",
     embeddedLinkLabel: "Visit Embedded & IoT",

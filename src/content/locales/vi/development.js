@@ -1,4 +1,20 @@
 export const development = {
+  stack: {
+    kicker: "Lập trình ứng dụng web",
+    choose: "Khám phá từng lớp ứng dụng",
+    frontend: {
+      label: "Frontend",
+      story: "Trong đồ án EMS-CAD, tôi xây dựng giao diện React cho ba vai trò và đưa dữ liệu điều phối lên bản đồ theo thời gian thực.",
+    },
+    backend: {
+      label: "Backend",
+      story: "Tôi xây dựng API quản lý nhà sách bằng ASP.NET Core, từ tra cứu sách đến xử lý đơn hàng và xác thực người dùng bằng JWT.",
+    },
+    data: {
+      label: "Dữ liệu",
+      story: "Khi hai người cùng chọn một ghế, ai sẽ đặt được vé? Tôi dùng SQL Server và Entity Framework Core để xử lý tình huống này trong ứng dụng quản lý rạp phim.",
+    },
+  },
   kicker: "Hồ sơ kỹ thuật · Phần mềm & Hệ thống",
   heading: "Dự án kỹ thuật",
   subtitle:

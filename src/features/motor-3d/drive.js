@@ -10,6 +10,11 @@ const copper = [0.96, 0.47, 0.18];
 function driveMesh() {
   const vertices = [];
   const indices = [];
+  // Keep one GPU buffer. Each inspection view draws a contiguous index range.
+  const parts = {};
+  function beginPart(key, center, scale) {
+    parts[key] = { first: indices.length, center, scale };
+  }
   let shift = 0;
   let spin = 0;
 
@@ -69,6 +74,7 @@ function driveMesh() {
   }
 
   // Rear cooling jacket, ribs and indexing marks.
+  beginPart("rear", -0.82, 0.78);
   shift = -1.9;
   ring(0.23, 0.88, -0.84, 0.43, carbon, 0.06);
   ring(0.28, 0.94, -0.68, 0.105, steel, 0.02);
@@ -79,6 +85,7 @@ function driveMesh() {
   bolts(0.79,-0.625,12,0.052);
 
   // Insulated windings around separate laminated stator teeth.
+  beginPart("stator", -0.4, 0.84);
   shift = -0.95;
   ring(0.77,0.915,-0.405,0.32,steel,0.02);
   repeat(18, a => {
@@ -92,6 +99,7 @@ function driveMesh() {
   });
 
   // Mid-body: orange cast shell with milled, interrupted radial vents.
+  beginPart("shell", 0.04, 0.78);
   shift = 0;
   ring(0.69,0.97,0.04,0.37,enamel,0.036);
   ring(0.959,0.983,-0.078,0.032,carbon);
@@ -103,6 +111,7 @@ function driveMesh() {
   bolts(0.866,0.229,12,0.044);
 
   // Rotor / splined shaft.
+  beginPart("rotor", 0.27, 1.12);
   shift = 0.8;
   spin = 1;
   ring(0.09,0.18,0.27,1.18,silver,0.018);
@@ -113,6 +122,7 @@ function driveMesh() {
   bolts(0.359,0.421,8,0.025);
 
   // Front bearing, polished flange and encoder ring.
+  beginPart("bearing", 0.59, 0.78);
   shift = 1.55;
   spin = 0;
   ring(0.22,0.945,0.545,0.205,carbon,0.046);
@@ -125,6 +135,7 @@ function driveMesh() {
   bolts(0.777,0.672,10,0.067);
   repeat(60,(a,i) => ring(i%5===0 ? 0.52 : 0.555,0.578,0.689,0.008,carbon,0.002,2,0,0,a,0.02));
 
+  beginPart("hub", 0.94, 1.95);
   shift = 2.14;
   spin = 1;
   ring(0.148,0.39,0.833,0.109,enamel,0.02);
@@ -132,14 +143,18 @@ function driveMesh() {
   ring(0.052,0.151,1.026,0.22,silver);
   ring(0,0.056,1.11,0.01,rubber,0.004,6);
   bolts(0.305,0.886,6,0.035);
-  return { vertices: new Float32Array(vertices), indices: new Uint32Array(indices) };
+  const ranges = Object.values(parts);
+  ranges.forEach((part, i) => {
+    part.count = (ranges[i + 1]?.first ?? indices.length) - part.first;
+  });
+  return { vertices: new Float32Array(vertices), indices: new Uint32Array(indices), parts };
 }
 
 const vertex = `#version 300 es
 in vec3 position, normal, tint;
 in vec2 motion;
 uniform vec4 pose;
-uniform vec2 frame;
+uniform vec3 frame;
 out vec3 N, P, base, local;
 mat2 rotation(float a){
   return mat2(cos(a),sin(a),-sin(a),cos(a));
@@ -149,7 +164,7 @@ void main(){
   mat2 rot=rotation(pose.z*motion.y);
   p.xy=rot*p.xy;
   n.xy=rot*n.xy;
-  p.z+=motion.x*pose.w;
+  p.z+=motion.x*pose.w-frame.z;
   mat2 yaw=rotation(pose.x), pitch=rotation(pose.y);
   p.xz=yaw*p.xz;
   n.xz=yaw*n.xz;
@@ -160,7 +175,7 @@ void main(){
   P=p;
   local=position;
   float w=1.0-p.z/12.;
-  gl_Position=vec4(p.xy*frame,-p.z/7.,w);
+  gl_Position=vec4(p.xy*frame.xy,-p.z/7.,w);
 }`;
 
 const fragment = `#version 300 es
@@ -207,7 +222,7 @@ export function createDrive(canvas) {
     return null;
   }
   gl.useProgram(program);
-  const { vertices, indices } = driveMesh();
+  const { vertices, indices, parts } = driveMesh();
   const count = indices.length;
   const buffers = [];
   for (const [target, data] of [[gl.ARRAY_BUFFER,vertices],[gl.ELEMENT_ARRAY_BUFFER,indices]]) {
@@ -225,13 +240,15 @@ export function createDrive(canvas) {
   const frame = gl.getUniformLocation(program,"frame");
   gl.enable(gl.DEPTH_TEST);
   return {
-    draw(yaw, pitch, spin, explode) {
+    draw(yaw, pitch, spin, explode, selection = null) {
       gl.viewport(0,0,canvas.width,canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniform4f(pose,yaw,pitch,spin,explode);
-      const scale = 0.62 / (1 + 1.32*explode);
-      gl.uniform2f(frame,scale,scale*canvas.width/canvas.height);
-      gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
+      const part = parts[selection];
+      gl.uniform4f(pose, yaw, pitch, spin, part ? 0 : explode);
+      const scale = part?.scale ?? 0.62 / (1 + 1.32 * explode);
+      gl.uniform3f(frame, scale, scale * canvas.width / canvas.height, part?.center ?? 0);
+      const offset = (part?.first ?? 0) * Uint32Array.BYTES_PER_ELEMENT;
+      gl.drawElements(gl.TRIANGLES, part?.count ?? count, gl.UNSIGNED_INT, offset);
     },
     dispose() {
       if (gl.isContextLost()) return;

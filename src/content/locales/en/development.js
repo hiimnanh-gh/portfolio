@@ -1,4 +1,20 @@
 export const development = {
+  stack: {
+    kicker: "Web development",
+    choose: "Explore the application layers",
+    frontend: {
+      label: "Frontend",
+      story: "For my EMS-CAD capstone, I built the React interface for three user roles and mapped live dispatch updates with React Leaflet.",
+    },
+    backend: {
+      label: "Backend",
+      story: "I built a bookstore API with ASP.NET Core, covering catalog queries, order management and JWT authentication.",
+    },
+    data: {
+      label: "Data",
+      story: "What happens when two people pick the same seat? I used SQL Server and Entity Framework Core to handle competing reservations in my cinema app.",
+    },
+  },
   kicker: "Engineering Archive · Software & Systems",
   heading: "Engineering projects",
   subtitle:

@@ -1,0 +1,53 @@
+.rover-prediction {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: .25rem 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #ffffff40;
+  font-weight: 500;
+}
+.rover-prediction span, .rover-log li { font: 500 .86rem/1.6 var(--font-mono); }
+.rover-prediction span { color: #72e6ed; }
+.rover-prediction input {
+  grid-column: 1/-1;
+  width: 100%;
+  height: 44px;
+  accent-color: #72e6ed;
+  cursor: ew-resize;
+}
+.rover-log {
+  grid-column: 1/-1;
+  border-top: 1px solid #ffffff40;
+  padding-top: 1.25rem;
+  min-width: 0;
+}
+.rover-log header, .rover-key, .rover-log li {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+.rover-log header { justify-content: space-between; }
+.rover-log h3 { font-size: clamp(1.35rem, 2.2vw, 2rem); font-weight: 600; letter-spacing: -.04em; }
+.rover-log button { min-height: 44px; color: #72e6ed; font-size: .9rem; }
+.rover-log button:hover { text-decoration: underline; }
+.rover-log p { margin-top: .5rem; color: #d8e5ec; }
+.rover-key { flex-wrap: wrap; margin-block: 1.6rem .8rem; font-size: .84rem; }
+.rover-key span { display: flex; align-items: center; gap: .55rem; }
+.rover-key span::before { content: ""; width: 20px; height: 6px; background: #ff9057; }
+.rover-key span + span::before { width: 3px; height: 16px; background: #72e6ed; }
+.rover-log li { border-top: 1px solid #ffffff26; padding-block: 1.1rem; }
+.rover-log li span:first-child { min-width: 6rem; }
+.rover-track { flex: 1; height: 10px; position: relative; background: #091e2a; }
+.rover-track > div { background: #456676; height: 100%; }
+.rover-track i { display: block; height: 100%; background: #ff9057; }
+.rover-track b { position: absolute; inset-block: -6px; width: 3px; background: #72e6ed; }
+@media (max-width: 900px) {
+  .rover-log li { display: grid; grid-template-columns: auto 1fr; gap: .85rem; }
+  .rover-log li span:last-child { grid-column: 1/-1; }
+  .rover-log header { flex-wrap: wrap; gap: 0 1rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rover-track i { transform-origin: left; animation: rover-measure .5s var(--ease-enter); }
+}
+@keyframes rover-measure { from { transform: scaleX(0); } }
