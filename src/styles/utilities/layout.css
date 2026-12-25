@@ -1,0 +1,54 @@
+/* ============================================================================
+ * NA Design System — Reusable Layout Utilities
+ * ============================================================================ */
+
+@layer utilities {
+  .layout-container {
+    width: min(100% - var(--page-gutter) * 2, var(--container-max));
+    margin-inline: auto;
+  }
+
+  .layout-wide {
+    width: min(100% - var(--page-gutter) * 2, var(--container-wide));
+    margin-inline: auto;
+  }
+
+  .layout-reading {
+    max-width: var(--container-reading);
+  }
+
+  .layout-section {
+    padding-block: var(--section-space);
+  }
+
+  .layout-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--content-gap);
+  }
+
+  .layout-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--control-gap);
+  }
+
+  .layout-grid {
+    display: grid;
+    gap: var(--grid-gap);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (min-width: 768px) {
+    .layout-grid {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .layout-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+  }
+}

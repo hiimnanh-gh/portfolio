@@ -1,0 +1,121 @@
+/* ============================================================================
+ * NA Design System — Route-Aware Discipline Accent Overrides
+ * Applied via html[data-discipline="brand|coding|robotics|embedded|teaching|creative"].
+ * Overrides only a narrow set of accent tokens so the global personal brand stays unified.
+ * ============================================================================ */
+
+/* --- LIGHT MODE DISCIPLINES --- */
+:root[data-discipline="brand"],
+:root[data-theme="light"][data-discipline="brand"] {
+  --color-accent-rgb: var(--raw-rose-light-rgb);
+  --color-accent-hover-rgb: var(--raw-rose-light-hover-rgb);
+  --color-accent-active-rgb: var(--raw-rose-light-active-rgb);
+  --color-on-accent-rgb: var(--raw-light-50-rgb);
+  --color-link-rgb: var(--raw-cyan-light-rgb);
+  --color-link-hover-rgb: var(--raw-cyan-light-hover-rgb);
+}
+
+:root[data-discipline="coding"],
+:root[data-theme="light"][data-discipline="coding"] {
+  --color-accent-rgb: var(--raw-cyan-light-rgb);
+  --color-accent-hover-rgb: var(--raw-cyan-light-hover-rgb);
+  --color-accent-active-rgb: var(--raw-cyan-light-active-rgb);
+  --color-on-accent-rgb: var(--raw-light-50-rgb);
+  --color-link-rgb: var(--raw-cyan-light-rgb);
+  --color-link-hover-rgb: var(--raw-cyan-light-hover-rgb);
+}
+
+:root[data-discipline="robotics"],
+:root[data-theme="light"][data-discipline="robotics"] {
+  --color-accent-rgb: var(--raw-orange-light-rgb);
+  --color-accent-hover-rgb: var(--raw-orange-light-hover-rgb);
+  --color-accent-active-rgb: var(--raw-orange-light-active-rgb);
+  --color-on-accent-rgb: var(--raw-light-50-rgb);
+  --color-link-rgb: var(--raw-orange-light-rgb);
+  --color-link-hover-rgb: var(--raw-orange-light-hover-rgb);
+}
+
+:root[data-discipline="embedded"],
+:root[data-theme="light"][data-discipline="embedded"] {
+  --color-accent-rgb: var(--raw-mint-light-rgb);
+  --color-accent-hover-rgb: var(--raw-mint-light-hover-rgb);
+  --color-accent-active-rgb: var(--raw-mint-light-active-rgb);
+  --color-on-accent-rgb: var(--raw-light-50-rgb);
+  --color-link-rgb: var(--raw-mint-light-rgb);
+  --color-link-hover-rgb: var(--raw-mint-light-hover-rgb);
+}
+
+:root[data-discipline="teaching"],
+:root[data-theme="light"][data-discipline="teaching"] {
+  --color-accent-rgb: var(--raw-cobalt-light-rgb);
+  --color-accent-hover-rgb: var(--raw-cobalt-light-hover-rgb);
+  --color-accent-active-rgb: var(--raw-cobalt-light-active-rgb);
+  --color-on-accent-rgb: var(--raw-light-50-rgb);
+  --color-link-rgb: var(--raw-cobalt-light-rgb);
+  --color-link-hover-rgb: var(--raw-cobalt-light-hover-rgb);
+}
+
+:root[data-discipline="creative"],
+:root[data-theme="light"][data-discipline="creative"] {
+  --color-accent-rgb: var(--raw-rose-light-rgb);
+  --color-accent-hover-rgb: var(--raw-rose-light-hover-rgb);
+  --color-accent-active-rgb: var(--raw-rose-light-active-rgb);
+  --color-on-accent-rgb: var(--raw-light-50-rgb);
+  --color-link-rgb: var(--raw-rose-light-rgb);
+  --color-link-hover-rgb: var(--raw-rose-light-hover-rgb);
+}
+
+/* --- DARK MODE DISCIPLINES --- */
+:root[data-theme="dark"][data-discipline="brand"] {
+  --color-accent-rgb: var(--raw-rose-dark-rgb);
+  --color-accent-hover-rgb: var(--raw-rose-dark-hover-rgb);
+  --color-accent-active-rgb: var(--raw-rose-dark-active-rgb);
+  --color-on-accent-rgb: var(--raw-dark-950-rgb);
+  --color-link-rgb: var(--raw-cyan-dark-rgb);
+  --color-link-hover-rgb: var(--raw-cyan-dark-hover-rgb);
+}
+
+:root[data-theme="dark"][data-discipline="coding"] {
+  --color-accent-rgb: var(--raw-cyan-dark-rgb);
+  --color-accent-hover-rgb: var(--raw-cyan-dark-hover-rgb);
+  --color-accent-active-rgb: var(--raw-cyan-dark-active-rgb);
+  --color-on-accent-rgb: var(--raw-dark-950-rgb);
+  --color-link-rgb: var(--raw-cyan-dark-rgb);
+  --color-link-hover-rgb: var(--raw-cyan-dark-hover-rgb);
+}
+
+:root[data-theme="dark"][data-discipline="robotics"] {
+  --color-accent-rgb: var(--raw-orange-dark-rgb);
+  --color-accent-hover-rgb: var(--raw-orange-dark-hover-rgb);
+  --color-accent-active-rgb: var(--raw-orange-dark-active-rgb);
+  --color-on-accent-rgb: var(--raw-dark-950-rgb);
+  --color-link-rgb: var(--raw-orange-dark-rgb);
+  --color-link-hover-rgb: var(--raw-orange-dark-hover-rgb);
+}
+
+:root[data-theme="dark"][data-discipline="embedded"] {
+  --color-accent-rgb: var(--raw-mint-dark-rgb);
+  --color-accent-hover-rgb: var(--raw-mint-dark-hover-rgb);
+  --color-accent-active-rgb: var(--raw-mint-dark-active-rgb);
+  --color-on-accent-rgb: var(--raw-dark-950-rgb);
+  --color-link-rgb: var(--raw-mint-dark-rgb);
+  --color-link-hover-rgb: var(--raw-mint-dark-hover-rgb);
+}
+
+:root[data-theme="dark"][data-discipline="teaching"] {
+  --color-accent-rgb: var(--raw-cobalt-dark-rgb);
+  --color-accent-hover-rgb: var(--raw-cobalt-dark-hover-rgb);
+  --color-accent-active-rgb: var(--raw-cobalt-dark-active-rgb);
+  --color-on-accent-rgb: var(--raw-dark-950-rgb);
+  --color-link-rgb: var(--raw-cobalt-dark-rgb);
+  --color-link-hover-rgb: var(--raw-cobalt-dark-hover-rgb);
+}
+
+:root[data-theme="dark"][data-discipline="creative"] {
+  --color-accent-rgb: var(--raw-rose-dark-rgb);
+  --color-accent-hover-rgb: var(--raw-rose-dark-hover-rgb);
+  --color-accent-active-rgb: var(--raw-rose-dark-active-rgb);
+  --color-on-accent-rgb: var(--raw-dark-950-rgb);
+  --color-link-rgb: var(--raw-rose-dark-rgb);
+  --color-link-hover-rgb: var(--raw-rose-dark-hover-rgb);
+}

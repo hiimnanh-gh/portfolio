@@ -1,0 +1,116 @@
+/* ============================================================================
+ * NA Design System — Dark Theme (WCAG 2.2 AA calibrated)
+ * Applied via html[data-theme="dark"].
+ * ============================================================================ */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* --- RGB Channels (Single Source of Truth) --- */
+  --color-bg-rgb: var(--raw-dark-950-rgb);               /* #090B10 */
+  --color-bg-secondary-rgb: var(--raw-dark-900-rgb);     /* #101319 */
+  --color-surface-rgb: var(--raw-dark-900-rgb);          /* #101319 */
+  --color-surface-elevated-rgb: var(--raw-dark-800-rgb); /* #191D25 */
+  --color-surface-recessed-rgb: var(--raw-dark-850-rgb); /* #131720 */
+  --color-surface-inverse-rgb: var(--raw-light-100-rgb); /* #F7F6F2 */
+
+  --color-text-rgb: var(--raw-dark-text-rgb);            /* #F5F3EE — 17.75:1 on bg */
+  --color-text-secondary-rgb: var(--raw-dark-sec-rgb);   /* #A8AFBC — 8.93:1 on bg */
+  --color-text-muted-rgb: var(--raw-dark-muted-rgb);     /* #8B95A7 — 5.59:1 on elevated */
+  --color-text-inverse-rgb: var(--raw-dark-950-rgb);     /* #090B10 */
+  --color-text-on-accent-rgb: var(--raw-dark-950-rgb);   /* #090B10 — >= 5.57:1 on all accents */
+
+  --color-border-rgb: var(--raw-dark-700-rgb);           /* #262C38 */
+  --color-border-subtle-rgb: 29 34 45;                   /* #1D222D */
+  --color-border-strong-rgb: 90 102 126;                 /* #5A667E — 3.57:1 on bg */
+  --color-divider-rgb: var(--raw-dark-700-rgb);
+
+  --color-brand-rgb: var(--raw-rose-dark-rgb);           /* #FF3564 — 5.57:1 on bg */
+  --color-brand-hover-rgb: var(--raw-rose-dark-hover-rgb);
+  --color-brand-active-rgb: var(--raw-rose-dark-active-rgb);
+
+  --color-accent-rgb: var(--raw-rose-dark-rgb);
+  --color-accent-hover-rgb: var(--raw-rose-dark-hover-rgb);
+  --color-accent-active-rgb: var(--raw-rose-dark-active-rgb);
+  --color-on-accent-rgb: var(--raw-dark-950-rgb);        /* #090B10 — 5.57:1 on #FF3564 */
+
+  --color-link-rgb: var(--raw-cyan-dark-rgb);            /* #35E5F5 — 12.82:1 on bg */
+  --color-link-hover-rgb: var(--raw-cyan-dark-hover-rgb);
+
+  --color-success-rgb: var(--raw-success-dark-rgb);
+  --color-warning-rgb: var(--raw-warning-dark-rgb);
+  --color-danger-rgb: var(--raw-danger-dark-rgb);
+  --color-info-rgb: var(--raw-info-dark-rgb);
+  --color-focus-rgb: var(--color-accent-rgb);
+
+  /* --- Resolved Semantic Color Tokens --- */
+  --color-bg: rgb(var(--color-bg-rgb));
+  --color-bg-secondary: rgb(var(--color-bg-secondary-rgb));
+  --color-surface: rgb(var(--color-surface-rgb));
+  --color-surface-elevated: rgb(var(--color-surface-elevated-rgb));
+  --color-surface-recessed: rgb(var(--color-surface-recessed-rgb));
+  --color-surface-inverse: rgb(var(--color-surface-inverse-rgb));
+  --color-overlay: rgb(0 0 0 / 0.72);
+
+  --color-text: rgb(var(--color-text-rgb));
+  --color-text-secondary: rgb(var(--color-text-secondary-rgb));
+  --color-text-muted: rgb(var(--color-text-muted-rgb));
+  --color-text-inverse: rgb(var(--color-text-inverse-rgb));
+  --color-text-on-accent: rgb(var(--color-text-on-accent-rgb));
+  --color-link: rgb(var(--color-link-rgb));
+  --color-link-hover: rgb(var(--color-link-hover-rgb));
+
+  --color-border: rgb(var(--color-border-rgb));
+  --color-border-subtle: rgb(var(--color-border-subtle-rgb));
+  --color-border-strong: rgb(var(--color-border-strong-rgb));
+  --color-divider: rgb(var(--color-divider-rgb));
+
+  --color-brand: rgb(var(--color-brand-rgb));
+  --color-brand-hover: rgb(var(--color-brand-hover-rgb));
+  --color-brand-active: rgb(var(--color-brand-active-rgb));
+  --color-brand-subtle: rgb(var(--color-brand-rgb) / 0.16);
+
+  --color-accent: rgb(var(--color-accent-rgb));
+  --color-accent-hover: rgb(var(--color-accent-hover-rgb));
+  --color-accent-active: rgb(var(--color-accent-active-rgb));
+  --color-accent-subtle: rgb(var(--color-accent-rgb) / 0.16);
+  --color-on-accent: rgb(var(--color-on-accent-rgb));
+
+  --color-success: rgb(var(--color-success-rgb));
+  --color-warning: rgb(var(--color-warning-rgb));
+  --color-danger: rgb(var(--color-danger-rgb));
+  --color-info: rgb(var(--color-info-rgb));
+  --color-focus: rgb(var(--color-focus-rgb));
+  --color-selection: rgb(var(--color-accent-rgb));
+  --color-selection-text: rgb(var(--color-on-accent-rgb));
+
+  --color-grid-line: rgb(var(--color-text-rgb) / 0.06);
+  --color-scrollbar-track: var(--color-bg-secondary);
+  --color-scrollbar-thumb: rgb(var(--raw-dark-600-rgb));
+  --color-scrollbar-thumb-hover: var(--color-text-secondary);
+  --color-code-background: var(--color-surface-elevated);
+  --color-code-text: var(--color-text);
+  --color-disabled: rgb(var(--color-text-rgb) / 0.42);
+  --color-placeholder: var(--color-text-muted);
+
+  /* --- Dark Theme Elevation (Surface separation + subtle border over heavy blurs) --- */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 10px 26px -8px rgb(0 0 0 / 0.48);
+  --shadow-lg: 0 20px 44px -12px rgb(0 0 0 / 0.62);
+  --shadow-overlay: 0 28px 68px rgb(0 0 0 / 0.76);
+
+  /* --- Level 3: Component Tokens --- */
+  --button-primary-background: var(--color-text);
+  --button-primary-text: var(--color-bg);
+  --button-primary-hover: var(--color-accent);
+  --navbar-background: var(--color-bg);
+  --navbar-text: var(--color-text);
+  --navbar-text-muted: var(--color-text-secondary);
+  --navbar-border: var(--color-border);
+  --footer-background: var(--color-bg-secondary);
+  --footer-text: var(--color-text);
+  --footer-text-muted: var(--color-text-secondary);
+  --footer-border: var(--color-border);
+  --dialog-background: var(--color-surface-elevated);
+  --dialog-backdrop: var(--color-overlay);
+}

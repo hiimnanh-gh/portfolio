@@ -6,10 +6,10 @@
  * ============================================================================ */
 
 #teaching {
-  background: #142f40;
-  box-shadow: 0 0 0 100vmax #142f40;
+  background: var(--artwork-blueprint-navy);
+  box-shadow: 0 0 0 100vmax var(--artwork-blueprint-navy);
   clip-path: inset(0 -100vmax);
-  color: var(--bg-paper);
+  color: var(--artwork-text);
 }
 
 /* --- 1. SENSOR LAB SHELL & CINEMATIC HEADING --- */
@@ -71,7 +71,7 @@
   margin: 0;
   font-weight: 600;
   line-height: 1.12;
-  color: var(--bg-paper);
+  color: var(--artwork-text);
   padding-block: 0.08em;
 }
 

@@ -1,0 +1,117 @@
+/* ============================================================================
+ * NA Design System — Light Theme (WCAG 2.2 AA calibrated)
+ * Applied by default and explicitly via html[data-theme="light"].
+ * ============================================================================ */
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* --- RGB Channels (Single Source of Truth for Tailwind <alpha-value> + CSS) --- */
+  --color-bg-rgb: var(--raw-light-100-rgb);              /* #F7F6F2 */
+  --color-bg-secondary-rgb: var(--raw-light-200-rgb);    /* #EDEDEB */
+  --color-surface-rgb: var(--raw-light-50-rgb);          /* #FFFFFF */
+  --color-surface-elevated-rgb: var(--raw-light-50-rgb); /* #FFFFFF */
+  --color-surface-recessed-rgb: var(--raw-light-200-rgb);/* #EDEDEB */
+  --color-surface-inverse-rgb: var(--raw-dark-900-rgb);  /* #101319 */
+
+  --color-text-rgb: var(--raw-light-text-rgb);           /* #11141A — 17.05:1 on bg */
+  --color-text-secondary-rgb: var(--raw-light-sec-rgb);  /* #535D6C — 6.16:1 on bg */
+  --color-text-muted-rgb: var(--raw-light-muted-rgb);    /* #5A6372 — 5.17:1 on recessed */
+  --color-text-inverse-rgb: var(--raw-dark-text-rgb);    /* #F5F3EE */
+  --color-text-on-accent-rgb: var(--raw-light-50-rgb);   /* #FFFFFF */
+
+  --color-border-rgb: var(--raw-light-300-rgb);          /* #D6D4CC */
+  --color-border-subtle-rgb: 226 224 218;                /* #E2E0DA */
+  --color-border-strong-rgb: 105 112 125;                /* #69707D — 4.64:1 on bg */
+  --color-divider-rgb: var(--raw-light-300-rgb);
+
+  --color-brand-rgb: var(--raw-rose-light-rgb);          /* #C41947 — 5.43:1 on bg */
+  --color-brand-hover-rgb: var(--raw-rose-light-hover-rgb);
+  --color-brand-active-rgb: var(--raw-rose-light-active-rgb);
+
+  --color-accent-rgb: var(--raw-rose-light-rgb);
+  --color-accent-hover-rgb: var(--raw-rose-light-hover-rgb);
+  --color-accent-active-rgb: var(--raw-rose-light-active-rgb);
+  --color-on-accent-rgb: var(--raw-light-50-rgb);        /* #FFFFFF — 5.87:1 on #C41947 */
+
+  --color-link-rgb: var(--raw-cyan-light-rgb);           /* #006D7A — 5.60:1 on bg */
+  --color-link-hover-rgb: var(--raw-cyan-light-hover-rgb);
+
+  --color-success-rgb: var(--raw-success-light-rgb);
+  --color-warning-rgb: var(--raw-warning-light-rgb);
+  --color-danger-rgb: var(--raw-danger-light-rgb);
+  --color-info-rgb: var(--raw-info-light-rgb);
+  --color-focus-rgb: var(--color-accent-rgb);
+
+  /* --- Resolved Semantic Color Tokens --- */
+  --color-bg: rgb(var(--color-bg-rgb));
+  --color-bg-secondary: rgb(var(--color-bg-secondary-rgb));
+  --color-surface: rgb(var(--color-surface-rgb));
+  --color-surface-elevated: rgb(var(--color-surface-elevated-rgb));
+  --color-surface-recessed: rgb(var(--color-surface-recessed-rgb));
+  --color-surface-inverse: rgb(var(--color-surface-inverse-rgb));
+  --color-overlay: rgb(var(--raw-light-text-rgb) / 0.45);
+
+  --color-text: rgb(var(--color-text-rgb));
+  --color-text-secondary: rgb(var(--color-text-secondary-rgb));
+  --color-text-muted: rgb(var(--color-text-muted-rgb));
+  --color-text-inverse: rgb(var(--color-text-inverse-rgb));
+  --color-text-on-accent: rgb(var(--color-text-on-accent-rgb));
+  --color-link: rgb(var(--color-link-rgb));
+  --color-link-hover: rgb(var(--color-link-hover-rgb));
+
+  --color-border: rgb(var(--color-border-rgb));
+  --color-border-subtle: rgb(var(--color-border-subtle-rgb));
+  --color-border-strong: rgb(var(--color-border-strong-rgb));
+  --color-divider: rgb(var(--color-divider-rgb));
+
+  --color-brand: rgb(var(--color-brand-rgb));
+  --color-brand-hover: rgb(var(--color-brand-hover-rgb));
+  --color-brand-active: rgb(var(--color-brand-active-rgb));
+  --color-brand-subtle: rgb(var(--color-brand-rgb) / 0.1);
+
+  --color-accent: rgb(var(--color-accent-rgb));
+  --color-accent-hover: rgb(var(--color-accent-hover-rgb));
+  --color-accent-active: rgb(var(--color-accent-active-rgb));
+  --color-accent-subtle: rgb(var(--color-accent-rgb) / 0.1);
+  --color-on-accent: rgb(var(--color-on-accent-rgb));
+
+  --color-success: rgb(var(--color-success-rgb));
+  --color-warning: rgb(var(--color-warning-rgb));
+  --color-danger: rgb(var(--color-danger-rgb));
+  --color-info: rgb(var(--color-info-rgb));
+  --color-focus: rgb(var(--color-focus-rgb));
+  --color-selection: rgb(var(--color-accent-rgb));
+  --color-selection-text: rgb(var(--color-on-accent-rgb));
+
+  --color-grid-line: rgb(var(--color-text-rgb) / 0.055);
+  --color-scrollbar-track: var(--color-surface-recessed);
+  --color-scrollbar-thumb: var(--color-text-muted);
+  --color-scrollbar-thumb-hover: var(--color-text);
+  --color-code-background: var(--color-surface-recessed);
+  --color-code-text: var(--color-text);
+  --color-disabled: rgb(var(--color-text-rgb) / 0.45);
+  --color-placeholder: var(--color-text-muted);
+
+  /* --- Theme-Calibrated Elevation Shadows --- */
+  --shadow-sm: 0 1px 2px rgb(var(--raw-light-text-rgb) / 0.06);
+  --shadow-md: 0 8px 24px -8px rgb(var(--raw-light-text-rgb) / 0.12);
+  --shadow-lg: 0 18px 42px -14px rgb(var(--raw-light-text-rgb) / 0.18);
+  --shadow-overlay: 0 24px 60px rgb(var(--raw-light-text-rgb) / 0.26);
+
+  /* --- Level 3: Component Tokens --- */
+  --button-primary-background: var(--color-text);
+  --button-primary-text: var(--color-surface);
+  --button-primary-hover: var(--color-link-hover);
+  --navbar-background: var(--artwork-studio-black);
+  --navbar-text: var(--artwork-text);
+  --navbar-text-muted: #b5b2a9;
+  --navbar-border: rgb(255 255 255 / 0.14);
+  --footer-background: var(--color-surface-inverse);
+  --footer-text: var(--color-text-inverse);
+  --footer-text-muted: #b4bcc8;
+  --footer-border: rgb(255 255 255 / 0.14);
+  --dialog-background: var(--color-surface);
+  --dialog-backdrop: var(--color-overlay);
+}

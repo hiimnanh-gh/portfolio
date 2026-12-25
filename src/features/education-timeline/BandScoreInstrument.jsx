@@ -109,7 +109,7 @@ export default memo(function BandScoreInstrument({
         <path
           d={`M ${CX - (R - 14)} ${CY} A ${R - 14} ${R - 14} 0 0 1 ${CX + (R - 14)} ${CY}`}
           fill="none"
-          stroke="rgba(22, 22, 20, 0.1)"
+          stroke="var(--color-border)"
           strokeWidth="1"
           strokeDasharray="2 4"
         />
@@ -118,7 +118,7 @@ export default memo(function BandScoreInstrument({
         <path
           d={arcPath}
           fill="none"
-          stroke="rgba(22, 22, 20, 0.16)"
+          stroke="var(--color-border-strong)"
           strokeWidth="5"
           strokeLinecap="round"
         />
@@ -129,7 +129,7 @@ export default memo(function BandScoreInstrument({
           pathLength="1"
           d={arcPath}
           fill="none"
-          stroke="#FF6825"
+          stroke="var(--color-accent)"
           strokeWidth="5"
           strokeLinecap="round"
           style={{
@@ -154,7 +154,7 @@ export default memo(function BandScoreInstrument({
                 y1={inner.y}
                 x2={outer.x}
                 y2={outer.y}
-                stroke={isReached && isMajor ? "#142F40" : "rgba(22, 22, 20, 0.34)"}
+                stroke={isReached && isMajor ? "var(--color-text)" : "var(--color-border-strong)"}
                 strokeWidth={isMajor ? "1.4" : "0.9"}
               />
               {showLabel && (
@@ -162,7 +162,7 @@ export default memo(function BandScoreInstrument({
                   x={lbl.x}
                   y={lbl.y + 3.5}
                   textAnchor="middle"
-                  fill={val === clampedScore ? "#B54624" : "#636058"}
+                  fill={val === clampedScore ? "var(--color-accent)" : "var(--color-text-muted)"}
                   fontSize="10"
                   fontWeight={val === clampedScore ? "700" : "500"}
                   fontFamily="JetBrains Mono, ui-monospace, monospace"
@@ -185,7 +185,7 @@ export default memo(function BandScoreInstrument({
             y1={CY - 12}
             x2={CX}
             y2={CY - R + 12}
-            stroke="#142F40"
+            stroke="var(--color-text)"
             strokeWidth="1.6"
             strokeLinecap="round"
           />
@@ -198,14 +198,14 @@ export default memo(function BandScoreInstrument({
           cx={finalPt.x}
           cy={finalPt.y}
           r="6.2"
-          fill="#FAF8F4"
-          stroke="#FF6825"
+          fill="var(--color-surface)"
+          stroke="var(--color-accent)"
           strokeWidth="2.4"
         />
 
         {/* Scale baseline */}
-        <line x1={CX - R - 8} y1={CY} x2={CX + R + 8} y2={CY} stroke="rgba(22, 22, 20, 0.22)" strokeWidth="1" />
-        <circle cx={CX} cy={CY} r="3.5" fill="#142F40" />
+        <line x1={CX - R - 8} y1={CY} x2={CX + R + 8} y2={CY} stroke="var(--color-border-strong)" strokeWidth="1" />
+        <circle cx={CX} cy={CY} r="3.5" fill="var(--color-text)" />
       </svg>
 
       {/* Oversized Editorial Band Score Readout (accessible static value + animated visual) */}

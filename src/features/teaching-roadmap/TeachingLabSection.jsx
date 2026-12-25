@@ -182,7 +182,7 @@ export default function TeachingLabSection({
       id="teaching"
       showRule={false}
       ariaLabelledBy="teaching-heading"
-      className="scroll-mt-[68px] py-12 sm:py-16 lg:py-20"
+      className="scroll-mt-[var(--header-height)] py-12 sm:py-16 lg:py-20"
     >
       {/* Interactive Educational Sensor Simulation Example (lazy-loaded only when enabled) */}
       {includeSensorLab && roboticsCopy && (

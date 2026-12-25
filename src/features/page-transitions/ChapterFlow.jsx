@@ -20,6 +20,7 @@ function paintRibbon(ctx, state) {
     progress,
     chapter,
     colour,
+    inkColour,
     time,
     impulse,
     direction,
@@ -101,7 +102,7 @@ function paintRibbon(ctx, state) {
       : 0;
 
     ctx.save();
-    ctx.fillStyle = dir === 1 ? "#f4f1ea" : "#161614";
+    ctx.fillStyle = dir === 1 ? "#f4f1ea" : inkColour;
     ctx.font = `600 ${size}px 'Be Vietnam Pro',sans-serif`;
     ctx.letterSpacing = `${-size * 0.085}px`;
     ctx.textAlign = "center";
@@ -112,7 +113,7 @@ function paintRibbon(ctx, state) {
     ctx.fillRect(0, 0, width, height);
 
     // Base hairline numeral outline inside incoming background
-    ctx.strokeStyle = dir === 1 ? "#161614" : "#f4f1ea";
+    ctx.strokeStyle = dir === 1 ? inkColour : "#f4f1ea";
     ctx.lineWidth = Math.max(1, size * 0.007);
     ctx.strokeText(label, numX, baseline);
 
@@ -234,7 +235,18 @@ export default function ChapterFlow({ chapter }) {
 
     const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointerMq = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const colour = getComputedStyle(node).getPropertyValue("--out").trim() || "#f4f1ea";
+    let colour = "#f7f6f2";
+    let inkColour = "#11141a";
+
+    function readThemeColors() {
+      const nodeStyles = getComputedStyle(node);
+      colour = nodeStyles.getPropertyValue("--out").trim() || "#f7f6f2";
+      inkColour =
+        getComputedStyle(document.documentElement)
+          .getPropertyValue("--color-text")
+          .trim() || "#11141a";
+    }
+    readThemeColors();
 
     let frame = 0;
     let inViewport = false;
@@ -314,6 +326,7 @@ export default function ChapterFlow({ chapter }) {
         progress,
         chapter,
         colour,
+        inkColour,
         time: reduced ? 0 : time,
         impulse: reduced ? 0 : scrollImpulse,
         direction: scrollDir,
@@ -399,6 +412,15 @@ export default function ChapterFlow({ chapter }) {
       { rootMargin: "-48px 0px 48px 0px" }
     );
 
+    const themeObserver = new MutationObserver(() => {
+      readThemeColors();
+      requestPaint();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
     resize.observe(node);
     observer.observe(node);
     document.addEventListener("visibilitychange", syncLifecycle);
@@ -410,6 +432,7 @@ export default function ChapterFlow({ chapter }) {
     return () => {
       if (unsubscribeScroll) unsubscribeScroll();
       cancelAnimationFrame(frame);
+      themeObserver.disconnect();
       observer.disconnect();
       resize.disconnect();
       document.removeEventListener("visibilitychange", syncLifecycle);

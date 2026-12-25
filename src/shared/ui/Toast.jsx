@@ -11,14 +11,14 @@ export default function Toast({
     <div
       role="status"
       aria-live="polite"
-      className="animate-studio-toast fixed bottom-5 right-5 z-50 flex max-w-[calc(100vw-2.5rem)] items-center gap-2 rounded-studio-sm border border-ink-primary bg-ink-primary py-1 pl-4 pr-1 text-sm text-sheet"
+      className="animate-studio-toast fixed bottom-5 right-5 z-[var(--z-toast)] flex max-w-[calc(100vw-2.5rem)] items-center gap-2 rounded-studio-md border border-strong bg-surface-inverse py-1 pl-4 pr-1 text-sm text-inverse shadow-na-md"
     >
       <span className="[overflow-wrap:anywhere]">{message}</span>
       <button
         type="button"
         onClick={onDismiss}
         aria-label={dismissAriaLabel}
-        className="grid min-h-[44px] min-w-[44px] place-items-center focus-visible:outline-sheet"
+        className="grid min-h-[44px] min-w-[44px] place-items-center focus-visible:outline-inverse"
       >
         <X size={18} aria-hidden="true" />
       </button>

@@ -7,7 +7,7 @@
 
 /* --- 0. STABLE DESIGN TOKENS & ASYMMETRIC EDITORIAL PROPORTIONS --- */
 .drive-story {
-  --nav: 68px;
+  --nav: var(--header-height);
   --hero-rig-x: 0px;
   --hero-rig-y: 0px;
   --grid-x: 0px;

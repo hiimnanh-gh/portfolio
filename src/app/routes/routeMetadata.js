@@ -20,6 +20,18 @@ function buildCanonicalUrl(pathname) {
   return normalized === "/" ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${normalized}`;
 }
 
+function resolveProjectDiscipline(rawProject) {
+  if (!rawProject || !Array.isArray(rawProject.categoryIds)) return "coding";
+  if (
+    rawProject.categoryIds.some(
+      (id) => id === "iot" || id === "iot-embedded" || id === "embedded"
+    )
+  ) {
+    return "embedded";
+  }
+  return "coding";
+}
+
 export function resolveRouteMetadata({ pathname, lang = "vi" }) {
   const code = normalizeLang(lang);
   const meta = getLocale(code).pages.meta;
@@ -30,6 +42,7 @@ export function resolveRouteMetadata({ pathname, lang = "vi" }) {
       title: meta.homeTitle,
       description: meta.homeDescription,
       canonicalUrl: buildCanonicalUrl(ROUTES.home),
+      discipline: "brand",
       isNotFound: false,
     };
   }
@@ -38,30 +51,37 @@ export function resolveRouteMetadata({ pathname, lang = "vi" }) {
     [ROUTES.about]: {
       title: meta.aboutTitle,
       description: meta.aboutDescription,
+      discipline: "brand",
     },
     [ROUTES.development]: {
       title: meta.developmentTitle,
       description: meta.developmentDescription,
+      discipline: "coding",
     },
     [ROUTES.robotics]: {
       title: meta.roboticsTitle,
       description: meta.roboticsDescription,
+      discipline: "robotics",
     },
     [ROUTES.embedded]: {
       title: meta.embeddedTitle,
       description: meta.embeddedDescription,
+      discipline: "embedded",
     },
     [ROUTES.teaching]: {
       title: meta.teachingTitle,
       description: meta.teachingDescription,
+      discipline: "teaching",
     },
     [ROUTES.creative]: {
       title: meta.creativeTitle,
       description: meta.creativeDescription,
+      discipline: "creative",
     },
     [ROUTES.contact]: {
       title: meta.contactTitle,
       description: meta.contactDescription,
+      discipline: "brand",
     },
   };
 
@@ -82,6 +102,7 @@ export function resolveRouteMetadata({ pathname, lang = "vi" }) {
         title: `${project.title} — ${meta.titleSuffix}`,
         description: project.summary,
         canonicalUrl: buildCanonicalUrl(normalized),
+        discipline: resolveProjectDiscipline(rawProject),
         isNotFound: false,
       };
     }
@@ -89,6 +110,7 @@ export function resolveRouteMetadata({ pathname, lang = "vi" }) {
       title: meta.projectNotFoundTitle,
       description: meta.projectNotFoundDescription,
       canonicalUrl: buildCanonicalUrl(normalized),
+      discipline: "brand",
       isNotFound: true,
     };
   }
@@ -97,11 +119,18 @@ export function resolveRouteMetadata({ pathname, lang = "vi" }) {
     title: meta.notFoundTitle,
     description: meta.notFoundDescription,
     canonicalUrl: buildCanonicalUrl(normalized),
+    discipline: "brand",
     isNotFound: true,
   };
 }
 
-export function applyDocumentMetadata({ title, description, canonicalUrl, lang }) {
+export function applyDocumentMetadata({
+  title,
+  description,
+  canonicalUrl,
+  discipline = "brand",
+  lang,
+}) {
   if (typeof document === "undefined") return;
 
   if (title) {
@@ -110,6 +139,7 @@ export function applyDocumentMetadata({ title, description, canonicalUrl, lang }
   if (lang) {
     document.documentElement.lang = normalizeLang(lang);
   }
+  document.documentElement.dataset.discipline = discipline || "brand";
 
   // Ensure strictly one <meta name="description"> tag exists.
   const descNodes = Array.from(

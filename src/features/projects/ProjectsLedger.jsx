@@ -514,7 +514,7 @@ export default function ProjectsLedger({
       id="works"
       showRule={false}
       ariaLabelledBy="works-title"
-      className="scroll-mt-[68px] py-12 sm:py-16 lg:py-20"
+      className="scroll-mt-[var(--header-height)] py-12 sm:py-16 lg:py-20"
     >
       <ProjectHeading
         id="works-title"

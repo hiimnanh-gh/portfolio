@@ -72,7 +72,7 @@ export default function ProjectDrawer({
           onClose();
         }
       }}
-      className="animate-studio-drawer m-0 mb-0 mt-auto max-h-[92vh] w-full max-w-none overflow-y-auto rounded-t-studio-md border-t border-ink-primary bg-sheet p-0 text-ink-primary backdrop:bg-ink-primary/40 supports-[height:100dvh]:max-h-[92dvh] sm:ml-auto sm:mr-0 sm:mt-0 sm:h-full sm:max-h-none sm:max-w-[680px] sm:rounded-none sm:border-l sm:border-t-0"
+      className="animate-studio-drawer m-0 mb-0 mt-auto max-h-[92vh] w-full max-w-none overflow-y-auto rounded-t-studio-md border-t border-strong bg-surface-elevated p-0 text-primary shadow-na-overlay backdrop:bg-[var(--color-overlay)] supports-[height:100dvh]:max-h-[92dvh] sm:ml-auto sm:mr-0 sm:mt-0 sm:h-full sm:max-h-none sm:max-w-[680px] sm:rounded-none sm:border-l sm:border-t-0"
     >
       {project && (
         <div className="flex min-h-full flex-col">

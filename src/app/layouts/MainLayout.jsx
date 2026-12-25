@@ -83,7 +83,7 @@ export default function MainLayout() {
         ref={mainRef}
         id="main-content"
         tabIndex={-1}
-        className="studio-main layout-main scroll-mt-[68px] [overflow-wrap:anywhere] focus:outline-none"
+        className="studio-main layout-main scroll-mt-[var(--header-height)] [overflow-wrap:anywhere] focus:outline-none"
       >
         <Outlet />
       </main>

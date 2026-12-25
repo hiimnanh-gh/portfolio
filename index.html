@@ -6,7 +6,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="index, follow" />
     <meta name="description" content="Portfolio của Đào Nguyên Anh (Nguyên Anh) — Full-stack Developer thiên về Frontend và Giảng viên Công nghệ, kết nối lập trình, mô phỏng tương tác, hệ thống nhúng và sáng tạo." />
-    <meta name="theme-color" content="#0C0D0D" />
+    <meta name="theme-color" content="#F7F6F2" />
+    <script>
+      (function () {
+        var key = "portfolio_theme";
+        var pref = "system";
+        try {
+          var stored = window.localStorage.getItem(key);
+          if (stored === "dark" || stored === "light" || stored === "system") pref = stored;
+        } catch (_e) {}
+        var resolved =
+          pref === "system"
+            ? window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light"
+            : pref;
+        var root = document.documentElement;
+        root.dataset.theme = resolved;
+        root.dataset.themePreference = pref;
+        root.style.colorScheme = resolved;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", resolved === "dark" ? "#090B10" : "#F7F6F2");
+      })();
+    </script>
     <title>Nguyên Anh — Full-stack Developer &amp; Technology Educator</title>
     <link rel="canonical" href="https://nguyenanh-dev.vercel.app/" />
     <meta property="og:type" content="website" />

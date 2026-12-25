@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { ArrowUp, ArrowUpRight, Mail } from "lucide-react";
 import { formatTemplate, getFooterColophon } from "@/content";
 import { useLanguage } from "@/shared/contexts/languageContext";
+import ThemeSwitch from "@/shared/ui/ThemeSwitch/ThemeSwitch";
 import { FOOTER_NAV_ITEMS } from "@/app/routes/navigation";
 import { ROUTES } from "@/app/routes/routePaths";
 
@@ -102,18 +103,22 @@ export default function SiteFooter() {
         </div>
 
         <div className="site-footer-bottom">
-          <p className="tabular-nums-mono text-xs text-[#9c9991]">
+          <p className="site-footer-copyright tabular-nums-mono">
             {copyright}
           </p>
 
-          <button
-            type="button"
-            onClick={handleBackToTop}
-            className="site-footer-top-btn tabular-nums-mono"
-          >
-            <ArrowUp size={15} aria-hidden="true" />
-            <span>{nav.backToTop}</span>
-          </button>
+          <div className="site-footer-bottom-controls">
+            <ThemeSwitch variant="segmented" />
+
+            <button
+              type="button"
+              onClick={handleBackToTop}
+              className="site-footer-top-btn tabular-nums-mono"
+            >
+              <ArrowUp size={15} aria-hidden="true" />
+              <span>{nav.backToTop}</span>
+            </button>
+          </div>
         </div>
       </div>
     </footer>

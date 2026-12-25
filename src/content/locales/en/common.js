@@ -22,4 +22,11 @@ export const common = {
   openFullPage: "Open full project page",
   sinceYearTemplate: "Since {year}",
   approxSinceYearTemplate: "Since ~{year}",
+  theme: {
+    label: "Appearance",
+    system: "System",
+    light: "Light",
+    dark: "Dark",
+    currentTemplate: "Appearance: {mode}",
+  },
 };

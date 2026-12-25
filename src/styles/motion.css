@@ -5,14 +5,14 @@
  * ============================================================================ */
 
 :root {
-  --dur-instant: 140ms;
-  --dur-action: 340ms;
+  --dur-instant: var(--duration-fast);
+  --dur-action: var(--duration-slow);
   --dur-type: 760ms;
   --dur-section: 820ms;
   --dur-assembly: 1350ms;
-  --ease-mech: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-scan: cubic-bezier(0.42, 0, 0.16, 1);
-  --ease-restore: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-mech: var(--ease-standard);
+  --ease-scan: var(--ease-emphasized);
+  --ease-restore: var(--ease-enter);
 }
 
 /* Smooth reveal rules for RevealSection wrappers — never permanently hide content */

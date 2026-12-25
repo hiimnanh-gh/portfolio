@@ -96,7 +96,7 @@ export default function ContactFooter({
         id="contact"
         showRule={false}
         ariaLabelledBy="contact-heading"
-        className="contact-stage scroll-mt-[68px]"
+        className="contact-stage scroll-mt-[var(--header-height)]"
       >
         <div
           ref={wrapRef}

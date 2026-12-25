@@ -1,9 +1,9 @@
 .drive-story {
-  --nav: 68px;
+  --nav: var(--header-height);
   scroll-margin-top: var(--nav);
   position: relative;
-  background: var(--studio-black);
-  color: var(--bg-paper);
+  background: var(--artwork-studio-black);
+  color: var(--artwork-text);
 }
 .drive-pin { position: relative; isolation: isolate; overflow: clip; }
 .drive-scene {
@@ -171,7 +171,7 @@
 @media (prefers-reduced-motion:reduce), (max-height:540px) {
   .drive-story:not([data-drive=fallback])::after { display:none; }
   .drive-story:not([data-drive=fallback]) .drive-pin { position:relative; top:auto; }
-  .drive-scene { position:relative; height:max(670px,calc(100svh - 68px)); }
+  .drive-scene { position:relative; height:max(670px,calc(100svh - var(--header-height))); }
   .drive-story[data-drive=fallback] .drive-scene { display:none; }
   .drive-next { display:none; }
 }
@@ -370,7 +370,7 @@
   .launch-label { font-size:10px; gap:6px; left:calc(100% + 20px); }
   .launch-label::before { width:12px; right:calc(100% + 4px); }
   .drive-caption h2 { font-size:clamp(29px,8vw,54px); }
-  .drive-story .cover { min-height: calc(100svh - 68px); padding-block: 4svh min(72vw,46svh); }
+  .drive-story .cover { min-height: calc(100svh - var(--header-height)); padding-block: 4svh min(72vw,46svh); }
   .drive-story .arm-study { width:min(100vw,63svh); bottom:max(-12vw,-7svh); }
   .drive-story .cover h1 { font-size:min(14.5vw,8.8svh); }
 }

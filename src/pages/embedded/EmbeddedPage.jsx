@@ -85,7 +85,7 @@ export default function EmbeddedPage() {
       {smartHome && (
         <section
           aria-labelledby="embedded-smarthome-heading"
-          className="mt-8 rounded-studio-md border border-ink-primary bg-sheet p-6 sm:p-8"
+          className="mt-8 rounded-studio-md border border-strong bg-surface p-6 sm:p-8"
         >
           <div className="tabular-nums-mono flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
             <span className="font-semibold uppercase tracking-[0.08em] text-signal">

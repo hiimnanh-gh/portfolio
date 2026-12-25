@@ -23,7 +23,7 @@ export default function EducationSection({ experiences, education, certification
       ref={sectionRef}
       id="credentials"
       aria-labelledby="credentials-heading"
-      className="edu-section scroll-mt-[68px]"
+      className="edu-section scroll-mt-[var(--header-height)]"
       data-revealed={revealed ? "true" : "false"}
       data-in-view={inView ? "true" : "false"}
     >

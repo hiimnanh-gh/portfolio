@@ -21,7 +21,7 @@ export default function App() {
   return (
     <AppProviders>
       <div
-        className="min-h-screen bg-paper font-sans text-ink-primary"
+        className="min-h-screen bg-bg font-sans text-primary"
         onKeyDown={wrapDialogFocus}
       >
         <RouterProvider router={router} />

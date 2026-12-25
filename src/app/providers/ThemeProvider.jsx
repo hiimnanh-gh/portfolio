@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  THEME_META_COLORS,
   THEME_STORAGE_KEY,
   ThemeContext,
   VALID_THEME_PREFERENCES,
 } from "@/shared/contexts/themeContext";
 
 const DARK_MEDIA_QUERY = "(prefers-color-scheme: dark)";
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 function readInitialThemePreference() {
   try {
@@ -21,9 +23,17 @@ function readInitialThemePreference() {
 
 function getSystemTheme() {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return "dark";
+    return "light";
   }
   return window.matchMedia(DARK_MEDIA_QUERY).matches ? "dark" : "light";
+}
+
+function persistThemePreference(preference) {
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, preference);
+  } catch {
+    // Theme state remains in-memory when storage is blocked.
+  }
 }
 
 export default function ThemeProvider({ children }) {
@@ -31,6 +41,7 @@ export default function ThemeProvider({ children }) {
     readInitialThemePreference
   );
   const [systemTheme, setSystemTheme] = useState(getSystemTheme);
+  const transitionTimerRef = useRef(null);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
@@ -44,29 +55,66 @@ export default function ThemeProvider({ children }) {
     return () => mq.removeEventListener("change", handleChange);
   }, []);
 
+  const triggerRestrainedTransition = useCallback(() => {
+    if (typeof window === "undefined" || typeof document === "undefined") return;
+    if (window.matchMedia?.(REDUCED_MOTION_QUERY).matches) return;
+    document.documentElement.dataset.themeTransition = "true";
+    clearTimeout(transitionTimerRef.current);
+    transitionTimerRef.current = window.setTimeout(() => {
+      delete document.documentElement.dataset.themeTransition;
+      transitionTimerRef.current = null;
+    }, 240);
+  }, []);
+
+  useEffect(
+    () => () => {
+      clearTimeout(transitionTimerRef.current);
+      if (typeof document !== "undefined") {
+        delete document.documentElement.dataset.themeTransition;
+      }
+    },
+    []
+  );
+
   const resolvedTheme =
     themePreference === "system" ? systemTheme : themePreference;
 
-  const setThemePreference = useCallback((nextPreference) => {
-    if (!VALID_THEME_PREFERENCES.includes(nextPreference)) return;
-    setThemePreferenceState(nextPreference);
-  }, []);
+  const setThemePreference = useCallback(
+    (nextPreference) => {
+      if (!VALID_THEME_PREFERENCES.includes(nextPreference)) return;
+      triggerRestrainedTransition();
+      persistThemePreference(nextPreference);
+      setThemePreferenceState(nextPreference);
+    },
+    [triggerRestrainedTransition]
+  );
 
   const toggleTheme = useCallback(() => {
+    triggerRestrainedTransition();
     setThemePreferenceState((prev) => {
       const active = prev === "system" ? getSystemTheme() : prev;
-      return active === "dark" ? "light" : "dark";
+      const next = active === "dark" ? "light" : "dark";
+      persistThemePreference(next);
+      return next;
     });
-  }, []);
+  }, [triggerRestrainedTransition]);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = resolvedTheme;
-    document.documentElement.dataset.themePreference = themePreference;
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, themePreference);
-    } catch {
-      // Theme state remains in-memory when storage is blocked.
+    const root = document.documentElement;
+    root.dataset.theme = resolvedTheme;
+    root.dataset.themePreference = themePreference;
+    root.style.colorScheme = resolvedTheme;
+
+    let themeColorMeta = document.head.querySelector('meta[name="theme-color"]');
+    if (!themeColorMeta) {
+      themeColorMeta = document.createElement("meta");
+      themeColorMeta.setAttribute("name", "theme-color");
+      document.head.appendChild(themeColorMeta);
     }
+    themeColorMeta.setAttribute(
+      "content",
+      THEME_META_COLORS[resolvedTheme] ?? THEME_META_COLORS.light
+    );
   }, [resolvedTheme, themePreference]);
 
   const value = useMemo(

@@ -22,4 +22,11 @@ export const common = {
   openFullPage: "Mở trang chi tiết đầy đủ",
   sinceYearTemplate: "Từ năm {year}",
   approxSinceYearTemplate: "Từ khoảng năm {year}",
+  theme: {
+    label: "Giao diện",
+    system: "Theo hệ thống",
+    light: "Sáng",
+    dark: "Tối",
+    currentTemplate: "Giao diện: {mode}",
+  },
 };

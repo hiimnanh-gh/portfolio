@@ -1,0 +1,198 @@
+/* ============================================================================
+ * NA Design System — Level 1: Primitive Tokens
+ * Raw palette values, RGB channels, typography metrics, spacing scale,
+ * layout constraints, radii, borders, z-index layers and motion primitives.
+ * ============================================================================ */
+
+:root {
+  /* --- Neutral Palette (Dark) --- */
+  --raw-dark-950-rgb: 9 11 16;          /* #090B10 */
+  --raw-dark-900-rgb: 16 19 25;         /* #101319 */
+  --raw-dark-850-rgb: 19 23 32;         /* #131720 */
+  --raw-dark-800-rgb: 25 29 37;         /* #191D25 */
+  --raw-dark-700-rgb: 38 44 56;         /* #262C38 */
+  --raw-dark-600-rgb: 56 64 80;         /* #384050 */
+  --raw-dark-text-rgb: 245 243 238;     /* #F5F3EE */
+  --raw-dark-sec-rgb: 168 175 188;      /* #A8AFBC */
+  --raw-dark-muted-rgb: 139 149 167;    /* #8B95A7 — 5.59:1 on #191D25 */
+
+  /* --- Neutral Palette (Light) --- */
+  --raw-light-50-rgb: 255 255 255;      /* #FFFFFF */
+  --raw-light-100-rgb: 247 246 242;     /* #F7F6F2 */
+  --raw-light-200-rgb: 237 237 235;     /* #EDEDEB */
+  --raw-light-300-rgb: 214 212 204;     /* #D6D4CC */
+  --raw-light-400-rgb: 184 181 171;     /* #B8B5AB */
+  --raw-light-text-rgb: 17 20 26;       /* #11141A */
+  --raw-light-sec-rgb: 83 93 108;       /* #535D6C */
+  --raw-light-muted-rgb: 90 99 114;     /* #5A6372 — 5.17:1 on #EDEDEB */
+
+  /* --- Brand & Discipline Palette (Dark-calibrated luminous accents) --- */
+  --raw-rose-dark-rgb: 255 53 100;      /* #FF3564 */
+  --raw-rose-dark-hover-rgb: 255 92 130;/* #FF5C82 */
+  --raw-rose-dark-active-rgb: 230 38 84;/* #E62654 */
+
+  --raw-cyan-dark-rgb: 53 229 245;      /* #35E5F5 */
+  --raw-cyan-dark-hover-rgb: 109 238 249;/* #6DEEF9 */
+  --raw-cyan-dark-active-rgb: 20 202 220;/* #14CADC */
+
+  --raw-orange-dark-rgb: 255 112 46;    /* #FF702E */
+  --raw-orange-dark-hover-rgb: 255 142 87;/* #FF8E57 */
+  --raw-orange-dark-active-rgb: 232 90 24;/* #E85A18 */
+
+  --raw-mint-dark-rgb: 66 217 171;      /* #42D9AB */
+  --raw-mint-dark-hover-rgb: 110 229 193;/* #6EE5C1 */
+  --raw-mint-dark-active-rgb: 38 191 145;/* #26BF91 */
+
+  --raw-cobalt-dark-rgb: 130 167 255;   /* #82A7FF */
+  --raw-cobalt-dark-hover-rgb: 162 190 255;/* #A2BEFF */
+  --raw-cobalt-dark-active-rgb: 98 140 245;/* #628CF5 */
+
+  /* --- Brand & Discipline Palette (Light-calibrated deep accents) --- */
+  --raw-rose-light-rgb: 196 25 71;      /* #C41947 */
+  --raw-rose-light-hover-rgb: 163 18 58;/* #A3123A */
+  --raw-rose-light-active-rgb: 134 14 47;/* #860E2F */
+
+  --raw-cyan-light-rgb: 0 109 122;      /* #006D7A */
+  --raw-cyan-light-hover-rgb: 0 84 95;  /* #00545F */
+  --raw-cyan-light-active-rgb: 0 65 74; /* #00414A */
+
+  --raw-orange-light-rgb: 182 62 13;    /* #B63E0D */
+  --raw-orange-light-hover-rgb: 148 49 8;/* #943108 */
+  --raw-orange-light-active-rgb: 120 39 6;/* #782706 */
+
+  --raw-mint-light-rgb: 8 116 91;       /* #08745B */
+  --raw-mint-light-hover-rgb: 6 91 71;  /* #065B47 */
+  --raw-mint-light-active-rgb: 4 71 55; /* #044737 */
+
+  --raw-cobalt-light-rgb: 40 87 184;    /* #2857B8 */
+  --raw-cobalt-light-hover-rgb: 29 66 145;/* #1D4291 */
+  --raw-cobalt-light-active-rgb: 22 51 115;/* #163373 */
+
+  /* --- Functional Status Primitives (independent from disciplines) --- */
+  --raw-success-light-rgb: 21 115 71;   /* #157347 */
+  --raw-warning-light-rgb: 154 91 0;    /* #9A5B00 */
+  --raw-danger-light-rgb: 185 28 28;    /* #B91C1C */
+  --raw-info-light-rgb: 27 73 101;      /* #1B4965 */
+
+  --raw-success-dark-rgb: 74 222 128;   /* #4ADE80 */
+  --raw-warning-dark-rgb: 251 191 36;   /* #FBBF24 */
+  --raw-danger-dark-rgb: 248 113 113;   /* #F87171 */
+  --raw-info-dark-rgb: 125 211 252;     /* #7DD3FC */
+
+  /* --- Intentional Fixed Artwork & Engineering Stage Surfaces --- */
+  --artwork-studio-black: #0c0d0d;
+  --artwork-navy-deep: #0c1924;
+  --artwork-blueprint-navy: #142f40;
+  --artwork-ivory: #fff4db;
+  --artwork-text: #f5f3ee;
+  --artwork-text-secondary: #cfd6df;
+  --artwork-text-muted: #9eb0be;
+  --artwork-orange: #ff6825;
+
+  /* --- Typography Families & Loaded Weights --- */
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* --- Fluid Responsive Type Scale (rem + vw clamp for browser zoom support) --- */
+  --text-display-xl: clamp(3rem, 1.8rem + 5.6vw, 8.75rem);
+  --text-display-lg: clamp(2.75rem, 1.7rem + 4.4vw, 7rem);
+  --text-h1: clamp(2.25rem, 1.55rem + 2.8vw, 4.75rem);
+  --text-h2: clamp(1.75rem, 1.35rem + 1.8vw, 3.25rem);
+  --text-h3: clamp(1.375rem, 1.15rem + 0.95vw, 2.25rem);
+  --text-h4: clamp(1.125rem, 1.04rem + 0.45vw, 1.5rem);
+  --text-lead: clamp(1.0625rem, 0.99rem + 0.35vw, 1.3125rem);
+  --text-body: clamp(1rem, 0.98rem + 0.1vw, 1.0625rem);
+  --text-small: 0.875rem;
+  --text-label: 0.75rem;
+  --text-caption: 0.75rem;
+
+  /* --- Line Heights & Vietnamese-safe Tracking --- */
+  --leading-display: 1.06;
+  --leading-heading: 1.15;
+  --leading-snug: 1.35;
+  --leading-body: 1.6;
+  --leading-relaxed: 1.68;
+
+  --tracking-display: -0.045em;
+  --tracking-heading: -0.03em;
+  --tracking-tight: -0.015em;
+  --tracking-normal: 0em;
+  --tracking-label: 0.06em;
+  --tracking-wide: 0.08em;
+
+  --measure-reading: 68ch;
+  --measure-narrow: 46ch;
+
+  /* --- 4px Base Spacing Scale --- */
+  --space-0: 0rem;
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+  --space-20: 5rem;     /* 80px */
+  --space-24: 6rem;     /* 96px */
+  --space-32: 8rem;     /* 128px */
+  --space-40: 10rem;    /* 160px */
+
+  /* --- Layout Constraints & Centralized Header Geometry --- */
+  --container-max: 1460px;
+  --container-wide: 1280px;
+  --container-reading: 72ch;
+  --container-narrow: 680px;
+  --header-bar-height: 67px;
+  --header-height: 68px;
+  --page-top-offset: calc(var(--header-height) + var(--space-4));
+  --grid-gap: clamp(1rem, 1.6vw, 1.75rem);
+
+  /* --- Border & Radius Scale --- */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 18px;
+  --radius-round: 9999px;
+
+  --border-width-hairline: 1px;
+  --border-width-default: 1.5px;
+  --border-width-strong: 2px;
+
+  /* --- Motion Primitives --- */
+  --duration-instant: 80ms;
+  --duration-fast: 150ms;
+  --duration-normal: 240ms;
+  --duration-slow: 400ms;
+  --duration-reveal: 650ms;
+  --duration-cinematic: 1000ms;
+
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --ease-mechanical: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-linear: linear;
+  --ease-snappy: var(--ease-emphasized);
+
+  /* --- Z-Index Scale --- */
+  --z-base: 0;
+  --z-content: 1;
+  --z-decoration: 2;
+  --z-sticky: 20;
+  --z-navigation: 40;
+  --z-dropdown: 50;
+  --z-overlay: 58;
+  --z-modal: 60;
+  --z-toast: 70;
+}

@@ -21,7 +21,7 @@
 #credentials .edu-top-rule-line {
   width: 100%;
   height: 1px;
-  background: rgba(22, 22, 20, 0.24);
+  background: var(--color-border-strong);
   transform-origin: left center;
   transform: scaleX(1);
 }
@@ -169,7 +169,7 @@
     left: -4px;
     width: 10px;
     height: 4px;
-    background: #161614;
+    background: var(--color-text);
     border-bottom: 1.5px solid var(--orange);
   }
 
@@ -236,7 +236,7 @@
   inset: 0;
   background: repeating-linear-gradient(
     180deg,
-    rgba(22, 22, 20, 0.22) 0 6px,
+    rgb(var(--color-text-rgb) / 0.24) 0 6px,
     transparent 6px 10px
   );
 }
@@ -294,8 +294,8 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 1.5px dashed rgba(22, 22, 20, 0.34);
-  background: var(--bg-paper);
+  border: 1.5px dashed rgb(var(--color-text-rgb) / 0.36);
+  background: var(--color-bg);
   transition: border-color 280ms var(--ease-enter), transform 520ms var(--ease-enter);
 }
 
@@ -323,7 +323,7 @@
   width: 26px;
   height: 20px;
   margin-left: -8px;
-  stroke: rgba(22, 22, 20, 0.24);
+  stroke: rgb(var(--color-text-rgb) / 0.26);
   stroke-width: 1.4;
   transition: stroke 260ms var(--ease-enter);
 }
@@ -400,12 +400,12 @@
   display: inline-flex;
   align-items: center;
   padding: 3px 9px;
-  border-radius: 4px;
-  border: 1px solid rgba(27, 73, 101, 0.34);
-  background: rgba(27, 73, 101, 0.07);
+  border-radius: var(--radius-xs);
+  border: 1px solid rgb(var(--color-link-rgb) / 0.36);
+  background: rgb(var(--color-link-rgb) / 0.1);
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--accent-blueprint);
+  color: var(--color-link);
 }
 
 #credentials .edu-university-title {
@@ -464,9 +464,9 @@
   position: relative;
   width: 100%;
   aspect-ratio: 460 / 310;
-  border-radius: 8px;
-  border: 1px solid rgba(22, 22, 20, 0.22);
-  background: var(--bg-sheet);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
   overflow: clip;
   isolation: isolate;
   --lens-x: 52%;
@@ -475,7 +475,7 @@
 }
 
 .arch-plate[data-active="true"] .arch-stage {
-  border-color: rgba(27, 73, 101, 0.36);
+  border-color: rgb(var(--color-link-rgb) / 0.45);
 }
 
 .arch-stage:is(:hover, :focus-within, [data-blueprint="true"]) {
@@ -581,12 +581,12 @@
   z-index: 5;
   padding: 3px 8px;
   border-radius: 4px;
-  border: 1px solid rgba(22, 22, 20, 0.16);
-  background: rgba(250, 248, 244, 0.9);
+  border: 1px solid rgba(22, 22, 20, 0.2);
+  background: rgba(250, 248, 244, 0.92);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.05em;
-  color: var(--ink-secondary);
+  color: #161614;
   pointer-events: none;
 }
 
@@ -713,12 +713,12 @@
 
 .credential-plate {
   position: relative;
-  border-radius: 8px;
-  border: 1px solid rgba(22, 22, 20, 0.22);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
   background:
-    linear-gradient(rgba(22, 22, 20, 0.032) 1px, transparent 1px) 0 0 / 22px 22px,
-    linear-gradient(90deg, rgba(22, 22, 20, 0.032) 1px, transparent 1px) 0 0 / 22px 22px,
-    #faf8f4;
+    linear-gradient(var(--color-grid-line) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, var(--color-grid-line) 1px, transparent 1px) 0 0 / 22px 22px,
+    var(--color-surface);
   overflow: clip;
   transform: perspective(1000px) rotateX(var(--cred-rx, 0deg)) rotateY(var(--cred-ry, 0deg));
   transition: transform 380ms var(--ease-enter), border-color 240ms var(--ease-snappy);
@@ -729,7 +729,7 @@
 }
 
 .credential-plate[data-active="true"] {
-  border-color: rgba(27, 73, 101, 0.38);
+  border-color: rgb(var(--color-link-rgb) / 0.45);
 }
 
 .credential-plate:is(:hover, :focus-within) {
@@ -745,7 +745,7 @@
   opacity: 0;
   background: radial-gradient(
     340px circle at var(--sheen-x, 50%) var(--sheen-y, 40%),
-    rgba(255, 244, 219, 0.55),
+    rgb(var(--color-accent-rgb) / 0.12),
     transparent 68%
   );
   transition: opacity 280ms var(--ease-enter);
@@ -792,8 +792,8 @@
   justify-content: space-between;
   gap: 8px 16px;
   padding: 10px 20px;
-  background: #142f40;
-  color: #fff4db;
+  background: var(--artwork-blueprint-navy);
+  color: var(--artwork-ivory);
   font-size: 11px;
   letter-spacing: 0.055em;
   text-transform: uppercase;

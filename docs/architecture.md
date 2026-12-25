@@ -8,7 +8,7 @@ This document defines the modular, multipage frontend architecture for Đào Ngu
 4. Teaching and Technology Education (`/teaching`)
 5. Creative Arts, Music and Filmmaking (`/creative`)
 
-For detailed routing, layout, provider, scroll restoration and Vercel SPA rewrite specifications, see [docs/routing.md](./routing.md). For bilingual data schema and privacy rules, see [docs/content-guidelines.md](./content-guidelines.md).
+For detailed routing, layout, provider, scroll restoration and Vercel SPA rewrite specifications, see [docs/routing.md](./routing.md). For bilingual data schema and privacy rules, see [docs/content-guidelines.md](./content-guidelines.md). For the NA Design System token architecture, fluid typography, discipline accents and Dark/Light themes, see [docs/design-system.md](./design-system.md).
 
 ---
 
@@ -86,11 +86,16 @@ src/
     utils/
   content/                     # Modular bilingual content system & selectors
   styles/
-    index.css                  # Tailwind directives + semantic CSS custom properties
-    studio.css                 # Shared studio layout & base visual rules
-    motion.css                 # Shared motion tokens & reduced-motion safety net
+    index.css                  # Ordered token/theme/base/utility imports + Tailwind directives + button variants
+    tokens/                    # Level 1 primitives & Level 2 semantic spacing + legacy aliases
+    themes/                    # light.css, dark.css & route-aware disciplines.css
+    base/                      # Document defaults & accessibility/focus/reduced-motion rules
+    utilities/                 # Layout containers, grids & fluid typography classes
+    studio.css                 # Shared studio layout & base visual rules (consuming NA tokens)
+    motion.css                 # Shared motion aliases & reduced-motion safety net
 scripts/
   validate-content.mjs         # Native Node.js content integrity & locale parity validator
+  validate-design-tokens.mjs   # Native Node.js token parity, contrast & anti-FOUC validator
 ```
 
 Static runtime assets (`arm-studio.webp`, `favicon.svg`, `robots.txt`, `sitemap.xml`) remain in `public/`. Static PDF assets in `public/` are excluded from V2 `dist/` output and local preview servers via `vite.config.js` until the dedicated V2 CV system is introduced.
@@ -179,7 +184,7 @@ Every continuous GPU or `requestAnimationFrame` system (`drive.js`, `DriveSequen
 
 ## 8. Known Technical Debt (Tracked for Later Batches)
 
-1. **Global `studio.css` coupling:** `src/styles/studio.css` still holds shared legacy rules alongside feature CSS. Token and theme system modernization happens in Batch V2.04.
+1. **Global `studio.css` coupling:** Core tokens, header heights, and Dark/Light surfaces in `src/styles/studio.css` were migrated to the NA Design System in V2.04; remaining feature-specific Navbar/Hero rules will be retired incrementally during V2.05–V2.14.
 2. **Cross-feature micro-interaction sharing:** `SensorLab.jsx` (`robot-simulation`) still imports `MagneticButton` and `ResetRewindIcon` from `@/features/projects/ProjectInteractions`. Promote generic interaction primitives to `src/shared/ui/` in a later cleanup batch.
 3. **Preserved inactive modules:** `src/features/cv-viewer/CvDialog.jsx`, `src/features/projects/ProjectDrawer.jsx`, `src/shared/hooks/useAnimationVisibility.js`, and `src/shared/hooks/useScrollMotion.js` remain available for future batches.
 4. **Repository maintenance outside V2.03 scope:** Unused `pdf-lib` devDependency and legacy `public/Nguyen_Anh_CV.pdf` (excluded from V2 builds) remain untouched until the dedicated CV batch.

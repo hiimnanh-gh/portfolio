@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useLanguage } from "@/shared/contexts/languageContext";
+import ThemeSwitch from "@/shared/ui/ThemeSwitch/ThemeSwitch";
 import {
   ROUTES,
   isDevelopmentPath,
@@ -412,6 +413,7 @@ export default function Navbar() {
               </button>
             ))}
           </div>
+          <ThemeSwitch variant="menu" />
           <a
             href={profile.contact.githubUrl}
             target="_blank"
@@ -442,7 +444,7 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <div
           aria-hidden="true"
-          className="fixed inset-x-0 bottom-0 top-[68px] bg-ink-primary/30"
+          className="fixed inset-x-0 bottom-0 top-[var(--header-height)] bg-black/45"
           onPointerDown={(event) => event.preventDefault()}
           onClick={() => closeMobileMenu({ restoreFocus: true })}
         />

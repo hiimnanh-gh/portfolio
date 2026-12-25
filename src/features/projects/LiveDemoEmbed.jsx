@@ -93,7 +93,7 @@ export default function LiveDemoEmbed({
       {isFullscreen && (
         <div
           aria-hidden="true"
-          className="fixed inset-0 z-40 bg-ink-primary/45"
+          className="fixed inset-0 z-[var(--z-overlay)] bg-[var(--color-overlay)]"
           onClick={() => setIsFullscreen(false)}
         />
       )}
@@ -101,7 +101,7 @@ export default function LiveDemoEmbed({
       <div
         className={
           isFullscreen
-            ? "fixed inset-3 z-50 flex flex-col overflow-hidden rounded-studio-md border border-ink-primary bg-sheet shadow-[0_24px_60px_rgba(22,22,20,0.28)] sm:inset-6"
+            ? "fixed inset-3 z-[var(--z-modal)] flex flex-col overflow-hidden rounded-studio-md border border-strong bg-surface-elevated shadow-na-overlay sm:inset-6"
             : "relative flex flex-col overflow-hidden rounded-studio-sm border border-hairline bg-sheet"
         }
       >

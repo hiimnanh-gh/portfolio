@@ -1,0 +1,58 @@
+/* ============================================================================
+ * NA Design System — Accessibility Foundations (WCAG 2.2 AA & Reduced Motion)
+ * ============================================================================ */
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  [id] {
+    scroll-margin-top: var(--page-top-offset);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-pulse,
+  .animate-ping,
+  .animate-bounce,
+  .animate-studio-toast,
+  .animate-studio-dialog,
+  .animate-studio-drawer {
+    animation: none;
+  }
+
+  .motion-safe-reveal,
+  .btn-primary,
+  .btn-secondary,
+  .btn-outline,
+  .btn-ghost,
+  :is(.btn-primary, .btn-secondary, .btn-outline, .btn-ghost):active:not(:disabled) {
+    transform: none;
+    animation: none;
+    transition: none;
+  }
+
+  .motion-safe-reveal {
+    opacity: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-outline,
+  .btn-ghost {
+    border: 1px solid ButtonText;
+  }
+}

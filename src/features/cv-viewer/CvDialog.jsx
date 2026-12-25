@@ -28,7 +28,7 @@ export default function CvDialog({ isOpen, onClose, cvPath, copy }) {
       onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClose={(event) => { if (isOpen && !event.currentTarget.open) onClose(); }}
       onClick={(event) => { if (event.target === dialogRef.current) onClose(); }}
-      className="animate-studio-dialog m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-4xl overflow-y-auto rounded-studio-md border border-ink-primary bg-sheet p-0 text-ink-primary backdrop:bg-ink-primary/40 supports-[height:100dvh]:max-h-[90dvh]">
+      className="animate-studio-dialog m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-4xl overflow-y-auto rounded-studio-md border border-strong bg-surface-elevated p-0 text-primary shadow-na-overlay backdrop:bg-[var(--color-overlay)] supports-[height:100dvh]:max-h-[90dvh]">
       <div className="p-4 sm:p-6">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-semibold sm:text-xl" id="cv-title">{copy.title}</h2>

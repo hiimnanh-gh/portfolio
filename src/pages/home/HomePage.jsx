@@ -178,7 +178,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-studio-md border border-ink-primary bg-[#0c0d0d] p-6 text-[#f4f1ea]">
+            <div className="flex flex-col justify-between rounded-studio-md border border-strong bg-[var(--artwork-studio-black)] p-6 text-[var(--artwork-text)]">
               <div>
                 <p className="tabular-nums-mono inline-flex items-center gap-2 text-xs text-[#ffb085]">
                   <span

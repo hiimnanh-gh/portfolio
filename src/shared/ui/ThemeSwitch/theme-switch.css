@@ -1,0 +1,142 @@
+/* ============================================================================
+ * NA Design System — ThemeSwitch Component Styles
+ * Supports compact header disclosure ("menu") and footer segmented ("segmented").
+ * ============================================================================ */
+
+.theme-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.theme-menu-trigger {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  border: var(--border-width-hairline) solid transparent;
+  background: transparent;
+  color: var(--navbar-text-muted);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.theme-menu-trigger:hover,
+.theme-menu-trigger:focus-visible,
+.theme-menu-trigger[aria-expanded="true"] {
+  color: var(--artwork-orange);
+  border-color: rgb(255 255 255 / 0.24);
+  background: rgb(255 255 255 / 0.08);
+}
+
+.mast-tools .theme-menu-trigger::before,
+.mast-tools .theme-menu-option::before {
+  content: none;
+}
+
+.theme-menu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 184px;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  border: var(--border-width-hairline) solid var(--color-border);
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+  z-index: var(--z-dropdown);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.theme-menu-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: var(--weight-medium);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.mast-tools .theme-menu-option {
+  color: var(--color-text-secondary);
+}
+
+.mast-tools .theme-menu-option:hover,
+.mast-tools .theme-menu-option:focus-visible {
+  background: var(--color-surface-recessed);
+  color: var(--color-text);
+}
+
+.mast-tools .theme-menu-option[aria-pressed="true"] {
+  background: var(--color-accent-subtle);
+  color: var(--color-accent);
+  font-weight: var(--weight-semibold);
+}
+
+.theme-menu-check {
+  margin-left: auto;
+  flex: none;
+}
+
+/* --- Segmented Variant (SiteFooter) --- */
+.theme-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  border: var(--border-width-hairline) solid var(--footer-border);
+  background: rgb(255 255 255 / 0.04);
+}
+
+.theme-segmented-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: var(--border-width-hairline) solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--footer-text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.theme-segmented-btn:hover,
+.theme-segmented-btn:focus-visible {
+  color: var(--footer-text);
+  background: rgb(255 255 255 / 0.08);
+}
+
+.theme-segmented-btn[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-semibold);
+}

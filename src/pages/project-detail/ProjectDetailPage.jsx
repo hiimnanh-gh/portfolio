@@ -152,7 +152,7 @@ export default function ProjectDetailPage() {
 
           <div
             aria-hidden="true"
-            className="overflow-hidden rounded-studio-md border border-ink-primary bg-[#10262b] lg:col-span-5"
+            className="overflow-hidden rounded-studio-md border border-strong bg-[#10262b] lg:col-span-5"
           >
             <div className="chapter-tag">
               <span>{project.caption.code}</span>
