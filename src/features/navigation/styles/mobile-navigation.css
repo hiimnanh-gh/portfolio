@@ -1,0 +1,272 @@
+/* ============================================================================
+ * Batch V2.05 — Premium Modal Mobile Navigation Experience
+ * Full-height safe-area modal with internal vertical scrolling, large editorial
+ * rows, direct access to all five disciplines, and reduced-motion support.
+ * ============================================================================ */
+
+.mobile-nav-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  height: 100vh;
+  height: 100dvh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  overscroll-behavior: contain;
+}
+
+.mobile-nav-surface {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.mobile-nav-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--header-height);
+  padding: 0 var(--page-gutter);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.mobile-nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.mobile-nav-brand-name {
+  font-size: 15px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+}
+
+.mobile-nav-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color var(--duration-fast), color var(--duration-fast);
+}
+
+.mobile-nav-close:hover,
+.mobile-nav-close:focus-visible {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+.mobile-nav-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px var(--page-gutter) 24px;
+}
+
+.mobile-nav-group {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mobile-nav-section-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 8px;
+}
+
+.mobile-nav-kicker {
+  flex: none;
+  margin: 0;
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.mobile-nav-divider {
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.mobile-nav-link {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.mobile-nav-link:hover,
+.mobile-nav-link:focus-visible {
+  color: var(--color-brand);
+}
+
+.mobile-nav-link--discipline:hover,
+.mobile-nav-link--discipline:focus-visible {
+  color: var(--preview-accent);
+}
+
+.mobile-nav-link[aria-current="page"] {
+  color: var(--color-accent);
+}
+
+.mobile-nav-link--discipline[aria-current="page"] {
+  color: var(--preview-accent);
+}
+
+.mobile-nav-link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.mobile-nav-index {
+  font-size: 12px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-text-muted);
+}
+
+.mobile-nav-link--discipline .mobile-nav-index {
+  color: var(--preview-accent);
+}
+
+.mobile-nav-link[aria-current="page"] .mobile-nav-index {
+  color: currentColor;
+}
+
+.mobile-nav-label {
+  font-size: clamp(19px, 5.2vw, 26px);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.mobile-nav-link--compact .mobile-nav-label {
+  font-size: clamp(16px, 4.4vw, 20px);
+}
+
+.mobile-nav-arrow {
+  color: var(--color-text-muted);
+  transition: transform 220ms var(--ease-enter), color var(--duration-fast);
+}
+
+.mobile-nav-link:is(:hover, :focus-visible, [aria-current="page"]) .mobile-nav-arrow {
+  color: currentColor;
+  transform: translate3d(2px, -2px, 0);
+}
+
+.mobile-nav-secondary {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-nav-footer {
+  flex: none;
+  padding: 14px var(--page-gutter) 18px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.mobile-nav-controls {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+@media (max-width: 360px) {
+  .mobile-nav-link {
+    min-height: 46px;
+    padding: 8px 2px;
+    gap: 8px;
+    grid-template-columns: 26px minmax(0, 1fr) 18px;
+  }
+
+  .mobile-nav-label {
+    font-size: 18px;
+  }
+
+  .mobile-nav-footer .theme-segmented-btn {
+    padding: 0 9px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-nav-overlay {
+    animation: mobile-nav-in 240ms var(--ease-enter) both;
+  }
+
+  .mobile-nav-row {
+    animation: mobile-row-in 280ms var(--ease-enter) var(--row-delay, 0ms) both;
+  }
+
+  @keyframes mobile-nav-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, -10px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes mobile-row-in {
+    from {
+      opacity: 0;
+      transform: translate3d(-8px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav-overlay,
+  .mobile-nav-row {
+    animation: none !important;
+  }
+}

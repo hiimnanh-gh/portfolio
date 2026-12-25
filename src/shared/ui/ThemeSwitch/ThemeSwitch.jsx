@@ -11,12 +11,27 @@ const THEME_OPTIONS = [
   { id: "dark", Icon: Moon },
 ];
 
-export default function ThemeSwitch({ variant = "segmented" }) {
+export default function ThemeSwitch({
+  variant = "segmented",
+  open: controlledOpen,
+  onOpenChange,
+}) {
   const { locale } = useLanguage();
   const { themePreference, setThemePreference } = useTheme();
   const themeCopy = locale.common.theme;
 
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const isControlled = typeof controlledOpen === "boolean";
+  const open = isControlled ? controlledOpen : uncontrolledOpen;
+
+  function setOpen(next) {
+    const resolved = typeof next === "function" ? next(open) : next;
+    if (!isControlled) {
+      setUncontrolledOpen(resolved);
+    }
+    onOpenChange?.(resolved);
+  }
+
   const menuId = useId();
   const wrapRef = useRef(null);
   const triggerRef = useRef(null);
@@ -28,18 +43,18 @@ export default function ThemeSwitch({ variant = "segmented" }) {
   const activeLabel = themeCopy[activeOption.id];
 
   useEffect(() => {
-    if (!open || variant !== "menu") return undefined;
+    if (!open || variant !== "menu" || isControlled) return undefined;
 
     function onPointerDown(event) {
       if (wrapRef.current && !wrapRef.current.contains(event.target)) {
-        setOpen(false);
+        setUncontrolledOpen(false);
       }
     }
 
     function onKeyDown(event) {
       if (event.key === "Escape") {
         event.preventDefault();
-        setOpen(false);
+        setUncontrolledOpen(false);
         triggerRef.current?.focus({ preventScroll: true });
       }
     }
@@ -50,7 +65,7 @@ export default function ThemeSwitch({ variant = "segmented" }) {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, variant]);
+  }, [open, variant, isControlled]);
 
   function handleMenuKeyDown(event) {
     if (!open) {
@@ -90,7 +105,16 @@ export default function ThemeSwitch({ variant = "segmented" }) {
       <div
         ref={wrapRef}
         className="theme-menu"
-        onKeyDown={handleMenuKeyDown}
+        onKeyDown={(event) => {
+          if (open && event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            setOpen(false);
+            triggerRef.current?.focus({ preventScroll: true });
+            return;
+          }
+          handleMenuKeyDown(event);
+        }}
         onBlur={(event) => {
           if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
             setOpen(false);

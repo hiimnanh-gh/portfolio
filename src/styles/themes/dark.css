@@ -104,9 +104,10 @@
   --button-primary-text: var(--color-bg);
   --button-primary-hover: var(--color-accent);
   --navbar-background: var(--color-bg);
+  --navbar-background-scrolled: rgb(var(--color-surface-rgb) / 0.96);
   --navbar-text: var(--color-text);
   --navbar-text-muted: var(--color-text-secondary);
-  --navbar-border: var(--color-border);
+  --navbar-border: var(--color-border-subtle);
   --footer-background: var(--color-bg-secondary);
   --footer-text: var(--color-text);
   --footer-text-muted: var(--color-text-secondary);

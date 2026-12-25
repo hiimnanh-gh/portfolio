@@ -104,10 +104,11 @@
   --button-primary-background: var(--color-text);
   --button-primary-text: var(--color-surface);
   --button-primary-hover: var(--color-link-hover);
-  --navbar-background: var(--artwork-studio-black);
-  --navbar-text: var(--artwork-text);
-  --navbar-text-muted: #b5b2a9;
-  --navbar-border: rgb(255 255 255 / 0.14);
+  --navbar-background: var(--color-bg);
+  --navbar-background-scrolled: rgb(var(--color-surface-rgb) / 0.96);
+  --navbar-text: var(--color-text);
+  --navbar-text-muted: var(--color-text-secondary);
+  --navbar-border: var(--color-border-subtle);
   --footer-background: var(--color-surface-inverse);
   --footer-text: var(--color-text-inverse);
   --footer-text-muted: #b4bcc8;

@@ -1,0 +1,551 @@
+/* ============================================================================
+ * Batch V2.05 — Global Navigation Shell, Desktop Links, LanguageSwitch,
+ * GitHub Shortcut, Scroll-Aware Elevation & Reading Progress.
+ * Built strictly on V2.04 NA Design System tokens (Light & Dark aware).
+ * ============================================================================ */
+
+.nav-scroll-sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-navigation);
+  background: var(--navbar-background);
+  color: var(--navbar-text);
+  border-bottom: 1px solid var(--navbar-border);
+  transition:
+    background-color var(--duration-normal) var(--ease-standard),
+    border-color var(--duration-normal) var(--ease-standard),
+    box-shadow var(--duration-normal) var(--ease-standard);
+}
+
+.site-header[data-scrolled="true"] {
+  background: var(--navbar-background-scrolled);
+  border-bottom-color: var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.site-header-inner {
+  width: min(100% - var(--page-gutter) * 2, var(--container-max));
+  height: var(--header-bar-height);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* --- Brand Link --- */
+.nav-brand-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 2px;
+  border-radius: var(--radius-sm);
+  color: var(--navbar-text);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.nav-brand-link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* --- Desktop Center Navigation --- */
+.nav-desktop {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .nav-desktop {
+    display: flex;
+    align-items: stretch;
+    align-self: stretch;
+  }
+}
+
+.nav-desktop-list {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(18px, 2.2vw, 36px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-desktop-list > li {
+  display: flex;
+  align-items: stretch;
+}
+
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--navbar-text-muted);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.nav-link:hover,
+.nav-link:focus-visible {
+  color: var(--navbar-text);
+}
+
+.nav-link--active,
+.nav-link[aria-current="page"],
+.nav-link[data-active="true"],
+.nav-link[aria-expanded="true"] {
+  color: var(--navbar-text);
+  font-weight: var(--weight-semibold);
+}
+
+/* Persistent active route indicator (clearly distinct from hover trace) */
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-accent);
+  transform-origin: center;
+  transform: scaleX(0);
+  transition: transform 240ms var(--ease-enter);
+}
+
+.nav-link--active::after,
+.nav-link[aria-current="page"]::after,
+.nav-link[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+.nav-item-inner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-block: 4px;
+}
+
+.nav-item-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-text-muted);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.nav-item-node {
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--color-border-strong);
+  transform: rotate(45deg) scale(0.85);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    transform 240ms var(--ease-enter);
+}
+
+.nav-link:is(:hover, :focus-visible) .nav-item-node {
+  background: var(--color-brand);
+  transform: rotate(45deg) scale(1.18);
+}
+
+.nav-link--active .nav-item-node,
+.nav-link[aria-current="page"] .nav-item-node,
+.nav-link[data-active="true"] .nav-item-node,
+.nav-link[aria-expanded="true"] .nav-item-node {
+  background: var(--color-accent);
+  transform: rotate(0deg) scale(1.25);
+}
+
+.nav-link:is(:hover, :focus-visible, .nav-link--active, [aria-current="page"], [data-active="true"], [aria-expanded="true"]) .nav-item-index {
+  color: var(--color-accent);
+}
+
+.nav-item-label {
+  display: inline-block;
+  transition: transform 240ms var(--ease-enter);
+}
+
+.nav-link:is(:hover, :focus-visible) .nav-item-label {
+  transform: translate3d(0, -1px, 0);
+}
+
+.nav-item-trace {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 6px;
+  fill: none;
+  stroke: var(--color-brand);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    stroke-dashoffset 280ms var(--ease-enter),
+    opacity 180ms var(--ease-standard);
+}
+
+.nav-item-trace path {
+  vector-effect: non-scaling-stroke;
+}
+
+.nav-link:is(:hover, :focus-visible) .nav-item-trace {
+  stroke-dashoffset: 0;
+  opacity: 0.9;
+}
+
+.nav-link--active .nav-item-trace,
+.nav-link[aria-current="page"] .nav-item-trace,
+.nav-link[data-active="true"] .nav-item-trace {
+  stroke: var(--color-accent);
+}
+
+.nav-explore-chevron {
+  color: var(--color-text-muted);
+  transition: transform 220ms var(--ease-enter), color var(--duration-fast);
+}
+
+.nav-explore-btn:is(:hover, :focus-visible, [aria-expanded="true"]) .nav-explore-chevron {
+  color: var(--color-accent);
+}
+
+.nav-explore-btn[aria-expanded="true"] .nav-explore-chevron {
+  transform: rotate(180deg);
+}
+
+/* --- Right Tools Cluster --- */
+.nav-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+@media (min-width: 900px) {
+  .nav-tools {
+    gap: 10px;
+  }
+}
+
+.nav-tool-divider {
+  display: none;
+  width: 1px;
+  height: 18px;
+  background: var(--color-border);
+  margin-inline: 2px;
+}
+
+@media (min-width: 900px) {
+  .nav-tool-divider {
+    display: block;
+  }
+}
+
+/* --- Language Switcher (VI / EN) --- */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.lang-switch-slot {
+  display: inline-flex;
+  align-items: center;
+}
+
+.lang-switch-sep {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-border-strong);
+  margin-inline: 1px;
+  user-select: none;
+}
+
+.lang-switch-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--navbar-text-muted);
+  font-size: 12px;
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.lang-switch-btn:hover,
+.lang-switch-btn:focus-visible {
+  color: var(--navbar-text);
+}
+
+.lang-switch-btn[aria-pressed="true"] {
+  color: var(--navbar-text);
+  font-weight: var(--weight-bold);
+}
+
+.lang-switch-bar {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 9px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-brand);
+  transform-origin: center;
+  transform: scaleX(0);
+  transition: transform 220ms var(--ease-enter);
+}
+
+.lang-switch-btn[aria-pressed="true"] .lang-switch-bar {
+  transform: scaleX(1);
+}
+
+/* --- External GitHub Shortcut --- */
+.nav-github-link {
+  position: relative;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  color: var(--navbar-text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (min-width: 900px) {
+  .nav-github-link {
+    display: inline-flex;
+  }
+}
+
+.nav-github-link:hover,
+.nav-github-link:focus-visible {
+  color: var(--navbar-text);
+  border-color: var(--color-border);
+  background: var(--color-surface-recessed);
+}
+
+.nav-github-arrow {
+  color: var(--color-text-muted);
+  transition:
+    transform 220ms var(--ease-enter),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.nav-github-link:is(:hover, :focus-visible) .nav-github-arrow {
+  color: var(--color-brand);
+  transform: translate3d(2.5px, -2.5px, 0);
+}
+
+.nav-github-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--brand-mark-cyan);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 180ms var(--ease-standard), transform 220ms var(--ease-enter);
+}
+
+.nav-github-link:is(:hover, :focus-visible) .nav-github-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* --- Mobile Menu Trigger --- */
+.nav-mobile-trigger {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--navbar-text);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.nav-mobile-trigger:hover,
+.nav-mobile-trigger:focus-visible {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+@media (min-width: 900px) {
+  .nav-mobile-trigger {
+    display: none;
+  }
+}
+
+.nav-hamburger {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 12px;
+}
+
+.nav-hamburger i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.75px;
+  border-radius: 1px;
+  background: currentColor;
+  transition:
+    transform 240ms var(--ease-enter),
+    opacity 160ms var(--ease-standard);
+}
+
+.nav-hamburger i:nth-child(1) {
+  top: 0;
+}
+
+.nav-hamburger i:nth-child(2) {
+  top: 5px;
+  width: 13px;
+  left: auto;
+}
+
+.nav-hamburger i:nth-child(3) {
+  bottom: 0;
+}
+
+.nav-mobile-trigger[aria-expanded="true"] .nav-hamburger i:nth-child(1) {
+  transform: translateY(5px) rotate(45deg);
+}
+
+.nav-mobile-trigger[aria-expanded="true"] .nav-hamburger i:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.nav-mobile-trigger[aria-expanded="true"] .nav-hamburger i:nth-child(3) {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+/* --- Narrow Laptop & Small Mobile Adaptations --- */
+@media (max-width: 1120px) and (min-width: 900px) {
+  .nav-desktop-list {
+    gap: 16px;
+  }
+
+  .nav-item-code {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .nav-brand-link .na-brand-wordmark {
+    display: none;
+  }
+
+  .nav-tools {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 360px) {
+  .lang-switch-btn {
+    min-width: 30px;
+    padding: 0 4px;
+    font-size: 11px;
+  }
+}
+
+/* --- Reading Progress Bar (2px Accent Hairline) --- */
+.nav-progress-track {
+  position: absolute;
+  inset: auto 0 -1px 0;
+  height: 2px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.nav-progress-track[data-hidden="true"] {
+  opacity: 0;
+}
+
+.nav-progress-bar {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.nav-progress-bar[data-active="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .nav-link,
+  .nav-link::after,
+  .nav-item-node,
+  .nav-item-label,
+  .nav-item-trace,
+  .nav-explore-chevron,
+  .lang-switch-bar,
+  .nav-github-arrow,
+  .nav-github-dot,
+  .nav-hamburger i {
+    transition: none;
+  }
+
+  .nav-progress-track {
+    display: none;
+  }
+}

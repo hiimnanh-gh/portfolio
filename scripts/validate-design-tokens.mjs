@@ -183,6 +183,7 @@ const REQUIRED_THEME_TOKENS = [
   "--shadow-lg",
   "--shadow-overlay",
   "--navbar-background",
+  "--navbar-background-scrolled",
   "--navbar-text",
   "--footer-background",
   "--footer-text",
@@ -424,6 +425,8 @@ const KNOWN_RUNTIME_CSS_VARS = new Set([
   "--my",
   "--shift",
   "--travel",
+  "--row-delay",
+  "--ep-delay",
 ]);
 
 for (const file of allSrcFiles) {

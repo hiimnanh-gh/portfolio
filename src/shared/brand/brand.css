@@ -1,0 +1,296 @@
+/* ============================================================================
+ * NA — Connected Identity Brand Mark & Mechanical Home Transformation
+ *
+ * Color ownership:
+ * - Preserves personal brand identity across all 5 disciplines:
+ *   N = neutral foreground, A = Signal Rose (--color-brand), Contact node = Cyan.
+ * - Never changes color per discipline page.
+ *
+ * Choreography (0–460ms, 100% compositor transform / opacity / stroke-dashoffset):
+ * - Phase 01 (0–80ms):   Cyan contact node activates & begins horizontal lock
+ * - Phase 02 (60–220ms): Roof edge signal trace sweeps across gable
+ * - Phase 03 (140–350ms): N pillars slide into left/right walls; A gable centers into roof
+ * - Phase 04 (260–440ms): Home threshold baseline draws & center origin node locks
+ * - Phase 05 (hold):     Stable final geometry, zero perpetual animation loops
+ * ============================================================================ */
+
+:root,
+:root[data-theme="light"] {
+  --brand-mark-ink: var(--color-text);
+  --brand-mark-rose: var(--color-brand);
+  --brand-mark-cyan: rgb(var(--raw-cyan-light-rgb));
+}
+
+:root[data-theme="dark"] {
+  --brand-mark-ink: var(--color-text);
+  --brand-mark-rose: var(--color-brand);
+  --brand-mark-cyan: rgb(var(--raw-cyan-dark-rgb));
+}
+
+.na-brand-mark {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.na-brand-mark .na-seg-n-left,
+.na-brand-mark .na-seg-n-diag,
+.na-brand-mark .na-seg-n-right {
+  fill: var(--brand-mark-ink);
+}
+
+.na-brand-mark .na-seg-a-gable {
+  fill: var(--brand-mark-rose);
+}
+
+.na-brand-mark .na-seg-node {
+  fill: var(--brand-mark-cyan);
+}
+
+/* Monochrome variant inherits currentColor cleanly */
+.na-brand-mark[data-tone="monochrome"] .na-seg {
+  fill: currentColor;
+}
+
+/* Footer brand mark sits on dark footer surface regardless of page theme */
+.site-footer .na-brand-mark[data-tone="brand"] .na-seg-n-left,
+.site-footer .na-brand-mark[data-tone="brand"] .na-seg-n-diag,
+.site-footer .na-brand-mark[data-tone="brand"] .na-seg-n-right {
+  fill: var(--artwork-text);
+}
+
+.site-footer .na-brand-mark[data-tone="brand"] .na-seg-a-gable {
+  fill: rgb(var(--raw-rose-dark-rgb));
+}
+
+.site-footer .na-brand-mark[data-tone="brand"] .na-seg-node {
+  fill: rgb(var(--raw-cyan-dark-rgb));
+}
+
+/* Transform origins locked to exact SVG user-space coordinates */
+.na-brand-mark .na-seg-n-left {
+  transform-origin: 6px 38px;
+}
+
+.na-brand-mark .na-seg-n-diag {
+  transform-origin: 17.5px 22px;
+}
+
+.na-brand-mark .na-seg-n-right {
+  transform-origin: 29px 38px;
+}
+
+.na-brand-mark .na-seg-a-gable {
+  transform-origin: 46.5px 6px;
+}
+
+.na-brand-mark .na-seg-node {
+  transform-origin: 46.5px 30.6px;
+}
+
+/* Interactive signal traces (resting hidden) */
+.na-brand-mark .na-signal-roof {
+  fill: none;
+  stroke: var(--brand-mark-cyan);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.na-brand-mark .na-signal-base {
+  fill: none;
+  stroke: var(--brand-mark-ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+/* --- Lockup & Wordmark --- */
+.na-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.na-brand-wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  padding-block: 0.08em;
+}
+
+.na-brand-wordmark-track {
+  display: grid;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.na-brand-wordmark-primary,
+.na-brand-wordmark-return {
+  grid-area: 1 / 1;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--navbar-text);
+}
+
+.na-brand-lockup--footer .na-brand-wordmark-primary {
+  font-size: 16px;
+  color: var(--footer-text);
+}
+
+.na-brand-wordmark-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--brand-mark-rose);
+  transform: translate3d(0, 120%, 0);
+  opacity: 0;
+}
+
+.na-brand-return-arrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--brand-mark-cyan);
+}
+
+/* --- Interactive NA -> Home Transformation (triggered by ancestor link hover/focus/active) --- */
+.nav-brand-link:is(:hover, :focus-visible, [data-preview-state="home"]) .na-brand-mark[data-interactive="true"] .na-seg-n-diag {
+  transform: scale(0.85, 0.04);
+  opacity: 0;
+}
+
+.nav-brand-link:is(:hover, :focus-visible, [data-preview-state="home"]) .na-brand-mark[data-interactive="true"] .na-seg-n-left {
+  transform: translate3d(13.5px, -1px, 0) scale(0.86, 0.48);
+}
+
+.nav-brand-link:is(:hover, :focus-visible, [data-preview-state="home"]) .na-brand-mark[data-interactive="true"] .na-seg-n-right {
+  transform: translate3d(15.5px, -1px, 0) scale(0.86, 0.48);
+}
+
+.nav-brand-link:is(:hover, :focus-visible, [data-preview-state="home"]) .na-brand-mark[data-interactive="true"] .na-seg-a-gable {
+  transform: translate3d(-14.5px, 0px, 0) scale(1.42, 0.56);
+}
+
+.nav-brand-link:is(:hover, :focus-visible, [data-preview-state="home"]) .na-brand-mark[data-interactive="true"] .na-seg-node {
+  transform: translate3d(-14.5px, -1px, 0) scale(1.08);
+}
+
+.nav-brand-link:is(:hover, :focus-visible, [data-preview-state="home"]) .na-brand-mark[data-interactive="true"] .na-signal-roof {
+  stroke-dashoffset: 0;
+  opacity: 0.9;
+}
+
+.nav-brand-link:is(:hover, :focus-visible, [data-preview-state="home"]) .na-brand-mark[data-interactive="true"] .na-signal-base {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.nav-brand-link:is(:hover, :focus-visible, [data-preview-state="home"]) .na-brand-wordmark-track[data-has-hover="true"] .na-brand-wordmark-primary {
+  transform: translate3d(0, -120%, 0);
+  opacity: 0;
+}
+
+.nav-brand-link:is(:hover, :focus-visible, [data-preview-state="home"]) .na-brand-wordmark-track[data-has-hover="true"] .na-brand-wordmark-return {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+/* Tactile press confirmation without layout shift */
+.nav-brand-link:active .na-brand-mark[data-interactive="true"] {
+  transform: scale(0.95);
+}
+
+/* --- Choreographed Timing (Phases 01–04, strictly motion-safe) --- */
+@media (prefers-reduced-motion: no-preference) {
+  .na-brand-mark[data-interactive="true"] {
+    transition: transform var(--duration-instant) var(--ease-standard);
+  }
+
+  /* Resting return transitions (clean, fast reverse with zero stagger lag) */
+  .na-brand-mark[data-interactive="true"] .na-seg-node {
+    transition: transform 240ms var(--ease-enter);
+  }
+
+  .na-brand-mark[data-interactive="true"] .na-seg-n-diag {
+    transition: transform 220ms var(--ease-enter) 40ms, opacity 180ms var(--ease-standard) 40ms;
+  }
+
+  .na-brand-mark[data-interactive="true"] .na-seg-n-left,
+  .na-brand-mark[data-interactive="true"] .na-seg-n-right,
+  .na-brand-mark[data-interactive="true"] .na-seg-a-gable {
+    transition: transform 280ms var(--ease-mechanical);
+  }
+
+  .na-brand-mark[data-interactive="true"] .na-signal-roof {
+    transition: stroke-dashoffset 180ms var(--ease-exit), opacity 140ms var(--ease-exit);
+  }
+
+  .na-brand-mark[data-interactive="true"] .na-signal-base {
+    transition: stroke-dashoffset 160ms var(--ease-exit), opacity 120ms var(--ease-exit);
+  }
+
+  .na-brand-wordmark-primary,
+  .na-brand-wordmark-return {
+    transition:
+      transform 280ms var(--ease-enter),
+      opacity 220ms var(--ease-standard);
+  }
+
+  /* Forward phased choreography on hover / focus-visible */
+  /* Phase 01 (0–80ms): contact activation */
+  .nav-brand-link:is(:hover, :focus-visible) .na-brand-mark[data-interactive="true"] .na-seg-node {
+    transition: transform 300ms var(--ease-enter) 0ms;
+  }
+
+  /* Phase 02 (60–220ms): roof signal trace sweeps while diagonal clears */
+  .nav-brand-link:is(:hover, :focus-visible) .na-brand-mark[data-interactive="true"] .na-seg-n-diag {
+    transition: transform 180ms var(--ease-exit) 40ms, opacity 140ms var(--ease-exit) 40ms;
+  }
+
+  .nav-brand-link:is(:hover, :focus-visible) .na-brand-mark[data-interactive="true"] .na-signal-roof {
+    transition: stroke-dashoffset 220ms var(--ease-enter) 60ms, opacity 140ms var(--ease-standard) 60ms;
+  }
+
+  /* Phase 03 (120–340ms): N pillars & A gable reconfigure into Home */
+  .nav-brand-link:is(:hover, :focus-visible) .na-brand-mark[data-interactive="true"] .na-seg-a-gable {
+    transition: transform 280ms var(--ease-mechanical) 100ms;
+  }
+
+  .nav-brand-link:is(:hover, :focus-visible) .na-brand-mark[data-interactive="true"] .na-seg-n-left,
+  .nav-brand-link:is(:hover, :focus-visible) .na-brand-mark[data-interactive="true"] .na-seg-n-right {
+    transition: transform 280ms var(--ease-mechanical) 130ms;
+  }
+
+  /* Phase 04 (260–440ms): threshold baseline locks Home confirmation */
+  .nav-brand-link:is(:hover, :focus-visible) .na-brand-mark[data-interactive="true"] .na-signal-base {
+    transition: stroke-dashoffset 180ms var(--ease-enter) 250ms, opacity 120ms var(--ease-standard) 250ms;
+  }
+}
+
+/* Reduced motion: clean instant hover indicator without sliding geometry */
+@media (prefers-reduced-motion: reduce) {
+  .nav-brand-link:is(:hover, :focus-visible) .na-brand-mark[data-interactive="true"] .na-seg {
+    transform: none;
+    opacity: 1;
+  }
+
+  .nav-brand-link:is(:hover, :focus-visible) .na-brand-mark[data-interactive="true"] .na-signal-roof,
+  .nav-brand-link:is(:hover, :focus-visible) .na-brand-mark[data-interactive="true"] .na-signal-base {
+    opacity: 0;
+  }
+
+  .na-brand-wordmark-primary,
+  .na-brand-wordmark-return {
+    transition: none;
+  }
+}

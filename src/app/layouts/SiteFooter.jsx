@@ -1,10 +1,50 @@
+import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { ArrowUp, ArrowUpRight, Mail } from "lucide-react";
 import { formatTemplate, getFooterColophon } from "@/content";
 import { useLanguage } from "@/shared/contexts/languageContext";
+import BrandLogo from "@/shared/brand/BrandLogo";
 import ThemeSwitch from "@/shared/ui/ThemeSwitch/ThemeSwitch";
-import { FOOTER_NAV_ITEMS } from "@/app/routes/navigation";
-import { ROUTES } from "@/app/routes/routePaths";
+import { FOOTER_NAV_ITEMS } from "@/shared/routes/navigation";
+import { ROUTES } from "@/shared/routes/routePaths";
+
+function FooterLocalClock({ timezone }) {
+  const timeRef = useRef(null);
+
+  useEffect(() => {
+    const formatter = new Intl.DateTimeFormat("en-GB", {
+      timeZone: timezone,
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    let timer = null;
+    const update = () => {
+      if (timeRef.current) {
+        timeRef.current.textContent = formatter.format(new Date());
+      }
+    };
+
+    const sync = () => {
+      if (timer !== null) {
+        clearInterval(timer);
+        timer = null;
+      }
+      if (document.hidden) return;
+      update();
+      timer = window.setInterval(update, 30000);
+    };
+
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      if (timer !== null) clearInterval(timer);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [timezone]);
+
+  return <time ref={timeRef} className="site-footer-clock tabular-nums-mono" />;
+}
 
 export default function SiteFooter() {
   const { lang, locale, profile } = useLanguage();
@@ -29,23 +69,19 @@ export default function SiteFooter() {
             <Link
               to={ROUTES.home}
               className="site-footer-logo"
-              aria-label={`${profile.fullName} ${nav.brandAriaSuffix}`}
+              aria-label={nav.brandHomeAria}
             >
-              <svg
-                viewBox="0 0 72 48"
-                width="36"
-                height="24"
-                aria-hidden="true"
-                fill="currentColor"
-              >
-                <path d="M1 40 8 8H17L26 25 30 8H39L32 40H23L14 23 10 40Z" />
-                <path d="M34 40 55 8H64L71 40H61L57 20 44 40Z" />
-                <path fill="#fff4db" d="M48 40 53 32H58L59.5 40Z" />
-              </svg>
-              <span className="site-footer-name">{profile.displayName}</span>
+              <BrandLogo
+                variant="footer"
+                name={profile.displayName}
+              />
             </Link>
             <p className="site-footer-role">{profile.combinedTitle}</p>
-            <p className="site-footer-colophon tabular-nums-mono">{colophon}</p>
+            <p className="site-footer-colophon tabular-nums-mono">
+              <span>{colophon}</span>
+              <span aria-hidden="true"> · </span>
+              <FooterLocalClock timezone={profile.timezone} />
+            </p>
           </div>
 
           <nav className="site-footer-nav" aria-label={nav.footerNavAria}>

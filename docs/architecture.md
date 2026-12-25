@@ -8,7 +8,7 @@ This document defines the modular, multipage frontend architecture for Đào Ngu
 4. Teaching and Technology Education (`/teaching`)
 5. Creative Arts, Music and Filmmaking (`/creative`)
 
-For detailed routing, layout, provider, scroll restoration and Vercel SPA rewrite specifications, see [docs/routing.md](./routing.md). For bilingual data schema and privacy rules, see [docs/content-guidelines.md](./content-guidelines.md). For the NA Design System token architecture, fluid typography, discipline accents and Dark/Light themes, see [docs/design-system.md](./design-system.md).
+For detailed routing, layout, provider, scroll restoration and Vercel SPA rewrite specifications, see [docs/routing.md](./routing.md). For bilingual data schema and privacy rules, see [docs/content-guidelines.md](./content-guidelines.md). For the NA Design System token architecture, fluid typography, discipline accents and Dark/Light themes, see [docs/design-system.md](./design-system.md). For the NA monogram geometry, favicon and interactive brand identity rules, see [docs/brand-identity.md](./brand-identity.md).
 
 ---
 
@@ -77,9 +77,10 @@ src/
     signature-plotter/
     cv-viewer/                 # Preserved generic dialog shell (inactive until V2 CV batch)
     page-transitions/
-  shared/                      # Domain-agnostic contexts, route paths, UI, motion & hooks
+  shared/                      # Domain-agnostic brand, contexts, route paths, navigation data, UI, motion & hooks
+    brand/                     # Router-agnostic NA monogram (BrandMark, BrandLogo, brandGeometry, brand.css)
     contexts/
-    routes/
+    routes/                    # Canonical routePaths.js & navigation.js
     ui/
     motion/
     hooks/
@@ -106,7 +107,7 @@ Static runtime assets (`arm-studio.webp`, `favicon.svg`, `robots.txt`, `sitemap.
 
 | Feature Directory | Responsibility | Key Files |
 | --- | --- | --- |
-| `features/navigation` | Persistent sticky header, React Router `NavLink`, accessible `Explore` disclosure menu, mobile drawer, Hanoi clock, language toggle | `Navbar.jsx` |
+| `features/navigation` | Scroll-aware sticky header, interactive NA logo link, DesktopNavigation, ExploreMenu with 5 original SVG discipline previews, accessible modal MobileNavigation, LanguageSwitch, ReadingProgress & coordinated ThemeSwitch | `Navbar.jsx`, `hooks/useNavigationMenu.js`, `components/*`, `styles/*` |
 | `features/hero` | Hero art direction, atmospheric lighting, SVG calibration, one-shot entrance & damped parallax, lazy Blueprint contour tracing | `HeroSection.jsx`, `HeroAtmosphere.jsx`, `HeroCalibration.jsx`, `SignalField.jsx`, `useHeroEntrance.js`, `hero-cinematic.css` |
 | `features/motor-3d` | Scroll-driven Hero 3D electric motor sequence, standalone Robotics showcase wrapper & shared custom WebGL2 renderer | `DriveSequence.jsx`, `MotorShowcase.jsx`, `drive.js`, `drive.css` |
 | `features/projects` | Engineering projects ledger (`Link`-based canonical project URLs + URL-synced filters), schematics, optional quick drawer, live demo iframe | `ProjectsLedger.jsx`, `ProjectDrawer.jsx`, `LiveDemoEmbed.jsx`, `ProjectPrint.jsx`, `ProjectInteractions.jsx`, `projects.css` |

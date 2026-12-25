@@ -151,8 +151,8 @@
   --container-wide: 1280px;
   --container-reading: 72ch;
   --container-narrow: 680px;
-  --header-bar-height: 67px;
-  --header-height: 68px;
+  --header-height: 64px;
+  --header-bar-height: calc(var(--header-height) - 1px);
   --page-top-offset: calc(var(--header-height) + var(--space-4));
   --grid-gap: clamp(1rem, 1.6vw, 1.75rem);
 
@@ -195,4 +195,16 @@
   --z-overlay: 58;
   --z-modal: 60;
   --z-toast: 70;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --header-height: 68px;
+  }
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --header-height: 72px;
+  }
 }

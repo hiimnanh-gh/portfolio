@@ -61,10 +61,7 @@ export default function MainLayout() {
 
   return (
     <div className="layout-shell">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-studio-sm focus:border focus:border-ink-primary focus:bg-sheet focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-ink-primary"
-      >
+      <a href="#main-content" className="skip-link">
         {locale.navigation.skipToContent}
       </a>
 

@@ -191,7 +191,7 @@ Centralized in `primitives.css` and `src/styles/utilities/layout.css`:
 - `--container-wide: 1280px` (`.na-container-wide`)
 - `--container-reading: 72ch` (`.na-container-reading`)
 - `--container-narrow: 680px` (`.na-container-narrow`)
-- `--header-bar-height: 67px`, `--header-height: 68px`, `--page-top-offset: calc(var(--header-height) + var(--space-4))`
+- `--header-height: 64px` (mobile `< 768px`), `68px` (tablet/laptop `>= 768px`), `72px` (desktop `>= 1440px`); `--header-bar-height: calc(var(--header-height) - 1px)`; `--page-top-offset: calc(var(--header-height) + var(--space-4))`
 - Reusable helpers: `.na-section`, `.na-section-compact`, `.na-grid-2`, `.na-grid-3`, `.na-grid-12`, `.na-stack`, `.na-cluster`.
 
 ---
