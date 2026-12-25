@@ -1,10 +1,23 @@
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, LayoutGrid, List } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import ActionLabel from "./ActionLabel";
 import ProjectPrint from "./ProjectPrint";
 import RevealSection from "./RevealSection";
+import {
+  GridViewIcon,
+  ListViewIcon,
+  MagneticButton,
+  ProjectHeading,
+  StageMechIcon,
+} from "./ProjectInteractions";
+import "./projects.css";
 
-const previewQuery = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (min-width: 640px)";
+const previewQuery =
+  "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (min-width: 640px)";
+const tiltQuery =
+  "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (min-width: 960px)";
+
 function subscribePreview(notify) {
   const query = matchMedia(previewQuery);
   query.addEventListener("change", notify);
@@ -17,11 +30,11 @@ const diagrams = {
       <path opacity=".35" d="M12 54H175L208 36M12 77H167L230 123H268M12 106H155L174 144M12 132H127L153 106M30 37V144M68 37V144M101 37V144M136 37V106M12 94L111 37M231 37L263 86L212 144" />
       <path strokeWidth="9" opacity=".17" d="M182 34Q159 73 194 94T205 146" />
       <path stroke="var(--accent-signal)" strokeWidth="2.5" d="M30 132H68V77H136V54H175L199 41" />
-      {[[30,132],[68,77],[136,54],[199,41]].map(([x,y]) => (
+      {[[30, 132], [68, 77], [136, 54], [199, 41]].map(([x, y]) => (
         <circle key={x} cx={x} cy={y} r="4" fill="var(--bg-sheet)" strokeWidth="2" />
       ))}
       <path stroke="var(--accent-signal)" strokeWidth="3" d="M236 69h16m-8-8v16" />
-      <path stroke="var(--accent-signal)" strokeWidth="1.5" d="M166 161h15l4-6 5 13 5-7h12"/>
+      <path stroke="var(--accent-signal)" strokeWidth="1.5" d="M166 161h15l4-6 5 13 5-7h12" />
       <text x="216" y="165">REDIS</text>
     </>
   ),
@@ -32,8 +45,16 @@ const diagrams = {
         <g key={label} transform={`translate(${16 + i * 67} 61)`}>
           <rect width="46" height="48" rx="4" fill="var(--bg-sheet)" />
           {i < 3 && <path d="M46 24h19m-5-4 5 4-5 4" />}
-          <path strokeWidth="1.7" stroke={i === 2 ? "var(--accent-signal)" : "currentColor"}
-            d={["M19 9l-6 6 6 6m8-12 6 6-6 6", "M15 9l8-3 8 3v7q0 5-8 9-8-4-8-9ZM19 15l3 3 5-6", "M23 6v18m-8-14 16 10m0-10-16 10", "M14 8h18v6H14zM14 17h18v6H14z"][i]} />
+          <path
+            strokeWidth="1.7"
+            stroke={i === 2 ? "var(--accent-signal)" : "currentColor"}
+            d={[
+              "M19 9l-6 6 6 6m8-12 6 6-6 6",
+              "M15 9l8-3 8 3v7q0 5-8 9-8-4-8-9ZM19 15l3 3 5-6",
+              "M23 6v18m-8-14 16 10m0-10-16 10",
+              "M14 8h18v6H14zM14 17h18v6H14z",
+            ][i]}
+          />
           <text textAnchor="middle" x="23" y="39">{label}</text>
         </g>
       ))}
@@ -54,7 +75,7 @@ const diagrams = {
     <>
       <rect x="26" y="40" width="228" height="98" rx="4" fill="var(--bg-sheet)" />
       <path d="M26 57h228M87 57v81M166 57v81" />
-      {[35,42,49].map(x => <circle key={x} cx={x} cy="49" r="1.3" fill="currentColor" />)}
+      {[35, 42, 49].map((x) => <circle key={x} cx={x} cy="49" r="1.3" fill="currentColor" />)}
       <path strokeWidth="3" opacity=".55" d="M36 71h38m-38 24h26m-26 12h32m-32 12h20M99 73h35m-25 12h42m-42 12h23m-33 12h38" />
       <path strokeWidth="3" stroke="var(--accent-signal)" d="M36 83h33M178 122h61" />
       <path strokeWidth="2" d="M198 79l-12 12 12 12m20-24 12 12-12 12m-6-30-8 36" />
@@ -62,7 +83,7 @@ const diagrams = {
   ),
   stickem: (
     <>
-      <g strokeDasharray="4 3" opacity=".7">
+      <g className="print-stickem-obb" strokeDasharray="4 3" opacity=".75">
         <path d="M42 80l93-49 99 52-93 50ZM42 80v24l99 51 93-49V83m-93 50v22M135 31v24" />
       </g>
       <g fill="var(--bg-sheet)" strokeWidth="1.5">
@@ -89,10 +110,14 @@ function LedgerPreview({ rows }) {
   useEffect(() => {
     const list = rows.current;
     const card = cardRef.current;
+    if (!list || !card) return undefined;
     const sheet = card.firstElementChild;
     let frame = 0;
     let active = null;
-    let x = 0, y = 0, tx = 0, ty = 0;
+    let x = 0;
+    let y = 0;
+    let tx = 0;
+    let ty = 0;
 
     function follow() {
       frame = 0;
@@ -152,11 +177,19 @@ function LedgerPreview({ rows }) {
 
   return createPortal(
     <div ref={cardRef} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-30">
-      <div className="surface-drafting-grid relative h-[180px] w-[280px] rounded-studio-md border border-ink-primary bg-sheet opacity-0 shadow-[0_18px_40px_-14px_rgba(22,22,20,0.22)] transition-[transform,opacity] duration-200 ease-[var(--ease-enter)]"
-        style={{ transform: "scale(.94)" }}>
+      <div
+        className="surface-drafting-grid relative h-[180px] w-[280px] rounded-studio-md border border-ink-primary bg-sheet opacity-0 shadow-[0_18px_40px_-14px_rgba(22,22,20,0.22)] transition-[transform,opacity] duration-200 ease-[var(--ease-enter)]"
+        style={{ transform: "scale(.94)" }}
+      >
         {Object.entries(diagrams).map(([id, diagram]) => (
-          <svg key={id} data-diagram={id} viewBox="0 0 280 180" stroke="currentColor" fill="none"
-            className="absolute inset-0 font-mono text-[10px] text-blueprint opacity-0 transition-opacity duration-150 [&_text]:fill-current [&_text]:stroke-none">
+          <svg
+            key={id}
+            data-diagram={id}
+            viewBox="0 0 280 180"
+            stroke="currentColor"
+            fill="none"
+            className="absolute inset-0 font-mono text-[10px] text-blueprint opacity-0 transition-opacity duration-150 [&_text]:fill-current [&_text]:stroke-none"
+          >
             <path d="M14 28.5H266M14 150.5H266" strokeOpacity=".35" />
             <text x="15" y="20" fontWeight="500">{captions[id][0]}</text>
             <text x="265" y="20" textAnchor="end">{captions[id][1]}</text>
@@ -165,7 +198,8 @@ function LedgerPreview({ rows }) {
           </svg>
         ))}
       </div>
-    </div>, document.body
+    </div>,
+    document.body
   );
 }
 
@@ -173,67 +207,185 @@ const DraftingWorkbench = lazy(() => import("./DraftingWorkbench"));
 
 function JointSequence({ project, workbench, vi, label, onInspect }) {
   const sequence = useRef(null);
+  const manualLockRef = useRef(false);
+  const manualLockTimerRef = useRef(null);
   const [phase, setPhase] = useState(0);
+  const [phaseSeq, setPhaseSeq] = useState(0);
+
+  const titles = vi ? ["Lắp ráp", "Hộp bao", "Va chạm"] : ["Assembly", "Bounds", "Collision"];
+
   function selectStep(index) {
+    manualLockRef.current = true;
+    clearTimeout(manualLockTimerRef.current);
+    manualLockTimerRef.current = setTimeout(() => {
+      manualLockRef.current = false;
+    }, 720);
     setPhase(index);
-    const viewer = sequence.current.querySelector(".joint-frame");
+    setPhaseSeq((seq) => seq + 1);
+
+    const viewer = sequence.current?.querySelector(".joint-frame");
+    if (!viewer) return;
     const box = viewer.getBoundingClientRect();
-    if (box.bottom < 180 || box.top > innerHeight - 180) {
-      viewer.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (box.bottom < 180 || box.top > window.innerHeight - 180) {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      viewer.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
     }
   }
-  const titles = vi
-    ? ["Lắp ráp", "Hộp bao", "Va chạm"]
-    : ["Assembly", "Bounds", "Collision"];
 
+  // Bidirectional scroll-driven stage sync (active ONLY while .joint-story is visible)
   useEffect(() => {
     const stage = sequence.current;
-    const media = matchMedia("(min-width: 960px) and (min-height: 740px) and (prefers-reduced-motion: no-preference)");
-    let observer;
-    function sync() {
-      observer?.disconnect();
-      if (!media.matches) return;
-      const middle = Math.floor((innerHeight - 4) / 2);
-      observer = new IntersectionObserver(entries => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setPhase(Number(entry.target.dataset.step));
+    if (!stage) return undefined;
+
+    const media = window.matchMedia(
+      "(min-width: 960px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)"
+    );
+    let visible = false;
+    let raf = 0;
+
+    function evaluate() {
+      raf = 0;
+      if (!visible || !media.matches || document.hidden) return;
+      if (manualLockRef.current) return;
+
+      const steps = stage.querySelectorAll("[data-step]");
+      if (!steps.length) return;
+
+      const focalY = window.innerHeight * 0.44;
+      let bestIndex = 0;
+      let bestDist = Infinity;
+
+      for (let i = 0; i < steps.length; i += 1) {
+        const rect = steps[i].getBoundingClientRect();
+        const center = rect.top + rect.height * 0.5;
+        const dist = Math.abs(center - focalY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIndex = i;
         }
-      }, { rootMargin: `-${middle}px 0px` });
-      stage.querySelectorAll("[data-step]").forEach(node => observer.observe(node));
+      }
+
+      setPhase((prev) => (prev === bestIndex ? prev : bestIndex));
     }
-    sync();
-    window.addEventListener("resize", sync);
-    media.addEventListener("change", sync);
+
+    function schedule() {
+      if (!raf && visible && media.matches && !document.hidden) {
+        raf = requestAnimationFrame(evaluate);
+      }
+    }
+
+    function syncListeners() {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (visible && media.matches && !document.hidden) {
+        window.addEventListener("scroll", schedule, { passive: true });
+        window.addEventListener("resize", schedule, { passive: true });
+        schedule();
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        syncListeners();
+      },
+      { rootMargin: "-68px 0px 0px 0px" }
+    );
+    observer.observe(stage);
+
+    media.addEventListener("change", syncListeners);
+    document.addEventListener("visibilitychange", syncListeners);
+
     return () => {
-      observer?.disconnect();
-      media.removeEventListener("change", sync);
-      window.removeEventListener("resize", sync);
+      cancelAnimationFrame(raf);
+      clearTimeout(manualLockTimerRef.current);
+      manualLockRef.current = false;
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      media.removeEventListener("change", syncListeners);
+      document.removeEventListener("visibilitychange", syncListeners);
     };
   }, []);
+
+  const stageProgress = (phase + 1) / titles.length;
 
   return (
     <article className="joint-story" ref={sequence}>
       <div className="joint-frame">
-        <div className="chapter-tag"><span>00 / Stick’Em</span> <span>3D · TypeScript · SAT</span></div>
-        <Suspense fallback={<div className="aspect-square surface-drafting-grid" aria-busy="true" />}>
-          <DraftingWorkbench workbench={workbench} phase={phase} />
+        <div className="chapter-tag">
+          <span className="chapter-tag-live">
+            <span className="chapter-tag-dot" aria-hidden="true" />
+            00 / Stick’Em
+          </span>
+          <span>3D · TypeScript · SAT</span>
+        </div>
+        <Suspense fallback={<div className="aspect-[4/3] surface-drafting-grid" aria-busy="true" />}>
+          <DraftingWorkbench
+            workbench={workbench}
+            phase={phase}
+            phaseSeq={phaseSeq}
+            stageLabel={titles[phase]}
+          />
         </Suspense>
       </div>
+
       <div className="joint-script">
         <h3>{project.title}</h3>
         <p>{project.summary}</p>
-        {project.architecture.map((point, i) => (
-          <div key={i} data-step={i} className="joint-step">
-            <button type="button" aria-pressed={phase === i} onClick={() => selectStep(i)}>
-              <span>0{i + 1}</span>{titles[i]}
-            </button>
-            <p>{point}</p>
-            {i === 2 && <code>{project.equation.formula}</code>}
+
+        <div
+          className="joint-steps-rail"
+          style={{ "--stage-progress": stageProgress }}
+        >
+          <div className="joint-steps-track" aria-hidden="true">
+            <span className="joint-steps-progress" />
           </div>
-        ))}
-        <button type="button" className="btn-primary" onClick={onInspect}>
-          {label} <ArrowUpRight size={18} />
-        </button>
+
+          {project.architecture.map((point, i) => {
+            const isActive = phase === i;
+            return (
+              <div
+                key={i}
+                data-step={i}
+                data-active={isActive ? "true" : "false"}
+                className="joint-step"
+              >
+                <button
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => selectStep(i)}
+                  className="joint-step-trigger"
+                >
+                  <span className="joint-step-badge" aria-hidden="true">
+                    <b>0{i + 1}</b>
+                    <StageMechIcon index={i} />
+                  </span>
+                  <ActionLabel>{titles[i]}</ActionLabel>
+                </button>
+                <p className="joint-step-copy">{point}</p>
+                {i === 2 && (
+                  <code className="joint-step-equation">
+                    <span>SAT</span>
+                    <span>{project.equation.formula}</span>
+                  </code>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <MagneticButton
+          strength={9}
+          className="dossier-cta"
+          onClick={onInspect}
+        >
+          <span className="dossier-cta-brackets" aria-hidden="true" />
+          <ActionLabel>{label}</ActionLabel>
+          <ArrowUpRight size={18} className="dossier-arrow" aria-hidden="true" />
+        </MagneticButton>
       </div>
     </article>
   );
@@ -244,7 +396,11 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
   const [activeFilter, setActiveFilter] = useState("all");
 
   const rows = useRef(null);
-  const previewEnabled = useSyncExternalStore(subscribePreview, () => matchMedia(previewQuery).matches, () => false);
+  const previewEnabled = useSyncExternalStore(
+    subscribePreview,
+    () => matchMedia(previewQuery).matches,
+    () => false
+  );
   const filterListRef = useRef(null);
   const indicatorRef = useRef(null);
   const buttonRefs = useRef({});
@@ -259,13 +415,19 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
   const flagshipActionLabel = isVietnamese ? "Xem hồ sơ kỹ thuật" : "Inspect technical dossier";
   const flagship = works.flagship;
 
-  // Keep Flagship prominent without duplicating it under "All",
-  // while still matching it cleanly when the user selects its specific category ("3d-systems").
+  // Preserve Flagship prominence without duplicating under "All",
+  // while matching it cleanly under its specific category ("3d-systems").
   const ledgerItems =
     activeFilter === "all"
       ? works.items
       : [flagship, ...works.items].filter((item) => item.category === activeFilter);
 
+  function countForFilter(filterId) {
+    if (filterId === "all") return works.items.length;
+    return [flagship, ...works.items].filter((item) => item.category === filterId).length;
+  }
+
+  // Smooth travelling filter indicator (GPU translate3d + scaleX)
   useEffect(() => {
     const container = filterListRef.current;
     const indicator = indicatorRef.current;
@@ -276,7 +438,7 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
       if (!activeBtn || !indicator) return;
 
       const x = activeBtn.offsetLeft;
-      const y = activeBtn.offsetTop + activeBtn.offsetHeight - 2;
+      const y = activeBtn.offsetTop + activeBtn.offsetHeight - 2.5;
       const w = activeBtn.offsetWidth;
 
       if (immediate || !hasMeasuredRef.current) {
@@ -314,6 +476,142 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
     };
   }, [activeFilter, works.filters]);
 
+  // Shared IntersectionObserver + document.hidden suspension for gallery cards:
+  // 1. One-shot staggered entrance ([data-entered="true"]) so cards always align flush.
+  // 2. Active offscreen/tab-hidden animation pause ([data-in-view="true"]).
+  useEffect(() => {
+    const container = rows.current;
+    if (!container) return undefined;
+
+    const cards = Array.from(container.querySelectorAll("article[data-project]"));
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const visibleSet = new Set();
+
+    if (reduced) {
+      for (const card of cards) {
+        card.dataset.entered = "true";
+        card.dataset.inView = "false";
+      }
+      return undefined;
+    }
+
+    function syncVisibilityState() {
+      const hidden = document.hidden;
+      for (const card of cards) {
+        const inView = !hidden && visibleSet.has(card);
+        card.dataset.inView = inView ? "true" : "false";
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const card = entry.target;
+          if (entry.isIntersecting) {
+            card.dataset.entered = "true";
+            visibleSet.add(card);
+          } else {
+            visibleSet.delete(card);
+          }
+        }
+        syncVisibilityState();
+      },
+      { threshold: 0, rootMargin: "90px 0px 60px 0px" }
+    );
+
+    for (const card of cards) {
+      const rect = card.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 90 && rect.bottom >= -60) {
+        card.dataset.entered = "true";
+        visibleSet.add(card);
+      } else if (!card.dataset.entered) {
+        card.dataset.entered = "false";
+      }
+      observer.observe(card);
+    }
+
+    syncVisibilityState();
+    document.addEventListener("visibilitychange", syncVisibilityState);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncVisibilityState);
+    };
+  }, [grid, activeFilter]);
+
+  // Delegated GPU-only perspective tilt + cursor spotlight + SVG parallax (0 React re-renders)
+  useEffect(() => {
+    if (!grid) return undefined;
+    const container = rows.current;
+    if (!container) return undefined;
+
+    const media = window.matchMedia(tiltQuery);
+    let activeCard = null;
+    let raf = 0;
+    let pointerEvent = null;
+
+    function resetCard(card) {
+      if (!card) return;
+      delete card.dataset.tilting;
+      card.style.setProperty("--tilt-x", "0deg");
+      card.style.setProperty("--tilt-y", "0deg");
+      card.style.setProperty("--px", "0");
+      card.style.setProperty("--py", "0");
+    }
+
+    function paint() {
+      raf = 0;
+      if (!pointerEvent || !media.matches) return;
+      const card = pointerEvent.target.closest("article[data-project]");
+      if (card !== activeCard) {
+        resetCard(activeCard);
+        activeCard = card;
+      }
+      if (!card || pointerEvent.pointerType === "touch") return;
+
+      const rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const rx = (pointerEvent.clientX - rect.left) / rect.width;
+      const ry = (pointerEvent.clientY - rect.top) / rect.height;
+      const nx = Math.max(-1, Math.min(1, (rx - 0.5) * 2));
+      const ny = Math.max(-1, Math.min(1, (ry - 0.5) * 2));
+
+      card.dataset.tilting = "true";
+      card.style.setProperty("--tilt-x", `${(-ny * 2.4).toFixed(2)}deg`);
+      card.style.setProperty("--tilt-y", `${(nx * 2.4).toFixed(2)}deg`);
+      card.style.setProperty("--spot-x", `${(rx * 100).toFixed(1)}%`);
+      card.style.setProperty("--spot-y", `${(ry * 100).toFixed(1)}%`);
+      card.style.setProperty("--px", nx.toFixed(3));
+      card.style.setProperty("--py", ny.toFixed(3));
+    }
+
+    function onMove(event) {
+      if (!media.matches || event.pointerType === "touch") return;
+      pointerEvent = event;
+      if (!raf) raf = requestAnimationFrame(paint);
+    }
+
+    function onLeave() {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      pointerEvent = null;
+      resetCard(activeCard);
+      activeCard = null;
+    }
+
+    container.addEventListener("pointermove", onMove);
+    container.addEventListener("pointerleave", onLeave);
+    media.addEventListener("change", onLeave);
+
+    return () => {
+      onLeave();
+      container.removeEventListener("pointermove", onMove);
+      container.removeEventListener("pointerleave", onLeave);
+      media.removeEventListener("change", onLeave);
+    };
+  }, [grid, activeFilter]);
+
   return (
     <RevealSection
       id="works"
@@ -321,46 +619,69 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
       ariaLabelledBy="works-title"
       className="scroll-mt-[68px] py-12 sm:py-16 lg:py-20"
     >
-      {/* Section Header */}
-      <div className="works-heading">
-        <h2
-          id="works-title"
-          className="font-sans text-3xl font-bold tracking-[-0.025em] text-ink-primary sm:text-4xl"
-        >
-          {works.heading}
-        </h2>
-        <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
-          {works.subtitle}
-        </p>
-      </div>
-
-      <JointSequence project={flagship} workbench={workbench} vi={isVietnamese}
-        label={flagshipActionLabel}
-        onInspect={() => onSelectProject(flagship, {
-          indexLabel: "00",
-          categoryLabel: categoryLabels[flagship.category] ?? flagship.category,
-        })}
+      {/* Cinematic Section Header */}
+      <ProjectHeading
+        id="works-title"
+        heading={works.heading}
+        subtitle={works.subtitle}
+        vi={isVietnamese}
       />
 
+      {/* Flagship Stick'Em 3D Experience */}
+      <JointSequence
+        project={flagship}
+        workbench={workbench}
+        vi={isVietnamese}
+        label={flagshipActionLabel}
+        onInspect={() =>
+          onSelectProject(flagship, {
+            indexLabel: "00",
+            categoryLabel: categoryLabels[flagship.category] ?? flagship.category,
+          })
+        }
+      />
+
+      {/* Project Index Header & Grid/List View Toggle */}
       <div className="project-view">
         <h3>{isVietnamese ? "Danh mục dự án" : "Project index"}</h3>
-        <div role="group" aria-label={isVietnamese ? "Cách hiển thị" : "View"}>
-          <button type="button" aria-pressed={grid} aria-label={isVietnamese ? "Lưới" : "Grid"} onClick={() => setGrid(true)}>
-            <LayoutGrid size={18} />
+        <div
+          role="group"
+          aria-label={isVietnamese ? "Cách hiển thị" : "View"}
+          className="view-toggle-group"
+          data-view={grid ? "grid" : "list"}
+        >
+          <span className="view-toggle-pill" aria-hidden="true" />
+          <button
+            type="button"
+            className="view-toggle-btn"
+            aria-pressed={grid}
+            aria-label={isVietnamese ? "Lưới" : "Grid"}
+            onClick={() => setGrid(true)}
+          >
+            <GridViewIcon />
           </button>
-          <button type="button" aria-pressed={!grid} aria-label={isVietnamese ? "Danh sách" : "List"} onClick={() => setGrid(false)}>
-            <List size={19} />
+          <button
+            type="button"
+            className="view-toggle-btn"
+            aria-pressed={!grid}
+            aria-label={isVietnamese ? "Danh sách" : "List"}
+            onClick={() => setGrid(false)}
+          >
+            <ListViewIcon />
           </button>
         </div>
       </div>
+
+      {/* Filter Bar with Smooth Travelling Indicator */}
       <div
         ref={filterListRef}
         role="group"
         aria-label={works.heading}
-        className="relative mt-4 flex flex-wrap items-center gap-1 border-b border-hairline"
+        className="filter-bar"
       >
         {works.filters.map((filter) => {
           const isActive = activeFilter === filter.id;
+          const count = String(countForFilter(filter.id)).padStart(2, "0");
           return (
             <button
               key={filter.id}
@@ -370,13 +691,10 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
               type="button"
               aria-pressed={isActive}
               onClick={() => setActiveFilter(filter.id)}
-              className={`inline-flex min-h-[44px] items-center px-3.5 py-2 text-sm font-medium transition-colors duration-150 ${
-                isActive
-                  ? "text-blueprint"
-                  : "text-ink-secondary hover:text-ink-primary"
-              }`}
+              className="filter-tab-btn"
             >
-              {filter.label}
+              <ActionLabel>{filter.label}</ActionLabel>
+              <span className="filter-count" aria-hidden="true">{count}</span>
             </button>
           );
         })}
@@ -384,15 +702,18 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
         <span
           ref={indicatorRef}
           aria-hidden="true"
-          style={{ width: "1px", opacity: 0 }}
-          className="pointer-events-none absolute left-0 top-0 h-[2px] origin-left bg-blueprint transition-transform duration-200 ease-[var(--ease-snappy)] motion-reduce:transition-none"
+          style={{ opacity: 0 }}
+          className="filter-indicator"
         />
       </div>
 
-      {/* Engineering Index Ledger */}
+      {/* Engineering Index Ledger / Interactive Project Gallery */}
       {!grid && previewEnabled && <LedgerPreview rows={rows} />}
-      <div ref={rows} className={grid ? "project-grid" : "divide-y divide-hairline border-b border-hairline"}>
-        {ledgerItems.map((item) => {
+      <div
+        ref={rows}
+        className={grid ? "project-grid" : "divide-y divide-hairline border-b border-hairline"}
+      >
+        {ledgerItems.map((item, idx) => {
           const indexLabel = String(works.items.indexOf(item) + 1).padStart(2, "0");
           const categoryLabel = categoryLabels[item.category] ?? item.category;
 
@@ -400,17 +721,34 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
             <article
               key={item.id}
               data-project={item.id}
-              className="group relative isolate px-2 py-5 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-studio-sm before:bg-sheet before:opacity-0 before:transition-opacity before:duration-150 sm:px-4 [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100 motion-reduce:before:transition-none"
+              style={{ "--card-delay": `${idx * 75}ms` }}
+              className={
+                grid
+                  ? "group relative isolate"
+                  : "project-list-row group relative isolate px-2 py-5 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-studio-sm before:bg-sheet before:opacity-0 before:transition-opacity before:duration-150 sm:px-4 [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100 motion-reduce:before:transition-none"
+              }
             >
               {grid && (
                 <div className="project-graphic" aria-hidden="true">
                   <span>{captions[item.id][1]}</span>
-                  {item.id !== "stickem" ? <ProjectPrint id={item.id} /> : <svg viewBox="0 20 280 155" stroke="currentColor" fill="none"
-                    className="font-mono text-[10px] [&_text]:fill-current [&_text]:stroke-none">
-                    {diagrams[item.id]}
-                  </svg>}
+                  <div className="project-graphic-corners">
+                    <i /><i /><i /><i />
+                  </div>
+                  {item.id !== "stickem" ? (
+                    <ProjectPrint id={item.id} />
+                  ) : (
+                    <svg
+                      viewBox="0 20 280 155"
+                      stroke="currentColor"
+                      fill="none"
+                      className="font-mono text-[10px] [&_text]:fill-current [&_text]:stroke-none"
+                    >
+                      {diagrams[item.id]}
+                    </svg>
+                  )}
                 </div>
               )}
+
               <div className="grid grid-cols-[auto_1fr_auto] items-start gap-4 sm:items-center sm:gap-6">
                 <span
                   aria-hidden="true"
@@ -458,7 +796,7 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
 
                 <span
                   aria-hidden="true"
-                  className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center text-ink-muted transition-[transform,color] duration-150 ease-[var(--ease-snappy)] sm:mt-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-[3px] [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-[3px] [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-blueprint motion-reduce:transform-none motion-reduce:transition-none"
+                  className="project-arrow-badge mt-1 shrink-0 text-ink-muted sm:mt-0"
                 >
                   <ArrowUpRight size={18} />
                 </span>

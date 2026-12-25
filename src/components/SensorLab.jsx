@@ -1,89 +1,358 @@
-import { useRef, useState, useEffect } from "react";
-import { Play, RotateCcw } from "lucide-react";
-import { RoverSvg } from "./ScrollVelocityBand";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Pause, Play, RotateCcw } from "lucide-react";
+import ActionLabel from "./ActionLabel";
+import ScanText from "./ScanText";
+import SensorGraph from "./SensorGraph";
+import SensorViewport from "./SensorViewport";
+import { MagneticButton, ResetRewindIcon } from "./ProjectInteractions";
+import { useRobotSimulation } from "../hooks/useRobotSimulation";
 
-export default function SensorLab({ vi }) {
-  const [limit, setLimit] = useState(25);
-  const [state, setState] = useState("idle");
-  const vehicle = useRef(null);
-  const wheels = useRef([]);
-  const reading = useRef(null);
-  const plot = useRef(null);
-  const track = useRef(null);
+const THRESHOLD_TICKS = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80];
 
-  useEffect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const rail = track.current;
-    const rover = vehicle.current;
-    let frame = 0;
-    let start;
-    let travelled = state === "done" ? 100 - limit : 0;
-    // The distance from the front bumper to the wall represents one metre.
-    function paint() {
-      const px = (rail.clientWidth - rover.offsetWidth) * travelled / 100;
-      rover.style.transform = `translate3d(${px}px,0,0)`;
-      const angle = px * 108 / rover.offsetWidth / 8.5;
-      for (const wheel of wheels.current) wheel.style.transform = `rotate(${angle}rad)`;
-      plot.current.closest(".distance-plot").style.setProperty("--travel", travelled+"%");
-      plot.current.setAttribute("d", "M0 0L" + travelled + " " + travelled);
-      reading.current.textContent = `${Math.round(100 - travelled)} cm`;
-    }
-    function run(now) {
-      start ??= now;
-      travelled = Math.min(100 - limit, (now - start) * 0.043);
-      paint();
-      if (travelled >= 100 - limit || media.matches) setState("done");
-      else frame = requestAnimationFrame(run);
-    }
-    const resize = new ResizeObserver(paint);
-    resize.observe(rail);
-    paint();
-    if (state === "running") frame = requestAnimationFrame(run);
-    return () => {
-      cancelAnimationFrame(frame);
-      resize.disconnect();
-    };
-  }, [state, limit]);
+function splitTitleGroups(vi) {
+  return vi ? ["Robot dừng", "ở đâu?"] : ["Where will", "it stop?"];
+}
+
+function LiveCodeRule({ vi, thresholdCm, status, phase }) {
+  const isForwardActive =
+    status === "running" && (phase === "accelerating" || phase === "cruising");
+  const isStopActive =
+    status === "stopped" || (status === "running" && phase === "approaching");
+  const isConditionCheck = status === "running" || status === "stopped";
+
+  const branchStatusText =
+    status === "stopped"
+      ? vi ? "Đã kích hoạt motor.stop()" : "motor.stop() executed"
+      : status === "paused"
+        ? vi ? "Tạm dừng vòng lặp" : "Loop paused"
+        : isStopActive
+          ? vi ? "Đang phanh đến ngưỡng" : "Braking to threshold"
+          : isForwardActive
+            ? vi ? "Đang chạy motor.forward()" : "motor.forward() active"
+            : vi ? "Chờ chạy mô phỏng" : "Standby";
 
   return (
-    <div className="sensor-lab" id="sensor-lab">
-      <div className="lab-prompt">
-        <h3>{vi ? "Robot dừng ở đâu?" : "Where will it stop?"}</h3>
-        <p>{vi ? "Chọn ngưỡng cảm biến, chạy thử rồi so sánh khoảng cách còn lại với dự đoán của bạn."
-          : "Set the sensor threshold, start the rover and compare the remaining distance with your prediction."}</p>
-      </div>
-      <div className="runway">
-        <div className="telemetry">
-          <span>{vi ? "Cảm biến khoảng cách" : "Distance sensor"}</span>
-          <span ref={reading} />
-        </div>
-        <div className="rail" ref={track}>
-          <div ref={vehicle} className="lab-rover"><RoverSvg wheelRefs={wheels} /></div>
-        </div>
-        <div className="distance-plot" aria-hidden="true">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d="M0 0L100 100" stroke="#ffffff45" strokeDasharray="4 5"/>
-            <path d={"M0 "+(100-limit)+"H100"} stroke="var(--orange)" strokeDasharray="6 4"/>
-            <path ref={plot} stroke="#ffc09c" strokeWidth="3"/>
-          </svg>
-          <span>100 cm</span><span>0</span>
-          <b>{vi ? "Quãng đường" : "Travel"} →</b>
-        </div>
-        <div className="lab-controls">
-          <label>
-            {vi ? "Ngưỡng dừng" : "Stop threshold"} · {limit} cm
-            <input type="range" min="10" max="80" step="5" value={limit}
-              aria-valuetext={`${limit} cm`}
-              onChange={e => { setLimit(Number(e.target.value)); setState("idle"); }} />
-          </label>
-          <button type="button" disabled={state === "running"} onClick={() => setState("running")}>
-            {state === "done" ? <RotateCcw size={16} /> : <Play size={16} />}
-            {state === "done" ? (vi ? "Thử lại" : "Replay") : (vi ? "Chạy thử" : "Run")}
-          </button>
-        </div>
-        <span role="status" className="sr-only">
-          {state === "done" && (vi ? `Robot dừng cách vật cản ${limit} cm` : `Stopped ${limit} cm before the wall`)}
+    <div className="code-rule-panel" data-status={status} data-phase={phase}>
+      <div className="code-rule-header">
+        <span className="code-rule-label">
+          {vi ? "Quy tắc điều khiển (giả mã trực quan)" : "Control rule (educational pseudocode)"}
         </span>
+        <span className="code-rule-state">{branchStatusText}</span>
+      </div>
+
+      <pre className="code-rule-body tabular-nums-mono" aria-label={vi ? "Đoạn mã điều kiện dừng của robot" : "Robot stopping condition code"}>
+        <code>
+          <span className="code-line" data-active={isConditionCheck ? "cond" : "false"}>
+            <span className="code-ln" aria-hidden="true">01</span>
+            <span>
+              <em className="tok-kw">if</em> (distance {"<="}{" "}
+              <strong className="tok-val">{thresholdCm}</strong>) {"{"}
+            </span>
+          </span>
+
+          <span className="code-line" data-active={isStopActive ? "true" : "false"}>
+            <span className="code-ln" aria-hidden="true">02</span>
+            <span>
+              {"  "}motor.<em className="tok-fn">stop</em>();
+            </span>
+          </span>
+
+          <span className="code-line" data-active="false">
+            <span className="code-ln" aria-hidden="true">03</span>
+            <span>
+              {"}"} <em className="tok-kw">else</em> {"{"}
+            </span>
+          </span>
+
+          <span className="code-line" data-active={isForwardActive ? "true" : "false"}>
+            <span className="code-ln" aria-hidden="true">04</span>
+            <span>
+              {"  "}motor.<em className="tok-fn">forward</em>();
+            </span>
+          </span>
+
+          <span className="code-line" data-active="false">
+            <span className="code-ln" aria-hidden="true">05</span>
+            <span>{"}"}</span>
+          </span>
+        </code>
+      </pre>
+    </div>
+  );
+}
+
+export default function SensorLab({ vi }) {
+  const labRef = useRef(null);
+  const headingRef = useRef(null);
+  const viewportRef = useRef(null);
+  const graphRef = useRef(null);
+  const sliderId = useId();
+
+  const [headingRevealed, setHeadingRevealed] = useState(() => {
+    if (typeof window === "undefined") return true;
+    return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  });
+
+  // Trigger laser-scan entrance naturally and reliably even during fast scrolling
+  useEffect(() => {
+    if (headingRevealed) return undefined;
+    const node = headingRef.current;
+    if (!node) return undefined;
+
+    function checkNear() {
+      const rect = node.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 120 && rect.bottom >= -120) {
+        setHeadingRevealed(true);
+        return true;
+      }
+      return false;
+    }
+
+    if (checkNear()) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setHeadingRevealed(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0, rootMargin: "120px 0px 120px 0px" }
+    );
+    observer.observe(node);
+
+    function onScroll() {
+      if (checkNear()) {
+        window.removeEventListener("scroll", onScroll);
+        observer.disconnect();
+      }
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [headingRevealed]);
+
+  const handleFrame = useCallback((frame) => {
+    viewportRef.current?.renderFrame(frame);
+    graphRef.current?.update(frame);
+  }, []);
+
+  const sim = useRobotSimulation({
+    containerRef: labRef,
+    onFrame: handleFrame,
+  });
+
+  const [firstGroup, secondGroup] = splitTitleGroups(vi);
+  const sliderPct = ((sim.thresholdCm - 10) / (80 - 10)) * 100;
+
+  function handlePrimaryAction() {
+    if (sim.status === "running") {
+      sim.pause();
+    } else if (sim.status === "paused") {
+      sim.resume();
+    } else {
+      sim.run();
+    }
+  }
+
+  const primaryLabel =
+    sim.status === "running"
+      ? vi ? "Tạm dừng" : "Pause"
+      : sim.status === "paused"
+        ? vi ? "Tiếp tục" : "Resume"
+        : sim.status === "stopped"
+          ? vi ? "Thử lại" : "Replay"
+          : vi ? "Chạy thử" : "Run simulation";
+
+  const matchedThreshold = sim.finalDistanceCm !== null && sim.finalDistanceCm === sim.thresholdCm;
+  const resultText =
+    sim.status === "stopped" && sim.finalDistanceCm !== null
+      ? vi
+        ? matchedThreshold
+          ? `Robot đã dừng cách vật cản ${sim.finalDistanceCm} cm, đúng với ngưỡng bạn đặt.`
+          : `Robot đã dừng cách vật cản ${sim.finalDistanceCm} cm (ngưỡng đặt: ${sim.thresholdCm} cm).`
+        : matchedThreshold
+          ? `The robot stopped ${sim.finalDistanceCm} cm from the obstacle, matching your selected threshold.`
+          : `The robot stopped ${sim.finalDistanceCm} cm from the obstacle (selected threshold: ${sim.thresholdCm} cm).`
+      : "";
+
+  return (
+    <div
+      ref={labRef}
+      className="sensor-lab-shell"
+      id="sensor-lab"
+      data-in-view={sim.isVisible ? "true" : "false"}
+    >
+      {/* Left Narrative & Control Rail on Desktop / Top Header on Mobile */}
+      <div className="sensor-lab-intro">
+        <div
+          ref={headingRef}
+          className="teaching-lab-heading"
+          data-revealed={headingRevealed ? "true" : "false"}
+        >
+          <p className="teaching-kicker" aria-hidden="true">
+            <span className="teaching-kicker-code">02</span>
+            <span className="teaching-kicker-rule" />
+            <span>{vi ? "Phòng thí nghiệm cảm biến" : "Interactive sensor lab"}</span>
+          </p>
+
+          <h3
+            id="sensor-lab-heading"
+            aria-label={vi ? "Robot dừng ở đâu?" : "Where will it stop?"}
+            className="teaching-scan-title"
+          >
+            <ScanText text={firstGroup} />
+            <ScanText text={secondGroup} />
+          </h3>
+
+          <p className="teaching-lab-subtitle">
+            {vi
+              ? "Chọn ngưỡng cảm biến, chạy thử rồi so sánh khoảng cách còn lại với dự đoán của bạn."
+              : "Set the sensor threshold, start the rover and compare the remaining distance with your prediction."}
+          </p>
+        </div>
+
+        {/* Live Programming Rule */}
+        <LiveCodeRule
+          vi={vi}
+          thresholdCm={sim.thresholdCm}
+          status={sim.status}
+          phase={sim.motionPhase}
+        />
+
+        {/* Experiment Result Confirmation (announces final result only) */}
+        <div
+          role="status"
+          aria-live="polite"
+          className="experiment-result"
+          data-visible={sim.status === "stopped" ? "true" : "false"}
+        >
+          {sim.status === "stopped" && sim.finalDistanceCm !== null && (
+            <>
+              <span className="experiment-result-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                  <circle className="result-ring" cx="12" cy="12" r="9.5" stroke="#FF6825" strokeWidth="1.6" />
+                  <path
+                    className="result-check"
+                    pathLength="1"
+                    d="M7.5 12.5 L10.6 15.5 L16.8 9"
+                    stroke="#FFF4DB"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+              <div className="experiment-result-copy">
+                <p>{resultText}</p>
+                <span>
+                  {vi
+                    ? "Hãy thử đổi ngưỡng dừng hoặc kéo vật cản để kiểm chứng lần nữa."
+                    : "Try changing the stop threshold or dragging the barrier to test again."}
+                </span>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Right Interactive Engineering Test Chamber, Telemetry Graph & Instrument Controls */}
+      <div className="sensor-lab-rig">
+        <SensorViewport
+          ref={viewportRef}
+          vi={vi}
+          status={sim.status}
+          phase={sim.motionPhase}
+          thresholdCm={sim.thresholdCm}
+          obstacleCm={sim.obstacleCm}
+          minObstacleCm={sim.minObstacleCm}
+          maxObstacleCm={sim.maxObstacleCm}
+          isVisible={sim.isVisible}
+          onObstacleChange={sim.setObstacleCm}
+          onRequestRedraw={sim.emitFrame}
+        />
+
+        <SensorGraph ref={graphRef} vi={vi} thresholdCm={sim.thresholdCm} />
+
+        {/* Precision Threshold Slider & Action Controls */}
+        <div className="sensor-instrument-bar">
+          <div className="threshold-instrument">
+            <div className="threshold-header">
+              <label htmlFor={sliderId} className="threshold-label">
+                {vi ? "Ngưỡng dừng" : "Stop threshold"}
+              </label>
+              <output htmlFor={sliderId} className="threshold-value tabular-nums-mono">
+                {sim.thresholdCm} cm
+              </output>
+            </div>
+
+            <div className="threshold-slider-wrap" style={{ "--pct": `${sliderPct}%` }}>
+              <div className="threshold-track-fill" aria-hidden="true" />
+              <input
+                id={sliderId}
+                type="range"
+                min={10}
+                max={80}
+                step={5}
+                value={sim.thresholdCm}
+                aria-valuetext={`${sim.thresholdCm} cm`}
+                onChange={(e) => sim.setThresholdCm(Number(e.target.value))}
+                className="threshold-range-input"
+              />
+              <div className="threshold-ticks" aria-hidden="true">
+                {THRESHOLD_TICKS.map((val) => {
+                  const isMajor = val === 10 || val === 25 || val === 40 || val === 60 || val === 80;
+                  return (
+                    <span
+                      key={val}
+                      className="threshold-tick"
+                      data-major={isMajor ? "true" : "false"}
+                      data-active={val <= sim.thresholdCm ? "true" : "false"}
+                    >
+                      <i />
+                      {isMajor && <b>{val}</b>}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="sensor-actions">
+            <MagneticButton
+              strength={8}
+              className="lab-primary-btn"
+              data-mode={sim.status}
+              onClick={handlePrimaryAction}
+            >
+              <span className="lab-btn-brackets" aria-hidden="true" />
+              <span className="lab-btn-icon" aria-hidden="true">
+                {sim.status === "running" ? (
+                  <Pause size={16} />
+                ) : sim.status === "stopped" ? (
+                  <RotateCcw size={16} className="lab-replay-icon" />
+                ) : (
+                  <Play size={16} className="lab-play-icon" />
+                )}
+              </span>
+              <ActionLabel>{primaryLabel}</ActionLabel>
+            </MagneticButton>
+
+            <button
+              type="button"
+              className="lab-reset-btn"
+              onClick={sim.reset}
+              title={vi ? "Đặt lại về mặc định (25 cm)" : "Reset to default (25 cm)"}
+              aria-label={vi ? "Đặt lại mô phỏng" : "Reset simulation"}
+            >
+              <ResetRewindIcon />
+              <ActionLabel>{vi ? "Đặt lại" : "Reset"}</ActionLabel>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

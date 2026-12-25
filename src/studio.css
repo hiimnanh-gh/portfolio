@@ -586,10 +586,6 @@
   .project-grid article:is(:hover,:focus-within) .route { animation: dispatch 1.25s var(--ease-enter); }
   .print .layer { transition: transform .6s var(--ease-enter); }
   .project-grid article:is(:hover,:focus-within) .layer { transform: translateY(var(--shift)); }
-  @supports (animation-timeline: view()) {
-    .project-grid article { animation: slot linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
-    .project-grid article:nth-child(even) { animation-range: entry 0% entry 92%; }
-  }
 }
 @keyframes dispatch { from { stroke-dasharray: 0 800; } to { stroke-dasharray: 800 800; } }
 .project-graphic { overflow:hidden; }

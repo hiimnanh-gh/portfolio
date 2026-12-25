@@ -1,5 +1,11 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import { Box, RotateCcw } from "lucide-react";
+import ActionLabel from "./ActionLabel";
+import {
+  ObbBoundsIcon,
+  ResetRewindIcon,
+  SolidCubeIcon,
+  WireframeCubeIcon,
+} from "./ProjectInteractions";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
@@ -9,6 +15,12 @@ const DEFAULTS = {
   rotY: -36,
   explode: 0,
 };
+
+const STAGE_POSES = [
+  { dRotX: 0, dRotY: 0, dExplode: 0.06 },    // 01 Assembly
+  { dRotX: 6, dRotY: -14, dExplode: 0.38 },  // 02 Bounds (OBB)
+  { dRotX: -4, dRotY: 16, dExplode: 0.28 },  // 03 Collision (SAT)
+];
 
 const LIMITS = {
   rotXMin: -62,
@@ -22,6 +34,7 @@ const LIMITS = {
 const EPSILON = 0.001;
 const DEG2RAD = Math.PI / 180;
 const GROUND_Y = -0.96;
+const IDLE_FRAME_MS = 33; // Cap ambient turntable drift near 30 FPS
 
 const COLORS = {
   sheet: "#FAF8F4",
@@ -29,14 +42,18 @@ const COLORS = {
   inkSecondary: "#47453F",
   inkMuted: "#636058",
   hairline: "#D6D0C4",
-  gridLine: "rgba(22, 22, 20, 0.055)",
+  gridLine: "rgba(22, 22, 20, 0.048)",
+  gridMajor: "rgba(22, 22, 20, 0.088)",
+  gridCross: "rgba(27, 73, 101, 0.22)",
   gridRing: "rgba(22, 22, 20, 0.11)",
   gridAxis: "rgba(22, 22, 20, 0.16)",
   groundShadow: "rgba(22, 22, 20, 0.075)",
   blueprint: "#1B4965",
+  blueprintSoft: "rgba(27, 73, 101, 0.22)",
   wireFill: "rgba(27, 73, 101, 0.06)",
   wireBack: "rgba(27, 73, 101, 0.34)",
   signal: "#B54624",
+  orange: "#FF6825",
   signalSoft: "rgba(181, 70, 36, 0.42)",
   guideLine: "rgba(71, 69, 63, 0.55)",
   holeFill: "rgba(22, 22, 20, 0.16)",
@@ -74,7 +91,7 @@ function clamp(v, min, max) {
 }
 
 function wrapAngleDeg(deg) {
-  let wrapped = ((deg + 180) % 360 + 360) % 360 - 180;
+  let wrapped = (((deg + 180) % 360) + 360) % 360 - 180;
   if (wrapped <= -180) wrapped += 360;
   return wrapped;
 }
@@ -106,56 +123,48 @@ function createBoxGeometry(w, h, d) {
   const hy = h * 0.5;
   const hz = d * 0.5;
   const vertices = [
-    [-hx, -hy, -hz], // 0: back-bottom-left
-    [hx, -hy, -hz],  // 1: back-bottom-right
-    [hx, hy, -hz],   // 2: back-top-right
-    [-hx, hy, -hz],  // 3: back-top-left
-    [-hx, -hy, hz],  // 4: front-bottom-left
-    [hx, -hy, hz],   // 5: front-bottom-right
-    [hx, hy, hz],    // 6: front-top-right
-    [-hx, hy, hz],   // 7: front-top-left
+    [-hx, -hy, -hz],
+    [hx, -hy, -hz],
+    [hx, hy, -hz],
+    [-hx, hy, -hz],
+    [-hx, -hy, hz],
+    [hx, -hy, hz],
+    [hx, hy, hz],
+    [-hx, hy, hz],
   ];
-  // Strict outward CCW winding for right-handed coordinates (+X right, +Y up, +Z out)
   const faces = [
-    [4, 5, 6, 7], // +Z front
-    [1, 0, 3, 2], // -Z back
-    [5, 1, 2, 6], // +X right
-    [0, 4, 7, 3], // -X left
-    [7, 6, 2, 3], // +Y top
-    [0, 1, 5, 4], // -Y bottom
+    [4, 5, 6, 7],
+    [1, 0, 3, 2],
+    [5, 1, 2, 6],
+    [0, 4, 7, 3],
+    [7, 6, 2, 3],
+    [0, 1, 5, 4],
   ];
   return { vertices, faces, halfExtents: [hx, hy, hz] };
 }
 
-// Create a right-handed outward-CCW regular N-sided prism aligned along Z axis (snap pin / collar)
+// Create a right-handed outward-CCW regular N-sided prism aligned along Z axis
 function createZPrismGeometry(radius, depth, sides = 8) {
   const hz = depth * 0.5;
   const vertices = [];
   for (let i = 0; i < sides; i += 1) {
     const a = ((i + 0.5) / sides) * Math.PI * 2;
-    const x = Math.cos(a) * radius;
-    const y = Math.sin(a) * radius;
-    vertices.push([x, y, hz]);  // front ring: 0..sides-1
+    vertices.push([Math.cos(a) * radius, Math.sin(a) * radius, hz]);
   }
   for (let i = 0; i < sides; i += 1) {
     const a = ((i + 0.5) / sides) * Math.PI * 2;
-    const x = Math.cos(a) * radius;
-    const y = Math.sin(a) * radius;
-    vertices.push([x, y, -hz]); // back ring: sides..2*sides-1
+    vertices.push([Math.cos(a) * radius, Math.sin(a) * radius, -hz]);
   }
 
   const faces = [];
-  // Front cap (+Z, CCW)
   const frontCap = [];
   for (let i = 0; i < sides; i += 1) frontCap.push(i);
   faces.push(frontCap);
 
-  // Back cap (-Z, CCW looking from -Z means reverse order)
   const backCap = [];
   for (let i = sides - 1; i >= 0; i -= 1) backCap.push(sides + i);
   faces.push(backCap);
 
-  // Side quads (outward CCW)
   for (let i = 0; i < sides; i += 1) {
     const next = (i + 1) % sides;
     faces.push([i, sides + i, sides + next, next]);
@@ -164,14 +173,11 @@ function createZPrismGeometry(radius, depth, sides = 8) {
   return { vertices, faces, halfExtents: [radius, radius, hz] };
 }
 
-// Procedural 6-part Stick'Em Modular Robotic Joint centered cleanly around (0, 0, 0)
-// All sub-parts meet at clean 0.02 machining seams (zero interpenetration -> glitch-free Painter's sort)
+// Procedural 6-part Stick'Em Modular Robotic Joint (zero interpenetration)
 function buildAssemblyParts() {
   const armTilt = -16 * DEG2RAD;
   const sinA = Math.sin(armTilt);
   const cosA = Math.cos(armTilt);
-
-  // World visual recentering offset so assembled + exploded silhouette balances inside 4:3 viewport
   const worldShift = [0.22, -0.22, 0];
 
   const rawParts = [
@@ -180,7 +186,7 @@ function buildAssemblyParts() {
       geometry: createBoxGeometry(0.62, 0.56, 0.64),
       center: [0, 0, 0],
       rotZ: 0,
-      color: hexToRgb("#3A3935"), // Deep graphite connector hub
+      color: hexToRgb("#3A3935"),
       explodeVec: [0, 0, 0],
       guideAnchor: null,
       showObb: true,
@@ -191,11 +197,10 @@ function buildAssemblyParts() {
       geometry: createBoxGeometry(1.36, 0.34, 0.38),
       center: [-1.01, 0, 0],
       rotZ: 0,
-      color: hexToRgb("#EAE5DA"), // Warm drafting stone horizontal structural beam
+      color: hexToRgb("#EAE5DA"),
       explodeVec: [-0.72, 0, 0],
       guideAnchor: [-0.31, 0, 0],
       showObb: true,
-      // Subtle Stick'Em socket holes on front (+Z) & back (-Z) faces
       holes: [
         { pos: [-0.42, 0, 0.191], normal: [0, 0, 1], r: 0.068 },
         { pos: [0.0, 0, 0.191], normal: [0, 0, 1], r: 0.068 },
@@ -210,7 +215,7 @@ function buildAssemblyParts() {
       geometry: createBoxGeometry(0.56, 0.38, 0.44),
       center: [0.61, 0, 0],
       rotZ: 0,
-      color: hexToRgb("#D9D2C4"), // Secondary stone collar/clip
+      color: hexToRgb("#D9D2C4"),
       explodeVec: [0.68, 0, 0],
       guideAnchor: [0.31, 0, 0],
       showObb: true,
@@ -222,10 +227,9 @@ function buildAssemblyParts() {
     {
       id: "linkage_arm",
       geometry: createBoxGeometry(0.32, 1.08, 0.36),
-      // Lowest rotated corner sits cleanly above hub top (y = +0.28)
       center: [-sinA * 0.56, 0.36 + cosA * 0.56, 0],
       rotZ: armTilt,
-      color: hexToRgb("#1B4965"), // Blueprint Cobalt angled linkage arm
+      color: hexToRgb("#1B4965"),
       explodeVec: [-sinA * 0.78, cosA * 0.78, 0],
       guideAnchor: [0, 0.28, 0],
       showObb: true,
@@ -241,7 +245,7 @@ function buildAssemblyParts() {
       geometry: createZPrismGeometry(0.21, 0.26, 8),
       center: [0, 0, 0.47],
       rotZ: 0,
-      color: hexToRgb("#B54624"), // Signal Vermilion actuator cap / snap pin
+      color: hexToRgb("#B54624"),
       explodeVec: [0, 0, 0.78],
       guideAnchor: [0, 0, 0.32],
       showObb: true,
@@ -252,7 +256,7 @@ function buildAssemblyParts() {
       geometry: createZPrismGeometry(0.22, 0.2, 8),
       center: [0, 0, -0.44],
       rotZ: 0,
-      color: hexToRgb("#54524C"), // Graphite rear locking collar
+      color: hexToRgb("#54524C"),
       explodeVec: [0, 0, -0.68],
       guideAnchor: [0, 0, -0.32],
       showObb: false,
@@ -278,12 +282,25 @@ function buildAssemblyParts() {
 }
 
 const ASSEMBLY_PARTS = buildAssemblyParts();
+const HUB_PART = ASSEMBLY_PARTS[0];
+const BEAM_PART = ASSEMBLY_PARTS[1];
+const ARM_PART = ASSEMBLY_PARTS[3];
+const OBB_COUNT = ASSEMBLY_PARTS.filter((p) => p.showObb).length;
 
 const OBB_EDGES = [
   [0, 1], [1, 2], [2, 3], [3, 0],
   [4, 5], [5, 6], [6, 7], [7, 4],
   [0, 4], [1, 5], [2, 6], [3, 7],
 ];
+
+const PART_NAMES = {
+  main_beam: "Main Beam",
+  hub: "Central Hub",
+  linkage_arm: "Linkage Arm",
+  snap_pin: "Actuator Pin",
+  side_collar: "Side Collar",
+  rear_collar: "Rear Collar",
+};
 
 function createCameraTransform(rotXDeg, rotYDeg, explode, width, height) {
   const rx = rotXDeg * DEG2RAD;
@@ -293,14 +310,12 @@ function createCameraTransform(rotXDeg, rotYDeg, explode, width, height) {
   const cosY = Math.cos(ry);
   const sinY = Math.sin(ry);
 
-  // Pull back smoothly as parts explode so full silhouette stays generously framed
   const camDist = 6.0 + explode * 1.45;
-  const fovScale = Math.min(width, height) * 1.58;
+  const fovScale = Math.min(width, height) * 1.56;
   const cx = width * 0.5;
   const cy = height * 0.51;
 
   function toView(p) {
-    // Rotate Y (turntable yaw), then X (pitch)
     const x1 = p[0] * cosY + p[2] * sinY;
     const z1 = -p[0] * sinY + p[2] * cosY;
     const y2 = p[1] * cosX - z1 * sinX;
@@ -349,40 +364,78 @@ function drawDraftingBackdrop(ctx, width, height) {
   ctx.fillStyle = COLORS.sheet;
   ctx.fillRect(0, 0, width, height);
 
-  const step = 24;
+  // Subtle radial drafting warmth centered behind assembly
+  const glow = ctx.createRadialGradient(
+    width * 0.5,
+    height * 0.5,
+    12,
+    width * 0.5,
+    height * 0.5,
+    Math.max(width, height) * 0.62
+  );
+  glow.addColorStop(0, "rgba(255, 255, 255, 0.55)");
+  glow.addColorStop(1, "rgba(234, 229, 218, 0.24)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, height);
+
+  // Minor 24px grid
+  const minor = 24;
   ctx.strokeStyle = COLORS.gridLine;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  for (let x = step; x < width; x += step) {
+  for (let x = minor; x < width; x += minor) {
     const px = Math.floor(x) + 0.5;
     ctx.moveTo(px, 0);
     ctx.lineTo(px, height);
   }
-  for (let y = step; y < height; y += step) {
+  for (let y = minor; y < height; y += minor) {
     const py = Math.floor(y) + 0.5;
     ctx.moveTo(0, py);
     ctx.lineTo(width, py);
   }
   ctx.stroke();
 
-  // Corner drafting brackets
-  const m = 8.5;
-  const tick = 7;
-  ctx.strokeStyle = COLORS.hairline;
-  ctx.lineWidth = 1;
+  // Major 96px calibrated grid + drafting crosshairs
+  const major = 96;
+  ctx.strokeStyle = COLORS.gridMajor;
   ctx.beginPath();
-  ctx.moveTo(m, m + tick);
-  ctx.lineTo(m, m);
-  ctx.lineTo(m + tick, m);
-  ctx.moveTo(width - m - tick, m);
-  ctx.lineTo(width - m, m);
-  ctx.lineTo(width - m, m + tick);
-  ctx.moveTo(m, height - m - tick);
-  ctx.lineTo(m, height - m);
-  ctx.lineTo(m + tick, height - m);
-  ctx.moveTo(width - m - tick, height - m);
-  ctx.lineTo(width - m, height - m);
-  ctx.lineTo(width - m, height - m - tick);
+  for (let x = major; x < width; x += major) {
+    const px = Math.floor(x) + 0.5;
+    ctx.moveTo(px, 0);
+    ctx.lineTo(px, height);
+  }
+  for (let y = major; y < height; y += major) {
+    const py = Math.floor(y) + 0.5;
+    ctx.moveTo(0, py);
+    ctx.lineTo(width, py);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = COLORS.gridCross;
+  ctx.beginPath();
+  for (let x = major; x < width; x += major) {
+    for (let y = major; y < height; y += major) {
+      const px = Math.floor(x) + 0.5;
+      const py = Math.floor(y) + 0.5;
+      ctx.moveTo(px - 3.5, py);
+      ctx.lineTo(px + 3.5, py);
+      ctx.moveTo(px, py - 3.5);
+      ctx.lineTo(px, py + 3.5);
+    }
+  }
+  ctx.stroke();
+
+  // Fine vernier scale ticks along top and bottom margins
+  ctx.strokeStyle = "rgba(22, 22, 20, 0.12)";
+  ctx.beginPath();
+  for (let x = 24; x < width - 24; x += 12) {
+    const px = Math.floor(x) + 0.5;
+    const len = x % 48 === 0 ? 5 : 2.5;
+    ctx.moveTo(px, 0);
+    ctx.lineTo(px, len);
+    ctx.moveTo(px, height);
+    ctx.lineTo(px, height - len);
+  }
   ctx.stroke();
 }
 
@@ -391,7 +444,6 @@ function drawIsometricGround(ctx, cam, explode, isSolid) {
   const segments = 48;
 
   ctx.save();
-  // Outer isometric calibration ring
   ctx.strokeStyle = COLORS.gridRing;
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -403,8 +455,23 @@ function drawIsometricGround(ctx, cam, explode, isSolid) {
   }
   ctx.stroke();
 
+  // Subtle compass tick marks around outer calibration ring
+  ctx.strokeStyle = "rgba(27, 73, 101, 0.24)";
+  ctx.beginPath();
+  for (let i = 0; i < 12; i += 1) {
+    const a = (i / 12) * Math.PI * 2;
+    const r0 = ringRadius * 0.94;
+    const r1 = ringRadius * (i % 3 === 0 ? 1.07 : 1.025);
+    const p0 = cam.projectWorld([Math.cos(a) * r0, GROUND_Y, Math.sin(a) * r0]);
+    const p1 = cam.projectWorld([Math.cos(a) * r1, GROUND_Y, Math.sin(a) * r1]);
+    ctx.moveTo(p0.x, p0.y);
+    ctx.lineTo(p1.x, p1.y);
+  }
+  ctx.stroke();
+
   // Inner reference ring
   const innerR = ringRadius * 0.52;
+  ctx.strokeStyle = COLORS.gridRing;
   ctx.setLineDash([3, 4]);
   ctx.beginPath();
   for (let i = 0; i <= segments; i += 1) {
@@ -430,7 +497,6 @@ function drawIsometricGround(ctx, cam, explode, isSolid) {
   ctx.lineTo(zPos.x, zPos.y);
   ctx.stroke();
 
-  // Projected ground contact shadows beneath each part in Solid mode
   if (isSolid) {
     ctx.fillStyle = COLORS.groundShadow;
     for (let i = 0; i < ASSEMBLY_PARTS.length; i += 1) {
@@ -484,7 +550,6 @@ function drawExplodeGuides(ctx, cam, explode) {
     ctx.lineTo(pEnd.x, pEnd.y);
     ctx.stroke();
 
-    // Small endpoint alignment ticks
     ctx.setLineDash([]);
     ctx.fillStyle = COLORS.blueprint;
     ctx.beginPath();
@@ -492,12 +557,52 @@ function drawExplodeGuides(ctx, cam, explode) {
     ctx.fill();
     ctx.setLineDash([4, 4]);
   }
+
+  // Refined architectural separation dimension line between hub & main beam (geometric symbol Δ)
+  if (explode > 0.08) {
+    const beamRight = transformLocalPoint([BEAM_PART.geometry.halfExtents[0], -0.26, 0], BEAM_PART, explode);
+    const hubLeft = transformLocalPoint([-HUB_PART.geometry.halfExtents[0], -0.26, 0], HUB_PART, explode);
+    const dimY = -0.56;
+    const a0 = cam.projectWorld([beamRight[0], beamRight[1], 0]);
+    const a1 = cam.projectWorld([beamRight[0], dimY, 0]);
+    const b0 = cam.projectWorld([hubLeft[0], hubLeft[1], 0]);
+    const b1 = cam.projectWorld([hubLeft[0], dimY, 0]);
+
+    ctx.setLineDash([]);
+    ctx.strokeStyle = "rgba(27, 73, 101, 0.55)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(a0.x, a0.y);
+    ctx.lineTo(a1.x, a1.y);
+    ctx.moveTo(b0.x, b0.y);
+    ctx.lineTo(b1.x, b1.y);
+    ctx.moveTo(a1.x, a1.y);
+    ctx.lineTo(b1.x, b1.y);
+    ctx.stroke();
+
+    // Ticks at ends
+    ctx.fillStyle = COLORS.blueprint;
+    ctx.beginPath();
+    ctx.arc(a1.x, a1.y, 2, 0, Math.PI * 2);
+    ctx.arc(b1.x, b1.y, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    const mx = (a1.x + b1.x) * 0.5;
+    const my = (a1.y + b1.y) * 0.5;
+    ctx.font = '600 10px "JetBrains Mono", monospace';
+    ctx.textAlign = "center";
+    ctx.fillStyle = COLORS.blueprint;
+    ctx.fillText("Δ", mx, my + 12);
+  }
+
   ctx.restore();
 }
 
-function drawObbBounds(ctx, cam, explode) {
+function drawObbBounds(ctx, cam, explode, alpha) {
+  if (alpha <= 0.01) return;
   const pad = 0.055;
   ctx.save();
+  ctx.globalAlpha = clamp(alpha, 0, 1);
 
   for (let pIdx = 0; pIdx < ASSEMBLY_PARTS.length; pIdx += 1) {
     const part = ASSEMBLY_PARTS[pIdx];
@@ -523,13 +628,11 @@ function drawObbBounds(ctx, cam, explode) {
     const viewCorners = worldCorners.map((w) => cam.toView(w));
     const screenCorners = viewCorners.map((v) => cam.projectView(v));
 
-    // Average Z to slightly fade back edges vs crisp front edges
     let avgZ = 0;
     for (let i = 0; i < viewCorners.length; i += 1) avgZ += viewCorners[i][2];
     avgZ /= viewCorners.length;
 
-    // Dashed OBB edges
-    ctx.lineWidth = 1.15;
+    ctx.lineWidth = 1.1;
     ctx.setLineDash([4, 3]);
     for (let e = 0; e < OBB_EDGES.length; e += 1) {
       const [i0, i1] = OBB_EDGES[e];
@@ -541,11 +644,11 @@ function drawObbBounds(ctx, cam, explode) {
       ctx.stroke();
     }
 
-    // Crisp solid corner brackets along each edge endpoint
+    // Crisp solid corner brackets
     ctx.setLineDash([]);
-    ctx.strokeStyle = COLORS.signal;
+    ctx.strokeStyle = COLORS.orange;
     ctx.lineWidth = 1.75;
-    const frac = 0.16;
+    const frac = 0.17;
     ctx.beginPath();
     for (let e = 0; e < OBB_EDGES.length; e += 1) {
       const [i0, i1] = OBB_EDGES[e];
@@ -557,28 +660,224 @@ function drawObbBounds(ctx, cam, explode) {
       ctx.lineTo(b.x + (a.x - b.x) * frac, b.y + (a.y - b.y) * frac);
     }
     ctx.stroke();
+
+    // Local OBB centroid crosshair
+    const cProj = cam.projectWorld(transformLocalPoint([0, 0, 0], part, explode));
+    ctx.strokeStyle = "rgba(181, 70, 36, 0.65)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cProj.x - 3, cProj.y);
+    ctx.lineTo(cProj.x + 3, cProj.y);
+    ctx.moveTo(cProj.x, cProj.y - 3);
+    ctx.lineTo(cProj.x, cProj.y + 3);
+    ctx.stroke();
   }
 
   ctx.restore();
 }
 
-const PART_NAMES = {
-  main_beam: "Main Beam", hub: "Central Hub", linkage_arm: "Linkage Arm",
-  snap_pin: "Actuator Pin", side_collar: "Side Collar", rear_collar: "Rear Collar",
-};
+/**
+ * Real geometric SAT (Separating Axis Theorem) projection overlay between
+ * Central Hub (A) and Linkage Arm (B) along candidate axis n (arm's local Y normal).
+ * Directly visualizes |(cB - cA) · n| > rA(n) + rB(n) using exact live part geometry.
+ */
+function drawSatProjection(ctx, cam, explode, alpha) {
+  if (alpha <= 0.02) return;
 
-// Projected convex faces have consistent winding. Test nearest visible faces first.
+  const cA = transformLocalPoint([0, 0, 0], HUB_PART, explode);
+  const cB = transformLocalPoint([0, 0, 0], ARM_PART, explode);
+
+  // Unit separating axis n = linkage_arm's local +Y axis in world space
+  const sinA = Math.sin(ARM_PART.rotZ);
+  const cosA = Math.cos(ARM_PART.rotZ);
+  const n = [-sinA, cosA, 0];
+  // Orthogonal tangent perpendicular to n in XY plane (separating plane direction)
+  const t = [cosA, sinA, 0];
+
+  const [hxA, hyA, hzA] = HUB_PART.geometry.halfExtents;
+  const rA = hxA * Math.abs(n[0]) + hyA * Math.abs(n[1]) + hzA * Math.abs(n[2]) + 0.055;
+  const rB = ARM_PART.geometry.halfExtents[1] + 0.055;
+
+  const pA = cA[0] * n[0] + cA[1] * n[1] + cA[2] * n[2];
+  const pB = cB[0] * n[0] + cB[1] * n[1] + cB[2] * n[2];
+  const gapMid = ((pA + rA) + (pB - rB)) * 0.5;
+  const midWorld = [
+    cA[0] + n[0] * (gapMid - pA),
+    cA[1] + n[1] * (gapMid - pA),
+    cA[2],
+  ];
+
+  // Anchor a clean floating projection rail parallel to axis n on the clearer screen side
+  const screenDir = cam.toView([t[0], t[1], 0])[0] >= 0 ? 1 : -1;
+  const railOffset = 1.24 * screenDir;
+  const railOrigin = [
+    cA[0] + t[0] * railOffset,
+    cA[1] + t[1] * railOffset,
+    cA[2],
+  ];
+
+  const ptOnRail = (s) => [
+    railOrigin[0] + n[0] * (s - pA),
+    railOrigin[1] + n[1] * (s - pA),
+    railOrigin[2],
+  ];
+
+  const railStart = cam.projectWorld(ptOnRail(pA - rA - 0.25));
+  const railEnd = cam.projectWorld(ptOnRail(pB + rB + 0.28));
+  const aMin = cam.projectWorld(ptOnRail(pA - rA));
+  const aMax = cam.projectWorld(ptOnRail(pA + rA));
+  const aMid = cam.projectWorld(ptOnRail(pA));
+  const bMin = cam.projectWorld(ptOnRail(pB - rB));
+  const bMax = cam.projectWorld(ptOnRail(pB + rB));
+  const bMid = cam.projectWorld(ptOnRail(pB));
+  const cAScr = cam.projectWorld(cA);
+  const cBScr = cam.projectWorld(cB);
+
+  const planeLeft = cam.projectWorld([midWorld[0] - t[0] * 0.72 * screenDir, midWorld[1] - t[1] * 0.72 * screenDir, midWorld[2]]);
+  const planeRight = cam.projectWorld([midWorld[0] + t[0] * 1.28 * screenDir, midWorld[1] + t[1] * 1.28 * screenDir, midWorld[2]]);
+
+  ctx.save();
+  ctx.globalAlpha = clamp(alpha, 0, 1);
+
+  // 1. Separating plane bisecting the real clearance gap
+  ctx.strokeStyle = COLORS.orange;
+  ctx.lineWidth = 1.4;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  ctx.moveTo(planeLeft.x, planeLeft.y);
+  ctx.lineTo(planeRight.x, planeRight.y);
+  ctx.stroke();
+
+  // 2. Thin projection witness lines from cA and cB onto axis n
+  ctx.strokeStyle = "rgba(27, 73, 101, 0.36)";
+  ctx.lineWidth = 1;
+  ctx.setLineDash([2, 3]);
+  ctx.beginPath();
+  ctx.moveTo(cAScr.x, cAScr.y);
+  ctx.lineTo(aMid.x, aMid.y);
+  ctx.moveTo(cBScr.x, cBScr.y);
+  ctx.lineTo(bMid.x, bMid.y);
+  ctx.stroke();
+
+  // 3. Candidate unit axis rail n
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "rgba(22, 22, 20, 0.35)";
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(railStart.x, railStart.y);
+  ctx.lineTo(railEnd.x, railEnd.y);
+  ctx.stroke();
+
+  // 4. Projected half-extent interval rA(n) — Blueprint Navy
+  ctx.strokeStyle = COLORS.blueprint;
+  ctx.lineWidth = 4;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(aMin.x, aMin.y);
+  ctx.lineTo(aMax.x, aMax.y);
+  ctx.stroke();
+
+  // 5. Projected half-extent interval rB(n) — Signal Orange
+  ctx.strokeStyle = COLORS.orange;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(bMin.x, bMin.y);
+  ctx.lineTo(bMax.x, bMax.y);
+  ctx.stroke();
+
+  // Center dots on rail
+  ctx.fillStyle = COLORS.sheet;
+  ctx.strokeStyle = COLORS.inkPrimary;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(aMid.x, aMid.y, 2.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(bMid.x, bMid.y, 2.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Crisp mathematical symbols (zero fabricated measurements)
+  ctx.font = '600 10px "JetBrains Mono", monospace';
+  ctx.textAlign = "left";
+  ctx.fillStyle = COLORS.inkPrimary;
+  ctx.fillText("n", railEnd.x + 6, railEnd.y + 3);
+  ctx.fillStyle = COLORS.blueprint;
+  ctx.fillText("rA(n)", aMid.x + 8, aMid.y + 3);
+  ctx.fillStyle = COLORS.signal;
+  ctx.fillText("rB(n)", bMid.x + 8, bMid.y + 3);
+
+  ctx.restore();
+}
+
+/**
+ * Real-time 3D engineering axis triad synchronized with camera yaw/pitch.
+ */
+function drawAxisTriad(ctx, cam, height) {
+  const ox = 36;
+  const oy = height - 34;
+  const len = 18;
+
+  const axes = [
+    { label: "X", v: cam.toView([1, 0, 0]), color: COLORS.orange },
+    { label: "Y", v: cam.toView([0, 1, 0]), color: COLORS.blueprint },
+    { label: "Z", v: cam.toView([0, 0, 1]), color: COLORS.inkPrimary },
+  ];
+  axes.sort((a, b) => a.v[2] - b.v[2]);
+
+  ctx.save();
+  // Subtle compass circle around triad origin
+  ctx.strokeStyle = "rgba(22, 22, 20, 0.12)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(ox, oy, len + 4, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.font = '600 9px "JetBrains Mono", monospace';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  for (let i = 0; i < axes.length; i += 1) {
+    const axis = axes[i];
+    const ex = ox + axis.v[0] * len;
+    const ey = oy - axis.v[1] * len;
+
+    ctx.strokeStyle = axis.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+
+    ctx.fillStyle = axis.color;
+    ctx.fillText(axis.label, ox + axis.v[0] * (len + 9), oy - axis.v[1] * (len + 9));
+  }
+
+  ctx.fillStyle = COLORS.sheet;
+  ctx.strokeStyle = COLORS.inkPrimary;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(ox, oy, 2.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 function pickPart(faces, point) {
   if (!point) return null;
-  for (let i = faces.length - 1; i >= 0; i--) {
+  for (let i = faces.length - 1; i >= 0; i -= 1) {
     const { pts, facingCamera, part } = faces[i];
     if (!facingCamera) continue;
     let side = 0;
-    for (let j = 0; j < pts.length; j++) {
+    for (let j = 0; j < pts.length; j += 1) {
       const a = pts[j];
       const b = pts[(j + 1) % pts.length];
       const cross = (b.x - a.x) * (point.y - a.y) - (b.y - a.y) * (point.x - a.x);
-      if (cross * side < 0) { side = 0; break; }
+      if (cross * side < 0) {
+        side = 0;
+        break;
+      }
       if (cross) side = Math.sign(cross);
     }
     if (side) return part;
@@ -590,43 +889,56 @@ function drawCallout(ctx, point, part, width, height) {
   const label = PART_NAMES[part.id];
   ctx.save();
   ctx.font = '500 11px "JetBrains Mono", monospace';
-  const w = Math.ceil(ctx.measureText(label).width) + 18;
+  const w = Math.ceil(ctx.measureText(label).width) + 20;
   const right = point.x < width / 2;
   const x = right ? width - w - 14 : 14;
-  const y = Math.round(point.y < height / 2 ? height - 39 : 43);
+  const y = Math.round(point.y < height / 2 ? height - 42 : 44);
   const end = right ? x : x + w;
-  ctx.strokeStyle = COLORS.signal;
-  ctx.lineWidth = 1.25;
+
+  ctx.strokeStyle = COLORS.orange;
+  ctx.lineWidth = 1.3;
   ctx.beginPath();
   ctx.moveTo(point.x, point.y);
   ctx.lineTo(end + (right ? -16 : 16), y + 11);
   ctx.lineTo(end, y + 11);
   ctx.stroke();
+
   ctx.fillStyle = COLORS.sheet;
   ctx.fillRect(x, y, w, 22);
+  ctx.strokeStyle = COLORS.inkPrimary;
+  ctx.lineWidth = 1;
   ctx.strokeRect(x + 0.5, y + 0.5, w, 22);
+
+  // Accent left stripe on callout box
+  ctx.fillStyle = COLORS.orange;
+  ctx.fillRect(x, y, 3, 22);
+
+  // Target reticle at pointer anchor
+  ctx.strokeStyle = COLORS.orange;
+  ctx.lineWidth = 1.25;
   ctx.beginPath();
-  ctx.arc(point.x, point.y, 3, 0, 2 * Math.PI);
+  ctx.arc(point.x, point.y, 5.5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = COLORS.sheet;
+  ctx.beginPath();
+  ctx.arc(point.x, point.y, 2.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
+
   ctx.fillStyle = COLORS.inkPrimary;
-  ctx.fillText(label, x + 9, y + 15);
+  ctx.fillText(label, x + 10, y + 15);
   ctx.restore();
 }
 
-function drawAssembly3D(ctx, width, height, state, renderMode, showObb, pointer) {
+function drawAssembly3D(ctx, width, height, state, renderMode, obbAlpha, satAlpha, pointer) {
   drawDraftingBackdrop(ctx, width, height);
 
   const isSolid = renderMode === "solid";
   const cam = createCameraTransform(state.rotX, state.rotY, state.explode, width, height);
 
-  // 1. Isometric ground grid & soft shadow projection
   drawIsometricGround(ctx, cam, state.explode, isSolid);
-
-  // 2. Dashed exploded assembly alignment guides
   drawExplodeGuides(ctx, cam, state.explode);
 
-  // 3. Collect all polygons across all 6 parts for Painter's algorithm Z-sorting
   const drawList = [];
   const wireNodes = isSolid ? null : [];
 
@@ -641,7 +953,6 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb, pointer)
       for (let i = 0; i < projVerts.length; i += 1) wireNodes.push(projVerts[i]);
     }
 
-    // Precompute transformed mounting holes for this part (Solid mode only)
     const partHoles =
       isSolid && part.holes.length > 0
         ? part.holes.map((hole) => {
@@ -668,7 +979,6 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb, pointer)
       const v1 = viewVerts[idxList[1]];
       const v2 = viewVerts[idxList[2]];
 
-      // Face outward normal via cross product
       const e1x = v1[0] - v0[0];
       const e1y = v1[1] - v0[1];
       const e1z = v1[2] - v0[2];
@@ -684,7 +994,6 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb, pointer)
       const fny = ny / nLen;
       const fnz = nz / nLen;
 
-      // Face centroid in view space
       let cx = 0;
       let cy = 0;
       let cz = 0;
@@ -699,7 +1008,6 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb, pointer)
       cy *= invCount;
       cz *= invCount;
 
-      // Vector from face centroid to camera (0, 0, camDist)
       const vx = -cx;
       const vy = -cy;
       const vz = cam.camDist - cz;
@@ -707,7 +1015,6 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb, pointer)
 
       if (isSolid && !facingCamera) continue;
 
-      // Radial distance squared from camera for accurate perspective Painter's sort
       const distSq = cx * cx + cy * cy + vz * vz;
 
       let fillStyle = COLORS.wireFill;
@@ -718,7 +1025,6 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb, pointer)
         fillStyle = shadeRgb(part.color, shade);
       }
 
-      // Attach any mounting holes lying on this visible face
       let faceHoles = null;
       if (partHoles && facingCamera) {
         for (let hIdx = 0; hIdx < partHoles.length; hIdx += 1) {
@@ -741,7 +1047,6 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb, pointer)
     }
   }
 
-  // Painter's algorithm: draw farthest faces first (descending camera distance)
   drawList.sort((a, b) => b.distSq - a.distSq);
 
   ctx.save();
@@ -762,16 +1067,19 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb, pointer)
     if (isSolid) {
       ctx.fillStyle = face.fillStyle;
       ctx.fill();
-      ctx.strokeStyle = selected ? COLORS.signal : COLORS.inkPrimary;
-      ctx.lineWidth = selected ? 2 : 1.25;
+      if (selected) {
+        ctx.fillStyle = "rgba(255, 104, 37, 0.12)";
+        ctx.fill();
+      }
+      ctx.strokeStyle = selected ? COLORS.orange : COLORS.inkPrimary;
+      ctx.lineWidth = selected ? 2.1 : 1.25;
       ctx.stroke();
 
-      // Clip a narrow highlight to the lit, upper-left bevel.
       if (!selected) {
         ctx.save();
         ctx.clip();
         ctx.beginPath();
-        for (let j = 0; j < pts.length; j++) {
+        for (let j = 0; j < pts.length; j += 1) {
           const a = pts[j];
           const b = pts[(j + 1) % pts.length];
           if (b.y - a.y > b.x - a.x) {
@@ -785,7 +1093,6 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb, pointer)
         ctx.restore();
       }
 
-      // Render crisp projected Stick'Em mounting hole sockets on visible faces
       if (face.faceHoles) {
         for (let h = 0; h < face.faceHoles.length; h += 1) {
           const { part, hole } = face.faceHoles[h];
@@ -809,12 +1116,12 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb, pointer)
         }
       }
     } else {
-      ctx.fillStyle = COLORS.wireFill;
+      ctx.fillStyle = selected ? "rgba(255, 104, 37, 0.08)" : COLORS.wireFill;
       ctx.fill();
       if (face.facingCamera) {
         ctx.setLineDash([]);
-        ctx.strokeStyle = selected ? COLORS.signal : COLORS.blueprint;
-        ctx.lineWidth = selected ? 2 : 1.15;
+        ctx.strokeStyle = selected ? COLORS.orange : COLORS.blueprint;
+        ctx.lineWidth = selected ? 2.1 : 1.15;
       } else {
         ctx.setLineDash([3, 3]);
         ctx.strokeStyle = COLORS.wireBack;
@@ -824,7 +1131,6 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb, pointer)
     }
   }
 
-  // Visible vertex nodes in Wireframe mode
   if (!isSolid && wireNodes) {
     ctx.setLineDash([]);
     ctx.fillStyle = COLORS.blueprint;
@@ -837,19 +1143,40 @@ function drawAssembly3D(ctx, width, height, state, renderMode, showObb, pointer)
   }
   ctx.restore();
 
-  // 4. Optional 3D Compound OBB Bounding Box Overlay
-  if (showObb) {
-    drawObbBounds(ctx, cam, state.explode);
-  }
+  // Compound OBB overlay with smooth opacity blend
+  drawObbBounds(ctx, cam, state.explode, obbAlpha);
+
+  // Real SAT projection visualization in Stage 03
+  drawSatProjection(ctx, cam, state.explode, satAlpha);
+
+  // Real-time 3D engineering axis triad
+  drawAxisTriad(ctx, cam, height);
+
   if (hovered) drawCallout(ctx, pointer, hovered, width, height);
 }
 
-export default function DraftingWorkbench({ workbench, phase }) {
+export default function DraftingWorkbench({ workbench, phase = 0, phaseSeq = 0, stageLabel = "" }) {
   const uid = useId();
-  const [manualMode, setRenderMode] = useState(null);
-  const [manualBounds, setShowObb] = useState(null);
-  const renderMode = manualMode ?? (phase === 1 ? "wireframe" : "solid");
-  const showObb = manualBounds ?? (phase > 0);
+  const [manualOverride, setManualOverride] = useState({ seq: phaseSeq, mode: null, bounds: null });
+  const activeOverride = manualOverride.seq === phaseSeq ? manualOverride : null;
+  const renderMode = activeOverride?.mode ?? (phase === 1 ? "wireframe" : "solid");
+  const showObb = activeOverride?.bounds ?? (phase > 0);
+
+  function setRenderMode(nextMode) {
+    setManualOverride((prev) => ({
+      seq: phaseSeq,
+      mode: nextMode,
+      bounds: prev.seq === phaseSeq ? prev.bounds : null,
+    }));
+  }
+
+  function setShowObb(nextBounds) {
+    setManualOverride((prev) => ({
+      seq: phaseSeq,
+      mode: prev.seq === phaseSeq ? prev.mode : null,
+      bounds: nextBounds,
+    }));
+  }
 
   const reducedMotion = useSyncExternalStore(
     reducedMotionStore.subscribe,
@@ -867,6 +1194,7 @@ export default function DraftingWorkbench({ workbench, phase }) {
   const canvasRef = useRef(null);
   const solidTabRef = useRef(null);
   const wireframeTabRef = useRef(null);
+  const modePillRef = useRef(null);
 
   // Direct DOM refs — zero React setState during pointer drag or rAF frames
   const coordRef = useRef(null);
@@ -876,19 +1204,30 @@ export default function DraftingWorkbench({ workbench, phase }) {
   const orbitInputRef = useRef(null);
   const orbitValueRef = useRef(null);
 
-  // Mutable 3D engine & animation state (accessed only in effects, handlers, rAF)
+  // Mutable 3D engine & animation state
   const targetRef = useRef({ ...DEFAULTS });
   const currentRef = useRef({ ...DEFAULTS });
+  const stageBlendRef = useRef({
+    dRotX: STAGE_POSES[0].dRotX,
+    dRotY: STAGE_POSES[0].dRotY,
+    dExplode: STAGE_POSES[0].dExplode,
+    obbAlpha: 0,
+    satAlpha: 0,
+  });
+  const userExplodeOverrideRef = useRef(false);
   const velocityRef = useRef({ x: 0, y: 0 });
   const sizeRef = useRef({ width: 0, height: 0, dpr: 1 });
   const renderModeRef = useRef("solid");
   const showObbRef = useRef(false);
+  const phaseRef = useRef(phase);
   const reducedMotionRef = useRef(false);
   const isVisibleRef = useRef(false);
   const driftRef = useRef(0);
   const hoverRef = useRef(null);
+  const pointerDirtyRef = useRef(false);
   const rafIdRef = useRef(null);
   const lastFrameRef = useRef(0);
+  const lastDrawRef = useRef(0);
   const dragRef = useRef({
     active: false,
     isTouch: false,
@@ -901,6 +1240,25 @@ export default function DraftingWorkbench({ workbench, phase }) {
     lastTime: 0,
   });
   const requestDrawRef = useRef(null);
+
+  // Sync sliding pill inside Solid / Wireframe segmented switch
+  useEffect(() => {
+    const pill = modePillRef.current;
+    const activeTab = renderMode === "solid" ? solidTabRef.current : wireframeTabRef.current;
+    if (!pill || !activeTab) return undefined;
+
+    function syncPill() {
+      pill.style.transform = `translate3d(${activeTab.offsetLeft}px, 0, 0) scaleX(${activeTab.offsetWidth})`;
+    }
+
+    syncPill();
+    const ro = new ResizeObserver(syncPill);
+    ro.observe(activeTab);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(syncPill);
+    }
+    return () => ro.disconnect();
+  }, [renderMode, workbench]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -917,15 +1275,18 @@ export default function DraftingWorkbench({ workbench, phase }) {
         rafIdRef.current = null;
       }
       lastFrameRef.current = 0;
+      lastDrawRef.current = 0;
     }
 
     const story = container.closest(".joint-story") ?? container;
     let progress = 0;
     let targetProgress = 0;
     let scrollDirty = true;
+
     function markScroll() {
       scrollDirty = true;
       hoverRef.current = null;
+      requestDraw(false);
     }
 
     function write(node, value) {
@@ -934,16 +1295,38 @@ export default function DraftingWorkbench({ workbench, phase }) {
 
     function syncReadoutsDom(view) {
       const orbit = Math.round(wrapAngleDeg(targetRef.current.rotY));
-      const pct = Math.round(targetRef.current.explode * 100);
+      const pct = Math.round(
+        (userExplodeOverrideRef.current ? targetRef.current.explode : view.explode) * 100
+      );
       const effective = Math.round(view.explode * 100);
-      write(coordRef.current, `RX ${Math.round(view.rotX)}° · RY ${Math.round(wrapAngleDeg(view.rotY))}°`);
-      const input = orbitInputRef.current;
-      if (input && input !== document.activeElement && input.valueAsNumber !== orbit) {
-        input.value = String(orbit);
+      write(
+        coordRef.current,
+        `RX ${Math.round(view.rotX)}° · RY ${Math.round(wrapAngleDeg(view.rotY))}°`
+      );
+      const orbitEl = orbitInputRef.current;
+      if (orbitEl && orbitEl !== document.activeElement && orbitEl.valueAsNumber !== orbit) {
+        orbitEl.value = String(orbit);
+      }
+      const explodeEl = explodeInputRef.current;
+      if (
+        !userExplodeOverrideRef.current &&
+        explodeEl &&
+        explodeEl !== document.activeElement &&
+        explodeEl.valueAsNumber !== effective
+      ) {
+        explodeEl.value = String(effective);
       }
       write(orbitValueRef.current, `${orbit}°`);
       write(explodeValueRef.current, `${pct}%`);
-      write(statusPillRef.current, effective ? `${ASSEMBLY_PARTS.length}P · ${effective}%` : `${ASSEMBLY_PARTS.length} PARTS`);
+      const badgeText =
+        phaseRef.current === 2
+          ? `SAT · ${effective}%`
+          : showObbRef.current
+            ? `OBB×${OBB_COUNT} · ${effective}%`
+            : effective
+              ? `${ASSEMBLY_PARTS.length}P · ${effective}%`
+              : `${ASSEMBLY_PARTS.length} PARTS`;
+      write(statusPillRef.current, badgeText);
     }
 
     function drawFrame() {
@@ -952,27 +1335,77 @@ export default function DraftingWorkbench({ workbench, phase }) {
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const base = currentRef.current;
+      const sb = stageBlendRef.current;
+      const scrollExplode = userExplodeOverrideRef.current
+        ? base.explode
+        : clamp(base.explode + sb.dExplode + 0.28 * Math.pow(Math.sin(Math.PI * progress), 2), 0, 1);
+
       const view = {
-        rotX: base.rotX,
-        rotY: base.rotY + driftRef.current + 72 * progress,
-        explode: Math.min(1, base.explode + 0.74 * Math.pow(Math.sin(Math.PI * progress), 2)),
+        rotX: clamp(base.rotX + sb.dRotX, LIMITS.rotXMin, LIMITS.rotXMax),
+        rotY: base.rotY + sb.dRotY + driftRef.current + 38 * progress,
+        explode: scrollExplode,
       };
-      drawAssembly3D(ctx, width, height, view, renderModeRef.current, showObbRef.current, hoverRef.current);
+      drawAssembly3D(
+        ctx,
+        width,
+        height,
+        view,
+        renderModeRef.current,
+        sb.obbAlpha,
+        sb.satAlpha,
+        hoverRef.current
+      );
       syncReadoutsDom(view);
     }
 
     function snapCurrentToTarget() {
+      const stagePose = STAGE_POSES[phaseRef.current] ?? STAGE_POSES[0];
       currentRef.current.rotX = targetRef.current.rotX;
       currentRef.current.rotY = targetRef.current.rotY;
       currentRef.current.explode = targetRef.current.explode;
+      stageBlendRef.current.dRotX = stagePose.dRotX;
+      stageBlendRef.current.dRotY = stagePose.dRotY;
+      stageBlendRef.current.dExplode = stagePose.dExplode;
+      stageBlendRef.current.obbAlpha = showObbRef.current ? 1 : 0;
+      stageBlendRef.current.satAlpha = phaseRef.current === 2 ? 1 : 0;
       velocityRef.current.x = 0;
       velocityRef.current.y = 0;
     }
 
     function tick(now) {
       rafIdRef.current = null;
-      if (!isVisibleRef.current || reducedMotionRef.current) {
+      if (!isVisibleRef.current || document.hidden || reducedMotionRef.current) {
         lastFrameRef.current = 0;
+        return;
+      }
+
+      const t = targetRef.current;
+      const c = currentRef.current;
+      const v = velocityRef.current;
+      const sb = stageBlendRef.current;
+      const stagePose = STAGE_POSES[phaseRef.current] ?? STAGE_POSES[0];
+      const targetObb = showObbRef.current ? 1 : 0;
+      const targetSat = phaseRef.current === 2 ? 1 : 0;
+
+      const isTransitioning =
+        dragRef.current.active ||
+        pointerDirtyRef.current ||
+        scrollDirty ||
+        Math.abs(targetProgress - progress) > 0.002 ||
+        Math.abs(v.x) >= EPSILON ||
+        Math.abs(v.y) >= EPSILON ||
+        Math.abs(t.rotX - c.rotX) > 0.05 ||
+        Math.abs(t.rotY - c.rotY) > 0.05 ||
+        Math.abs(t.explode - c.explode) > 0.002 ||
+        Math.abs(stagePose.dRotX - sb.dRotX) > 0.05 ||
+        Math.abs(stagePose.dRotY - sb.dRotY) > 0.05 ||
+        Math.abs(stagePose.dExplode - sb.dExplode) > 0.002 ||
+        Math.abs(targetObb - sb.obbAlpha) > 0.008 ||
+        Math.abs(targetSat - sb.satAlpha) > 0.008;
+
+      // Keep direct manipulation / transitions at full frame rate; cap ambient idle near 30 FPS
+      if (!isTransitioning && lastDrawRef.current && now - lastDrawRef.current < IDLE_FRAME_MS) {
+        rafIdRef.current = requestAnimationFrame(tick);
         return;
       }
 
@@ -980,23 +1413,21 @@ export default function DraftingWorkbench({ workbench, phase }) {
         ? clamp((now - lastFrameRef.current) / 1000, 0.004, 0.05)
         : 1 / 60;
       lastFrameRef.current = now;
+      lastDrawRef.current = now;
+      pointerDirtyRef.current = false;
       const frameScale = dt * 60;
-
-      const t = targetRef.current;
-      const c = currentRef.current;
-      const v = velocityRef.current;
 
       if (scrollDirty) {
         const rect = story.getBoundingClientRect();
-        targetProgress = clamp((window.innerHeight * 0.5 - rect.top) / rect.height, 0, 1);
+        targetProgress = clamp((window.innerHeight * 0.5 - rect.top) / Math.max(1, rect.height), 0, 1);
         scrollDirty = false;
       }
-      progress += (targetProgress - progress) * (1 - Math.exp(-dt * 12));
+      progress += (targetProgress - progress) * (1 - Math.exp(-dt * 10));
+
       if (!dragRef.current.active && !orbitInputRef.current?.matches(":active")) {
-        driftRef.current = wrapAngleDeg(driftRef.current + 0.0022 * frameScale / DEG2RAD);
+        driftRef.current = wrapAngleDeg(driftRef.current + (0.0018 * frameScale) / DEG2RAD);
       }
 
-      // Inertial decay after pointer release
       if (!dragRef.current.active && (Math.abs(v.x) >= EPSILON || Math.abs(v.y) >= EPSILON)) {
         t.rotY += v.x * frameScale;
         t.rotX = clamp(t.rotX + v.y * frameScale, LIMITS.rotXMin, LIMITS.rotXMax);
@@ -1007,10 +1438,18 @@ export default function DraftingWorkbench({ workbench, phase }) {
         if (Math.abs(v.y) < EPSILON) v.y = 0;
       }
 
-      const alpha = 1 - Math.exp(-dt * 16);
+      const alpha = 1 - Math.exp(-dt * 14);
       c.rotX += (t.rotX - c.rotX) * alpha;
       c.rotY += (t.rotY - c.rotY) * alpha;
       c.explode += (t.explode - c.explode) * alpha;
+
+      // Smooth mechanical transition between stages (zero camera jumps)
+      const stageAlpha = 1 - Math.exp(-dt * 7.5);
+      sb.dRotX += (stagePose.dRotX - sb.dRotX) * stageAlpha;
+      sb.dRotY += (stagePose.dRotY - sb.dRotY) * stageAlpha;
+      sb.dExplode += (stagePose.dExplode - sb.dExplode) * stageAlpha;
+      sb.obbAlpha += (targetObb - sb.obbAlpha) * (1 - Math.exp(-dt * 10));
+      sb.satAlpha += (targetSat - sb.satAlpha) * (1 - Math.exp(-dt * 9));
 
       drawFrame();
       rafIdRef.current = requestAnimationFrame(tick);
@@ -1018,24 +1457,25 @@ export default function DraftingWorkbench({ workbench, phase }) {
 
     function requestDraw(immediate = false) {
       if (reducedMotionRef.current || immediate) {
-        cancelLoop();
-        snapCurrentToTarget();
+        if (reducedMotionRef.current) {
+          cancelLoop();
+          snapCurrentToTarget();
+        }
         drawFrame();
       }
-      if (!isVisibleRef.current || reducedMotionRef.current) return;
+      if (!isVisibleRef.current || document.hidden || reducedMotionRef.current) return;
 
       if (rafIdRef.current === null) {
         rafIdRef.current = requestAnimationFrame(tick);
       }
     }
 
-    // Reduced motion uses a single on-demand frame for pointer input.
     requestDrawRef.current = (immediate = false) => {
       if (!reducedMotion || immediate) return requestDraw(immediate);
-      if (isVisibleRef.current && rafIdRef.current === null) {
+      if (isVisibleRef.current && !document.hidden && rafIdRef.current === null) {
         rafIdRef.current = requestAnimationFrame(() => {
           rafIdRef.current = null;
-          requestDraw();
+          requestDraw(true);
         });
       }
     };
@@ -1051,11 +1491,25 @@ export default function DraftingWorkbench({ workbench, phase }) {
         sizeRef.current.height !== height ||
         sizeRef.current.dpr !== dpr
       ) {
-        markScroll();
+        scrollDirty = true;
         sizeRef.current = { width, height, dpr };
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
         drawFrame();
+      }
+    }
+
+    function syncPlayback() {
+      const active = isVisibleRef.current && !document.hidden;
+      if (active) {
+        if (!reducedMotion) window.addEventListener("scroll", markScroll, { passive: true });
+        lastFrameRef.current = 0;
+        requestDraw(reducedMotion);
+      } else {
+        window.removeEventListener("scroll", markScroll);
+        velocityRef.current.x = 0;
+        velocityRef.current.y = 0;
+        cancelLoop();
       }
     }
 
@@ -1064,22 +1518,18 @@ export default function DraftingWorkbench({ workbench, phase }) {
 
     reducedMotionRef.current = reducedMotion;
     if (reducedMotion) driftRef.current = 0;
+
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       isVisibleRef.current = entry.isIntersecting;
-      markScroll();
-      if (entry.isIntersecting) {
-        if (!reducedMotion) window.addEventListener("scroll", markScroll, { passive: true });
-        requestDraw();
-      } else {
-        window.removeEventListener("scroll", markScroll);
-        velocityRef.current.x = 0;
-        velocityRef.current.y = 0;
-        cancelLoop();
-      }
+      scrollDirty = true;
+      syncPlayback();
     });
     intersectionObserver.observe(canvasWrap);
 
+    document.addEventListener("visibilitychange", syncPlayback);
+
     syncCanvasSize();
+    if (reducedMotion) snapCurrentToTarget();
     drawFrame();
 
     return () => {
@@ -1088,6 +1538,7 @@ export default function DraftingWorkbench({ workbench, phase }) {
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       window.removeEventListener("scroll", markScroll);
+      document.removeEventListener("visibilitychange", syncPlayback);
       isVisibleRef.current = false;
     };
   }, [reducedMotion]);
@@ -1095,12 +1546,15 @@ export default function DraftingWorkbench({ workbench, phase }) {
   useEffect(() => {
     renderModeRef.current = renderMode;
     showObbRef.current = showObb;
+    phaseRef.current = phase;
     reducedMotionRef.current = reducedMotion;
-    requestDrawRef.current?.(true);
-  }, [renderMode, showObb, reducedMotion]);
+    // Allow smooth fade transitions in normal motion; immediate redraw in reduced motion
+    requestDrawRef.current?.(reducedMotion);
+  }, [renderMode, showObb, phase, reducedMotion]);
 
   function handleExplodeChange(event) {
     const pct = Number(event.target.value);
+    userExplodeOverrideRef.current = true;
     targetRef.current.explode = clamp(pct / 100, 0, 1);
     if (explodeValueRef.current) explodeValueRef.current.textContent = `${Math.round(pct)}%`;
     requestDrawRef.current?.(false);
@@ -1112,17 +1566,15 @@ export default function DraftingWorkbench({ workbench, phase }) {
     const deg = Number(event.target.value);
     velocityRef.current.x = 0;
     velocityRef.current.y = 0;
-    // Align current yaw to closest equivalent revolution to avoid 360-degree jumps
-    const currentWrapped = wrapAngleDeg(currentRef.current.rotY);
-    currentRef.current.rotY = currentWrapped;
+    currentRef.current.rotY = wrapAngleDeg(currentRef.current.rotY);
     targetRef.current.rotY = deg;
     if (orbitValueRef.current) orbitValueRef.current.textContent = `${Math.round(deg)}°`;
     requestDrawRef.current?.(false);
   }
 
   function handleReset() {
-    setRenderMode(null);
-    setShowObb(null);
+    setManualOverride({ seq: phaseSeq, mode: null, bounds: null });
+    userExplodeOverrideRef.current = false;
     currentRef.current.rotY += driftRef.current;
     driftRef.current = 0;
     velocityRef.current.x = 0;
@@ -1179,6 +1631,7 @@ export default function DraftingWorkbench({ workbench, phase }) {
     };
 
     if (!isTouch && hasFinePointer) {
+      canvasWrapRef.current?.setAttribute("data-dragging", "true");
       canvas.style.cursor = "grabbing";
       canvas.setPointerCapture(event.pointerId);
     }
@@ -1188,7 +1641,8 @@ export default function DraftingWorkbench({ workbench, phase }) {
     const drag = dragRef.current;
     if (!drag.active && hasFinePointer && event.pointerType !== "touch") {
       hoverRef.current = { x: event.nativeEvent.offsetX, y: event.nativeEvent.offsetY };
-      if (reducedMotion) requestDrawRef.current?.();
+      pointerDirtyRef.current = true;
+      requestDrawRef.current?.(false);
       return;
     }
     if (!drag.active || drag.pointerId !== event.pointerId) return;
@@ -1197,7 +1651,6 @@ export default function DraftingWorkbench({ workbench, phase }) {
     const dx = event.clientX - drag.lastX;
     const dy = event.clientY - drag.lastY;
 
-    // On touch devices, never block vertical scrolling: only honor clear horizontal swipe
     if (drag.isTouch) {
       if (!drag.touchAxis) {
         const totalX = Math.abs(event.clientX - drag.startX);
@@ -1246,6 +1699,7 @@ export default function DraftingWorkbench({ workbench, phase }) {
     drag.pointerId = null;
     drag.touchAxis = null;
 
+    canvasWrapRef.current?.removeAttribute("data-dragging");
     const canvas = canvasRef.current;
     if (canvas && !drag.isTouch && hasFinePointer) {
       canvas.style.cursor = "grab";
@@ -1254,7 +1708,6 @@ export default function DraftingWorkbench({ workbench, phase }) {
       }
     }
 
-    // Kick inertial coasting if pointer was moving right before release
     if (!reducedMotionRef.current && !drag.isTouch) {
       if (performance.now() - drag.lastTime > 60) {
         velocityRef.current.x = 0;
@@ -1288,14 +1741,15 @@ export default function DraftingWorkbench({ workbench, phase }) {
     <div ref={containerRef} className="flex flex-col">
       {/* Top Instrument Bar */}
       <div className="flex min-h-[60px] flex-wrap items-center justify-between gap-2 border-b border-hairline bg-recessed/55 px-3 py-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {/* Solid / Wireframe segmented switch */}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Solid / Wireframe segmented switch with sliding indicator & morphing cube icons */}
           <div
             role="tablist"
             aria-label="3D shading mode"
             onKeyDown={handleTabKeyDown}
-            className="inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-studio-sm border border-hairline bg-recessed p-0.5"
+            className="wb-segmented"
           >
+            <span ref={modePillRef} aria-hidden="true" className="wb-segmented-pill" />
             <button
               ref={solidTabRef}
               id={solidTabId}
@@ -1305,19 +1759,10 @@ export default function DraftingWorkbench({ workbench, phase }) {
               aria-controls={panelId}
               tabIndex={renderMode === "solid" ? 0 : -1}
               onClick={() => setRenderMode("solid")}
-              className={`tabular-nums-mono inline-flex min-h-[44px] items-center gap-1.5 rounded-[5px] px-2.5 text-[11px] font-medium transition-colors sm:min-h-[36px] sm:text-xs ${
-                renderMode === "solid"
-                  ? "border border-hairline bg-sheet text-ink-primary shadow-[0_1px_2px_rgba(22,22,20,0.06)]"
-                  : "border border-transparent text-ink-muted hover:text-ink-primary"
-              }`}
+              className="wb-tab-btn"
             >
-              <span
-                aria-hidden="true"
-                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                  renderMode === "solid" ? "bg-blueprint" : "bg-hairline"
-                }`}
-              />
-              {solidLabel}
+              <SolidCubeIcon />
+              <ActionLabel>{solidLabel}</ActionLabel>
             </button>
             <button
               ref={wireframeTabRef}
@@ -1328,19 +1773,10 @@ export default function DraftingWorkbench({ workbench, phase }) {
               aria-controls={panelId}
               tabIndex={renderMode === "wireframe" ? 0 : -1}
               onClick={() => setRenderMode("wireframe")}
-              className={`tabular-nums-mono inline-flex min-h-[44px] items-center gap-1.5 rounded-[5px] px-2.5 text-[11px] font-medium transition-colors sm:min-h-[36px] sm:text-xs ${
-                renderMode === "wireframe"
-                  ? "border border-hairline bg-sheet text-ink-primary shadow-[0_1px_2px_rgba(22,22,20,0.06)]"
-                  : "border border-transparent text-ink-muted hover:text-ink-primary"
-              }`}
+              className="wb-tab-btn"
             >
-              <span
-                aria-hidden="true"
-                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                  renderMode === "wireframe" ? "bg-blueprint" : "bg-hairline"
-                }`}
-              />
-              {wireframeLabel}
+              <WireframeCubeIcon />
+              <ActionLabel>{wireframeLabel}</ActionLabel>
             </button>
           </div>
 
@@ -1349,18 +1785,14 @@ export default function DraftingWorkbench({ workbench, phase }) {
             type="button"
             aria-pressed={showObb}
             onClick={() => setShowObb(!showObb)}
-            className={`tabular-nums-mono inline-flex min-h-[44px] items-center gap-1.5 rounded-studio-sm border px-2.5 text-[11px] font-medium transition-colors sm:min-h-[36px] sm:text-xs ${
-              showObb
-                ? "border-signal/45 bg-signal/10 text-signal"
-                : "border-hairline bg-sheet text-ink-secondary hover:bg-recessed hover:text-ink-primary"
-            }`}
+            className="wb-toggle-btn"
           >
-            <Box size={13} aria-hidden="true" />
-            {workbench.obbLabel}
+            <ObbBoundsIcon />
+            <ActionLabel>{workbench.obbLabel}</ActionLabel>
           </button>
         </div>
 
-        {/* Part / Explode Status Pill */}
+        {/* Live Part / OBB / SAT Status Pill */}
         <span
           ref={statusPillRef}
           aria-live="polite"
@@ -1368,14 +1800,21 @@ export default function DraftingWorkbench({ workbench, phase }) {
         />
       </div>
 
-      {/* 3D Canvas Viewport */}
+      {/* 3D Canvas Viewport with Animated Registration Corners & Engineering HUD */}
       <div
         id={panelId}
         role="tabpanel"
         aria-labelledby={renderMode === "solid" ? solidTabId : wireTabId}
         ref={canvasWrapRef}
-        className="surface-drafting-grid relative aspect-[4/3] w-full min-h-[240px] select-none bg-sheet"
+        className="wb-viewport surface-drafting-grid relative aspect-[4/3] w-full min-h-[240px] select-none bg-sheet"
       >
+        <div className="wb-reg-corners" aria-hidden="true">
+          <span className="wb-reg-corner" data-pos="tl" />
+          <span className="wb-reg-corner" data-pos="tr" />
+          <span className="wb-reg-corner" data-pos="bl" />
+          <span className="wb-reg-corner" data-pos="br" />
+        </div>
+
         <canvas
           ref={canvasRef}
           aria-label="Stick'Em 3D robotic joint interactive assembly viewer"
@@ -1383,7 +1822,8 @@ export default function DraftingWorkbench({ workbench, phase }) {
           onPointerMove={handlePointerMove}
           onPointerLeave={() => {
             hoverRef.current = null;
-            if (reducedMotion) requestDrawRef.current?.();
+            pointerDirtyRef.current = true;
+            requestDrawRef.current?.(false);
           }}
           onPointerUp={handlePointerEnd}
           onPointerCancel={handlePointerEnd}
@@ -1392,17 +1832,21 @@ export default function DraftingWorkbench({ workbench, phase }) {
           }`}
         />
 
+        {stageLabel && (
+          <div aria-hidden="true" className="wb-hud-stage">
+            <span className="wb-hud-stage-idx">0{phase + 1}</span>
+            <span>{stageLabel}</span>
+          </div>
+        )}
+
         {/* Direct DOM-ref 3D Rotation Readout (0 React re-renders during drag/rAF) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-2.5 top-2 rounded-studio-sm border border-hairline/80 bg-sheet/90 px-2 py-0.5 text-[10px] text-ink-muted"
-        >
+        <div aria-hidden="true" className="wb-hud-coords">
           <span ref={coordRef} className="tabular-nums-mono" />
         </div>
       </div>
 
       {/* Bottom Controls Bar */}
-      <div className="min-h-[134px] border-t border-hairline bg-sheet px-3.5 py-3">
+      <div className="min-h-[132px] border-t border-hairline bg-sheet px-3.5 py-3">
         <div className="space-y-1">
           <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
             <div className="min-w-0">
@@ -1454,13 +1898,9 @@ export default function DraftingWorkbench({ workbench, phase }) {
                   ? workbench.hintDesktop
                   : workbench.hintTouch}
             </p>
-            <button
-              type="button"
-              onClick={handleReset}
-              className="tabular-nums-mono inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-studio-sm border border-hairline bg-sheet px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-recessed hover:text-ink-primary"
-            >
-              <RotateCcw size={13} aria-hidden="true" />
-              {workbench.resetLabel}
+            <button type="button" onClick={handleReset} className="wb-reset-btn">
+              <ResetRewindIcon />
+              <ActionLabel>{workbench.resetLabel}</ActionLabel>
             </button>
           </div>
         </div>
