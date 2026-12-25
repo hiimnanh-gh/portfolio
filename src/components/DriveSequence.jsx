@@ -150,7 +150,8 @@ export default function DriveSequence({ vi, children }) {
       copy.style.transform = reduced ? "none" : `translate3d(0,${-fade*54}px,0)`;
       copy.style.opacity = reduced ? "1" : 1 - fade;
       surface.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${scale})`;
-      const resolution = Math.min(1440, Math.max(192, Math.ceil(width*scale*Math.min(devicePixelRatio,1.65)/192)*192));
+      const dprCap = window.innerWidth < 768 ? 1.5 : 1.75;
+      const resolution = Math.min(1440, Math.max(192, Math.ceil(width*scale*Math.min(devicePixelRatio,dprCap)/192)*192));
       if (surface.width !== resolution) surface.width = surface.height = resolution;
       draw();
       const pct = Math.round(expand * 100);
@@ -255,11 +256,41 @@ export default function DriveSequence({ vi, children }) {
         document.fonts.ready.then(() => { if (!signal.aborted) resize(); });
       }).catch(unavailable);
     }
-    const timer = setTimeout(prepare, 0);
+    // Defer WebGL2 context & shader initialization slightly past first paint so FCP/LCP stay unblocked,
+    // while booting immediately on first scroll or pointer intent.
+    let startedPrepare = false;
+    let idleHandle = 0;
+    let timer = 0;
+    function kickPrepare() {
+      if (startedPrepare || signal.aborted) return;
+      startedPrepare = true;
+      window.removeEventListener("scroll", kickPrepare);
+      section.removeEventListener("pointerdown", kickPrepare);
+      section.removeEventListener("pointermove", kickPrepare);
+      clearTimeout(timer);
+      if (idleHandle && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleHandle);
+      }
+      prepare();
+    }
+    window.addEventListener("scroll", kickPrepare, { passive: true, once: true });
+    section.addEventListener("pointerdown", kickPrepare, { passive: true, once: true });
+    section.addEventListener("pointermove", kickPrepare, { passive: true, once: true });
+    if (typeof window.requestIdleCallback === "function") {
+      idleHandle = window.requestIdleCallback(kickPrepare, { timeout: 650 });
+    } else {
+      timer = setTimeout(kickPrepare, 220);
+    }
     return () => {
       motor.current = null;
       launch.current = null;
       clearTimeout(timer);
+      if (idleHandle && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleHandle);
+      }
+      window.removeEventListener("scroll", kickPrepare);
+      section.removeEventListener("pointerdown", kickPrepare);
+      section.removeEventListener("pointermove", kickPrepare);
       abort.abort();
       suspend();
       observer?.disconnect();

@@ -162,6 +162,7 @@ export default function LiveDemoEmbed({
           <iframe
             src={url}
             title={displayTitle}
+            referrerPolicy="no-referrer"
             onLoad={() => setIsLoaded(true)}
             className="block h-full w-full border-0 bg-sheet"
           />

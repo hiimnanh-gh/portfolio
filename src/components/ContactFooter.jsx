@@ -136,7 +136,7 @@ export default function ContactFooter({
                 <span>{vi ? "KẾT NỐI TRỰC TIẾP" : "THE FINAL CONNECTION"}</span>
               </p>
 
-              <h2 id="contact-heading" className="contact-scan-title">
+              <h2 id="contact-heading" className="contact-scan-title" aria-label={contact.heading}>
                 <ScanText text={contact.heading} />
                 <span aria-hidden="true" className="contact-period">
                   .

@@ -6,15 +6,20 @@ import SignalField from "./SignalField";
 import DriveSequence from "./DriveSequence";
 import { SectionLink } from "./Navbar";
 
-// A single edge pass on the local photograph supplies both the inspection lens
-// and the full drawing. No per-frame pixel reads or second image request.
+// On-demand edge pass on the local photograph supplies both the inspection lens
+// and the full drawing. Runs lazily on hover, Blueprint toggle, or motor sweep
+// at max 768px so initial page load never pays a synchronous 1.57M-pixel readback.
 function traceContours(image, canvas) {
-  if (!image || !canvas || canvas.dataset.ready) return;
-  const { naturalWidth: w, naturalHeight: h } = image;
+  if (!image || !canvas || canvas.dataset.ready || !image.naturalWidth) return;
+  const maxDim = 768;
+  const scale = Math.min(1, maxDim / Math.max(image.naturalWidth, image.naturalHeight));
+  const w = Math.max(1, Math.round(image.naturalWidth * scale));
+  const h = Math.max(1, Math.round(image.naturalHeight * scale));
   canvas.width = w;
   canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(image, 0, 0);
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return;
+  ctx.drawImage(image, 0, 0, w, h);
   const pixels = ctx.getImageData(0, 0, w, h);
   const data = pixels.data;
   const light = new Uint8Array(w * h);
@@ -25,7 +30,7 @@ function traceContours(image, canvas) {
     const dx = Math.abs(light[i+1] - light[i-1]);
     const dy = Math.abs(light[i+w] - light[i-w]);
     const line = Math.min(1, ((dx + dy) || 0) / 66);
-    const grid = i % w % 38 === 0 || Math.floor(i / w) % 38 === 0 ? 13 : 0;
+    const grid = i % w % 24 === 0 || Math.floor(i / w) % 24 === 0 ? 13 : 0;
     const tone = line * 208 + grid + light[i] * 0.12;
     data[i*4] = 10 + tone;
     data[i*4+1] = 35 + tone;
@@ -59,8 +64,14 @@ function ArmStudy({ vi }) {
       node.style.setProperty("--ly", `${y - rect.top}px`);
       node.dataset.inspect = "";
     }
+    function ensureContours() {
+      if (image.complete && image.naturalWidth) {
+        traceContours(image, drawing.current);
+      }
+    }
     function move(event) {
       if (!fine.matches || event.pointerType === "touch" || !image.naturalWidth) return;
+      ensureContours();
       x = event.clientX;
       y = event.clientY;
       if (!frame) frame = requestAnimationFrame(paint);
@@ -70,6 +81,13 @@ function ArmStudy({ vi }) {
       frame = 0;
       delete node.dataset.inspect;
     }
+    const story = node.closest(".drive-story");
+    const runObserver = story
+      ? new MutationObserver(() => {
+          if (story.hasAttribute("data-running")) ensureContours();
+        })
+      : null;
+    runObserver?.observe(story, { attributes: true, attributeFilter: ["data-running"] });
     cacheRect();
     const ro = new ResizeObserver(cacheRect);
     ro.observe(node);
@@ -79,6 +97,7 @@ function ArmStudy({ vi }) {
     fine.addEventListener("change", leave);
     return () => {
       leave();
+      runObserver?.disconnect();
       ro.disconnect();
       window.removeEventListener("scroll", cacheRect);
       node.removeEventListener("pointermove", move);
@@ -90,8 +109,12 @@ function ArmStudy({ vi }) {
   return (
     <>
       <div className="arm-study" ref={stage} data-blueprint={blueprint} aria-hidden="true">
-        <img ref={photo} src="/arm-studio.webp" alt="" width="1254" height="1254" fetchPriority="high"
-          onLoad={() => traceContours(photo.current, drawing.current)} />
+        <img ref={photo} src="/arm-studio.webp" alt="" width="1254" height="1254" decoding="async" fetchPriority="high"
+          onLoad={() => {
+            if (blueprint || stage.current?.closest(".drive-story")?.hasAttribute("data-running")) {
+              traceContours(photo.current, drawing.current);
+            }
+          }} />
         <canvas ref={drawing} />
         <span className="inspection-lens" />
         <svg className="arm-datum" viewBox="0 0 1000 1000" fill="none" stroke="currentColor">
@@ -102,7 +125,10 @@ function ArmStudy({ vi }) {
           <text x="467" y="513" fill="currentColor" stroke="none" fontSize="14">J.02 / WRIST</text>
         </svg>
       </div>
-      <button type="button" aria-pressed={blueprint} className="scan-switch" onClick={() => setBlueprint(!blueprint)}>
+      <button type="button" aria-pressed={blueprint} className="scan-switch" onClick={() => {
+        if (!blueprint) traceContours(photo.current, drawing.current);
+        setBlueprint(!blueprint);
+      }}>
         <span className="scan-icon" aria-hidden="true">
           {blueprint ? <Photo size={18} /> : <ScanLine size={18} />}
         </span>
