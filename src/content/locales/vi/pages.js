@@ -172,6 +172,23 @@ export const pages = {
     roboticsLabCalloutCta: "Mở mô phỏng cảm biến",
   },
   creative: {
+      rhythm: "Nhịp điệu",
+      light: "& ánh sáng.",
+      intro: "Tôi chơi piano, guitar, hát cùng ban nhạc và chụp ảnh sân khấu. Trên phim trường, tôi từng phụ trách ánh sáng, vận hành máy quay và chụp hậu trường cho các đoàn phim sinh viên.",
+      studio: {
+        alt: "Guitar điện đỏ bên amply và micro trên sân thượng Hà Nội lúc chạng vạng.",
+        lens: "Mô phỏng tiêu cự",
+        grade: "Tông màu",
+        original: "Gốc",
+        cool: "Lạnh",
+        mono: "Đen trắng",
+        grid: "Lưới",
+        credit: "Minh họa tạo bằng AI. Thử đổi tiêu cự mô phỏng để so sánh cách cắt khung hình.",
+        piano: "Bàn phím thử nốt",
+        sound: "Âm thanh",
+        tryKeys: "Chọn phím để xem tần số. Bật âm thanh để nghe từng nốt tổng hợp.",
+        unavailable: "Trình duyệt chưa phát được âm thanh. Bạn vẫn có thể xem tần số từng nốt."
+      },
     kicker: "05 // Ngoài dòng mã",
     title: "Nghệ thuật, Âm nhạc & Làm phim",
     lead: "Âm nhạc, nhiếp ảnh và sản xuất phim ngắn sinh viên giúp tôi rèn nhịp điệu, bố cục khung hình và khả năng phối hợp đội nhóm trong các sản phẩm sáng tạo.",

@@ -172,6 +172,23 @@ export const pages = {
     roboticsLabCalloutCta: "Open sensor simulation",
   },
   creative: {
+      rhythm: "Rhythm",
+      light: "& light.",
+      intro: "I play piano and guitar, sing in bands and photograph live shows. On student film sets, I’ve worked on lighting, operated the camera and shot behind-the-scenes stills.",
+      studio: {
+        alt: "Red electric guitar, amplifier and microphone on a Hanoi rooftop at dusk.",
+        lens: "Simulated focal length",
+        grade: "Color grade",
+        original: "Original",
+        cool: "Cool",
+        mono: "Mono",
+        grid: "Grid",
+        credit: "AI-generated illustration. Change the simulated focal length to compare framing.",
+        piano: "Interactive keyboard",
+        sound: "Sound",
+        tryKeys: "Select a key to see its frequency. Enable sound to hear individual synthesized notes.",
+        unavailable: "Audio is unavailable in this browser. You can still explore note frequencies."
+      },
     kicker: "05 // Beyond Code",
     title: "Creative Arts, Music & Filmmaking",
     lead: "Music, photography and student filmmaking cultivate rhythm, visual framing and collaborative production discipline alongside engineering.",
