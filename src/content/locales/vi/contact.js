@@ -17,6 +17,41 @@ export const contact = {
     "Không thể sao chép tự động. Hãy chọn và sao chép địa chỉ email.",
   backToTopLabel: "Về đầu trang",
   footerNoteTemplate: "{name} · {location}",
+  hello: "Cùng làm",
+  together: "việc nhé.",
+  draft: "Thư nháp",
+  to: "Gửi",
+  message: "Nội dung thư",
+  openMail: "Mở ứng dụng email",
+  review: "Bạn có thể sửa thư tại đây và tự gửi trong ứng dụng email. Nếu ứng dụng không mở, hãy sao chép địa chỉ email và nội dung thư.",
+  nextWorld: "Khám phá tiếp",
+  prev: "Lĩnh vực trước",
+  next: "Lĩnh vực tiếp theo",
+  copyBody: "Sao chép nội dung thư",
+  bodyCopied: "Đã sao chép nội dung thư.",
+  manualCopy: "Hãy sao chép phần nội dung đã chọn.",
+  topics: {
+    job: {
+      label: "Tuyển dụng",
+      subject: "Cơ hội việc làm",
+      body: "Chào Nguyên Anh,\n\nMình muốn trao đổi với bạn về một vị trí lập trình. Sau đây là thông tin về công ty, vai trò và hình thức làm việc:\n"
+    },
+    web: {
+      label: "Dự án web",
+      subject: "Hợp tác phát triển web",
+      body: "Chào Nguyên Anh,\n\nMình đang tìm người cùng xây dựng một sản phẩm web. Mục tiêu, phạm vi và thời gian dự kiến của dự án như sau:\n"
+    },
+    teaching: {
+      label: "Giảng dạy",
+      subject: "Hợp tác giảng dạy lập trình",
+      body: "Chào Nguyên Anh,\n\nMình muốn trao đổi về một lớp lập trình. Đây là độ tuổi học sinh, chủ đề và lịch học dự kiến:\n"
+    },
+    lab: {
+      label: "Robotics & IoT",
+      subject: "Trao đổi về robotics và hệ thống nhúng",
+      body: "Chào Nguyên Anh,\n\nMình có một ý tưởng thử nghiệm về robotics hoặc IoT và muốn trao đổi thêm với bạn:\n"
+    }
+  },
   plotter: {
     title: "Máy vẽ dây",
     states: {

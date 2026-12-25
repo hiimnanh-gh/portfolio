@@ -167,7 +167,7 @@
 
 .site-footer-top {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, .9fr) minmax(305px, 1.1fr);
   gap: 32px 40px;
   padding-bottom: 32px;
   border-bottom: 1px solid var(--footer-border);

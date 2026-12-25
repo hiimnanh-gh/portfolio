@@ -1,5 +1,5 @@
 export const contact = {
-  kicker: "THE FINAL CONNECTION",
+  kicker: "GET IN TOUCH",
   heading: "Contact",
   lead: "Reach out to discuss Frontend or Full-stack roles, product collaboration or technology teaching opportunities.",
   areasAria: "Areas of collaboration",
@@ -17,6 +17,41 @@ export const contact = {
     "Couldn’t copy automatically. Select and copy the email address manually.",
   backToTopLabel: "Back to top",
   footerNoteTemplate: "{name} · {location}",
+  hello: "Let’s work",
+  together: "together.",
+  draft: "Email draft",
+  to: "To",
+  message: "Message",
+  openMail: "Open email app",
+  review: "Edit the draft here and send it yourself in your email app. If it doesn’t open, copy the email address and message manually.",
+  nextWorld: "Explore next",
+  prev: "Previous discipline",
+  next: "Next discipline",
+  copyBody: "Copy message",
+  bodyCopied: "Message copied.",
+  manualCopy: "Copy the selected text manually.",
+  topics: {
+    job: {
+      label: "Hiring",
+      subject: "Developer opportunity",
+      body: "Hi Nguyên Anh,\n\nI’d like to discuss a developer role with you. Here are a few details about the company, position and work arrangements:\n"
+    },
+    web: {
+      label: "Web project",
+      subject: "Web development collaboration",
+      body: "Hi Nguyên Anh,\n\nI’m looking for a collaborator on a web product. Here are the goals, scope and timeline:\n"
+    },
+    teaching: {
+      label: "Teaching",
+      subject: "Teaching opportunity",
+      body: "Hi Nguyên Anh,\n\nI’d like to discuss a coding class. Here are the students’ ages, topic and proposed schedule:\n"
+    },
+    lab: {
+      label: "Robotics & IoT",
+      subject: "Robotics and embedded systems",
+      body: "Hi Nguyên Anh,\n\nI’d like to discuss an idea for a robotics or IoT experiment:\n"
+    }
+  },
   plotter: {
     title: "Cable plotter",
     states: {

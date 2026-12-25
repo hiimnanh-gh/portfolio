@@ -1,6 +1,9 @@
 import { useEffect, useRef } from "react";
-import { Link } from "react-router";
-import { ArrowUp, ArrowUpRight, Mail } from "lucide-react";
+import FooterExplorer from "./FooterExplorer";
+import "./footer-explorer.css";
+import { useCopiedEmail, useToastActions } from "@/shared/contexts/toastContext";
+import { Link, NavLink, useLocation } from "react-router";
+import { ArrowUp, ArrowUpRight, Mail, Copy, Check } from "lucide-react";
 import { formatTemplate, getFooterColophon } from "@/content";
 import { useLanguage } from "@/shared/contexts/languageContext";
 import BrandLogo from "@/shared/brand/BrandLogo";
@@ -48,6 +51,10 @@ function FooterLocalClock({ timezone }) {
 
 export default function SiteFooter() {
   const { lang, locale, profile } = useLanguage();
+  const { pathname } = useLocation();
+  const { copyEmail } = useToastActions();
+  const copied = useCopiedEmail();
+  const [user, domain] = profile.contact.email.split("@");
   const nav = locale.navigation;
   const colophon = getFooterColophon(lang);
   const copyright = formatTemplate(nav.footer.copyrightTemplate, {
@@ -58,12 +65,14 @@ export default function SiteFooter() {
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("main-content")?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
   }
 
   return (
     <footer className="site-footer" aria-label={nav.footerNavAria}>
       <div className="site-footer-inner">
+        <FooterExplorer key={pathname} pathname={pathname} nav={nav} copy={locale.contact} />
         <div className="site-footer-top">
           <div className="site-footer-brand">
             <Link
@@ -95,9 +104,9 @@ export default function SiteFooter() {
                   : nav[item.key];
                 return (
                   <li key={item.key}>
-                    <Link to={item.to} className="site-footer-link">
+                    <NavLink to={item.to} end className="site-footer-link">
                       {label}
-                    </Link>
+                    </NavLink>
                   </li>
                 );
               })}
@@ -109,11 +118,16 @@ export default function SiteFooter() {
               {nav.footer.connectHeading}
             </p>
             <ul className="site-footer-links">
-              <li>
+              <li className="footer-email">
                 <a href={profile.contact.emailHref} className="site-footer-link">
                   <Mail size={14} aria-hidden="true" />
-                  <span>{profile.contact.email}</span>
+                  <span>{user}@<wbr />{domain}</span>
                 </a>
+                <button type="button" onClick={copyEmail}
+                  aria-label={copied ? locale.contact.copiedLabel : locale.contact.copyEmailLabel}
+                  title={copied ? locale.contact.copiedLabel : locale.contact.copyEmailLabel}>
+                  {copied ? <Check size={16} /> : <Copy size={16} />}
+                </button>
               </li>
               {profile.socialLinks.map((channel) => (
                 <li key={channel.id}>
