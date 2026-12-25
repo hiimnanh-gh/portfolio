@@ -94,11 +94,14 @@ function ReadingProgress() {
   return <div aria-hidden="true" ref={barRef} className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-[var(--orange)] motion-reduce:hidden" />;
 }
 
-function HanoiTime({ lang }) {
+function HanoiTime({ city, countryCode, timezone }) {
   const clock = useRef(null);
   useEffect(() => {
     const formatter = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", second: "2-digit",
+      timeZone: timezone,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
     });
     let timer = null;
     const update = () => {
@@ -119,45 +122,42 @@ function HanoiTime({ lang }) {
       if (timer !== null) clearInterval(timer);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, []);
+  }, [timezone]);
   return (
     <span className="hanoi-time">
-      <Globe2 size={15} /> {lang === "vi" ? "Hà Nội" : "Hanoi"}, VN <time ref={clock} />
+      <Globe2 size={15} /> {city}, {countryCode} <time ref={clock} />
     </span>
   );
 }
 
-export default function Navbar({ content, profileMeta, lang, onLanguageChange, onOpenCv }) {
-  const { meta } = content;
+export default function Navbar({ navCopy, profile, lang, onLanguageChange }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const trigger = useRef(null);
   const [activeId, setActiveId] = useState("hero");
 
   useEffect(() => {
-    const sections = ["hero", ...meta.nav.map(({ href }) => href.slice(1))]
+    const sections = ["hero", ...navCopy.items.map(({ href }) => href.slice(1))]
       .map((id) => document.getElementById(id))
       .filter(Boolean);
     const footer = document.querySelector("footer");
     const visible = new Set();
-    const footerThreshold = 0.98; // Allow fractional pixels at the scroll limit.
+    const footerThreshold = 0.98;
     let atEnd = false;
 
-    // Allow 4px tolerance below the 68px header. The short contact section
-    // may never reach that line, so track the end of the footer as well.
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (entry.target === footer) atEnd = entry.intersectionRatio >= footerThreshold;
         else if (entry.isIntersecting) visible.add(entry.target);
         else visible.delete(entry.target);
       }
-      const current = atEnd ? sections.at(-1) : sections.find(section => visible.has(section));
+      const current = atEnd ? sections.at(-1) : sections.find((section) => visible.has(section));
       setActiveId(current?.id ?? (sections.at(-1)?.getBoundingClientRect().top < 72 ? "contact" : "hero"));
     }, { rootMargin: "-72px 0px 0px", threshold: [0, footerThreshold] });
 
-    sections.forEach(section => observer.observe(section));
+    sections.forEach((section) => observer.observe(section));
     if (footer) observer.observe(footer);
     return () => observer.disconnect();
-  }, [meta.nav]);
+  }, [navCopy.items]);
 
   function closeMenu() {
     setMobileMenuOpen(false);
@@ -179,77 +179,114 @@ export default function Navbar({ content, profileMeta, lang, onLanguageChange, o
     };
   }, [mobileMenuOpen]);
 
-  const chapters = [{ href: "#hero", label: lang === "vi" ? "Giới thiệu" : "Intro" }, ...meta.nav];
-  const links = meta.nav.map(({ href, label }, index) => (
-    <SectionLink key={href} href={href} onNavigate={() => setMobileMenuOpen(false)}
-      aria-current={activeId === href.slice(1) ? "location" : undefined}>
+  const chapters = [{ href: "#hero", label: navCopy.introLabel }, ...navCopy.items];
+  const links = navCopy.items.map(({ href, label }, index) => (
+    <SectionLink
+      key={href}
+      href={href}
+      onNavigate={() => setMobileMenuOpen(false)}
+      aria-current={activeId === href.slice(1) ? "location" : undefined}
+    >
       <NavLabel href={href} label={label} index={index + 1} />
     </SectionLink>
   ));
 
   return (
-    <header className="mast" onBlur={(event) => {
-      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMobileMenuOpen(false);
-    }}>
+    <header
+      className="mast"
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          setMobileMenuOpen(false);
+        }
+      }}
+    >
       <div className="mast-row">
-        <SectionLink href="#hero" className="signature" onNavigate={() => setMobileMenuOpen(false)}
-          aria-label={profileMeta.fullName + (lang === "vi" ? " · Về đầu trang" : " · Back to top")}>
+        <SectionLink
+          href="#hero"
+          className="signature"
+          onNavigate={() => setMobileMenuOpen(false)}
+          aria-label={`${profile.fullName} ${navCopy.brandAriaSuffix}`}
+        >
           <svg viewBox="0 0 72 48" width="66" height="44" aria-hidden="true" fill="currentColor">
             <g className="na-glyph">
-              <path d="M1 40 8 8H17L26 25 30 8H39L32 40H23L14 23 10 40Z"/>
-              <path d="M34 40 55 8H64L71 40H61L57 20 44 40Z"/>
-              <path fill="#fff4db" d="M48 40 53 32H58L59.5 40Z"/>
+              <path d="M1 40 8 8H17L26 25 30 8H39L32 40H23L14 23 10 40Z" />
+              <path d="M34 40 55 8H64L71 40H61L57 20 44 40Z" />
+              <path fill="#fff4db" d="M48 40 53 32H58L59.5 40Z" />
             </g>
             <g className="na-return">
-              <path d="M19 25 36 8 53 25H42L36 19 30 25Z"/>
-              <path fill="#fff4db" d="M26 35 36 25 46 35H39V41H33V35Z"/>
+              <path d="M19 25 36 8 53 25H42L36 19 30 25Z" />
+              <path fill="#fff4db" d="M26 35 36 25 46 35H39V41H33V35Z" />
               <g fill="none" stroke="currentColor" strokeWidth="1.7">
-                <path d="M1 32H11L17 38H22M71 32H61L55 38H50M1 17H11L20 8H24M71 17H61L52 8H48"/>
-                <circle cx="12" cy="24.5" r="2.4"/><circle cx="60" cy="24.5" r="2.4"/>
+                <path d="M1 32H11L17 38H22M71 32H61L55 38H50M1 17H11L20 8H24M71 17H61L52 8H48" />
+                <circle cx="12" cy="24.5" r="2.4" />
+                <circle cx="60" cy="24.5" r="2.4" />
               </g>
             </g>
-            <path className="na-scan" stroke="#fff4db" strokeWidth="1.6" d="M1 1H71"/>
+            <path className="na-scan" stroke="#fff4db" strokeWidth="1.6" d="M1 1H71" />
           </svg>
           <span aria-hidden="true">
-            <span>Portfolio <b>/</b> 2026</span>
-            <span>{lang === "vi" ? "Về đầu trang" : "Back to top"} <b>↑</b></span>
+            <span>{navCopy.portfolioTag} <b>/</b> {navCopy.yearTag}</span>
+            <span>{navCopy.backToTop} <b>↑</b></span>
           </span>
         </SectionLink>
-        <nav className="chapter-track" aria-label={lang === "vi" ? "Điều hướng chính" : "Main navigation"}>
+
+        <nav className="chapter-track" aria-label={navCopy.mainNavAria}>
           {chapters.map(({ href, label }, index) => (
-            <SectionLink key={href} href={href} aria-current={href === "#" + activeId ? "location" : undefined}
-              onNavigate={() => setMobileMenuOpen(false)}>
+            <SectionLink
+              key={href}
+              href={href}
+              aria-current={href === `#${activeId}` ? "location" : undefined}
+              onNavigate={() => setMobileMenuOpen(false)}
+            >
               <NavLabel href={href} label={label} index={index} />
             </SectionLink>
           ))}
         </nav>
-        <HanoiTime lang={lang} />
+
+        <HanoiTime
+          city={profile.city}
+          countryCode={profile.countryCode}
+          timezone={profile.timezone}
+        />
+
         <div className="mast-tools">
-          <div role="group" aria-label={meta.langSwitchLabel}>
-            {["vi", "en"].map(code => (
+          <div role="group" aria-label={navCopy.langSwitchAria}>
+            {["vi", "en"].map((code) => (
               <button key={code} lang={code} aria-pressed={lang === code} onClick={() => onLanguageChange(code)}>
                 {code.toUpperCase()}
               </button>
             ))}
           </div>
-          <a href={profileMeta.githubUrl} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={16} /></a>
-          <button type="button" className="mast-cv" onClick={onOpenCv}>
-            {meta.cvButtonLabel} <ArrowUpRight size={16} />
-          </button>
-          <button ref={trigger} className="menu-trigger" aria-expanded={mobileMenuOpen} aria-controls="mobile-nav"
-            aria-label={mobileMenuOpen ? meta.menuCloseLabel : meta.menuOpenLabel}
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+          <a href={profile.contact.githubUrl} target="_blank" rel="noopener noreferrer">
+            GitHub <ArrowUpRight size={16} />
+          </a>
+          <button
+            ref={trigger}
+            className="menu-trigger"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav"
+            aria-label={mobileMenuOpen ? navCopy.menuCloseAria : navCopy.menuOpenAria}
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
             {mobileMenuOpen ? <X /> : <Menu />}
           </button>
         </div>
       </div>
+
       {mobileMenuOpen && (
-        <div aria-hidden="true" className="fixed inset-x-0 bottom-0 top-[68px] bg-ink-primary/30"
-          onPointerDown={(event) => event.preventDefault()} onClick={closeMenu} />
+        <div
+          aria-hidden="true"
+          className="fixed inset-x-0 bottom-0 top-[68px] bg-ink-primary/30"
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={closeMenu}
+        />
       )}
+
       <nav id="mobile-nav" hidden={!mobileMenuOpen}>
         {links}
-        <button type="button" onClick={() => { closeMenu(); onOpenCv(); }}>{meta.cvButtonLabel} <ArrowUpRight size={18} /></button>
+        <a href={profile.contact.githubUrl} target="_blank" rel="noopener noreferrer">
+          GitHub <ArrowUpRight size={18} />
+        </a>
       </nav>
       <ReadingProgress />
     </header>

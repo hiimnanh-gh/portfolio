@@ -2,36 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import ParticleControls from "./ParticleControls";
 import { useParticleRenderer } from "./useParticleRenderer";
 
-const FIGURE_LABELS = {
-  vi: [
-    "FIG. 01 / HÌNH HỌC THAM SỐ",
-    "FIG. 02 / MẠNG PHÂN TÁN",
-    "FIG. 03 / ĐIỀU KHIỂN NHÚNG",
-    "FIG. 04 / GIÁO DỤC ROBOTICS",
-  ],
-  en: [
-    "FIG. 01 / PARAMETRIC GEOMETRY",
-    "FIG. 02 / DISTRIBUTED NETWORK",
-    "FIG. 03 / EMBEDDED CONTROL",
-    "FIG. 04 / ROBOTICS EDUCATION",
-  ],
-};
-
-const FIGURE_DESCRIPTIONS = {
-  vi: [
-    "Điêu khắc hạt 3D dạng nút thắt tham số minh họa Web và mô phỏng 3D",
-    "Điêu khắc hạt 3D dạng mạng phân tán với lõi xử lý và các nút dịch vụ kết nối",
-    "Điêu khắc hạt 3D dạng vi điều khiển với chân kết nối, mạch PCB và dạng sóng PID/PWM",
-    "Điêu khắc hạt 3D dạng robot giáo dục có cảm biến quang học và các khối lệnh lập trình",
-  ],
-  en: [
-    "3D parametric knot particle sculpture representing web and 3D simulation",
-    "3D distributed network particle sculpture with central core and connected service nodes",
-    "3D microcontroller particle sculpture with pins, PCB traces, and PID/PWM waveforms",
-    "3D educational robot particle sculpture with optical sensors and orbiting programming blocks",
-  ],
-};
-
 function projectAxis(v, yaw, pitch) {
   const cy = Math.cos(yaw);
   const sy = Math.sin(yaw);
@@ -43,7 +13,7 @@ function projectAxis(v, yaw, pitch) {
   return [x1, y2];
 }
 
-export default function ParticleViewport({ vi, mode, highlightTech, activeGroupTitle }) {
+export default function ParticleViewport({ copy, mode, highlightTech, activeGroupTitle }) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const fullscreenBtnRef = useRef(null);
@@ -115,7 +85,6 @@ export default function ParticleViewport({ vi, mode, highlightTech, activeGroupT
     onPoseDomUpdate: handlePoseDomUpdate,
   });
 
-  // Escape key exits fullscreen & restores focus cleanly
   useEffect(() => {
     if (!isFullscreen) return undefined;
     function onKey(event) {
@@ -129,9 +98,8 @@ export default function ParticleViewport({ vi, mode, highlightTech, activeGroupT
     return () => window.removeEventListener("keydown", onKey);
   }, [isFullscreen]);
 
-  const langKey = vi ? "vi" : "en";
-  const figureLabel = FIGURE_LABELS[langKey][mode] ?? FIGURE_LABELS[langKey][0];
-  const ariaDescription = FIGURE_DESCRIPTIONS[langKey][mode] ?? activeGroupTitle;
+  const figureLabel = copy.figureLabels[mode] ?? copy.figureLabels[0];
+  const ariaDescription = copy.figureDescriptions[mode] ?? activeGroupTitle;
 
   return (
     <>
@@ -155,7 +123,6 @@ export default function ParticleViewport({ vi, mode, highlightTech, activeGroupT
         data-renderer={rendererType}
         data-mode={mode}
       >
-        {/* Precision Engineering Registration Corners & Calibration Compass Rings */}
         <div className="particle-corners" aria-hidden="true">
           <i /><i /><i /><i />
         </div>
@@ -165,7 +132,6 @@ export default function ParticleViewport({ vi, mode, highlightTech, activeGroupT
           <path d="M200 18V34M200 366V382M18 200H34M366 200H382" stroke="rgba(255, 244, 219, 0.24)" strokeWidth="1" />
         </svg>
 
-        {/* Top HUD Strip */}
         <div className="particle-hud-top">
           <div className="particle-fig-tag tabular-nums-mono">
             <span className="particle-live-dot" aria-hidden="true" />
@@ -174,12 +140,12 @@ export default function ParticleViewport({ vi, mode, highlightTech, activeGroupT
 
           <div className="particle-top-right">
             {particleCount > 0 && (
-              <span className="particle-count-pill tabular-nums-mono" title={vi ? "Số hạt đang render thực tế" : "Active rendered particle count"}>
+              <span className="particle-count-pill tabular-nums-mono" title={copy.ptsTitle}>
                 {particleCount.toLocaleString("en-US")} PTS
               </span>
             )}
             <ParticleControls
-              vi={vi}
+              copy={copy}
               paused={paused}
               isFullscreen={isFullscreen}
               fullscreenBtnRef={fullscreenBtnRef}
@@ -190,7 +156,6 @@ export default function ParticleViewport({ vi, mode, highlightTech, activeGroupT
           </div>
         </div>
 
-        {/* Single Persistent Interactive WebGL2 / Fallback Canvas */}
         <canvas
           ref={canvasRef}
           role="img"
@@ -199,7 +164,6 @@ export default function ParticleViewport({ vi, mode, highlightTech, activeGroupT
           {...pointerHandlers}
         />
 
-        {/* Static Accessible Fallback if WebGL2 + 2D unavailable */}
         {rendererType === "unavailable" && (
           <div className="particle-fallback" role="img" aria-label={ariaDescription}>
             <span className="tabular-nums-mono">{figureLabel}</span>
@@ -207,7 +171,6 @@ export default function ParticleViewport({ vi, mode, highlightTech, activeGroupT
           </div>
         )}
 
-        {/* Bottom HUD Strip — Real XYZ Orientation Triad & Interaction Hint */}
         <div className="particle-hud-bottom" aria-hidden="true">
           <div className="particle-triad-group">
             <svg viewBox="0 0 48 48" width="44" height="44" className="particle-triad-svg">
@@ -226,9 +189,7 @@ export default function ParticleViewport({ vi, mode, highlightTech, activeGroupT
           </div>
 
           <span className="particle-hint tabular-nums-mono">
-            {paused
-              ? vi ? "Đã tạm dừng xoay" : "Rotation paused"
-              : vi ? "Kéo để xoay · Nhấn tạo xung" : "Drag to orbit · Click to pulse"}
+            {paused ? copy.pausedHint : copy.dragHint}
           </span>
         </div>
       </div>

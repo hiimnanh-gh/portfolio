@@ -6,14 +6,11 @@ import SensorGraph from "./SensorGraph";
 import SensorViewport from "./SensorViewport";
 import { MagneticButton, ResetRewindIcon } from "@/features/projects/ProjectInteractions";
 import { useRobotSimulation } from "./useRobotSimulation";
+import { formatTemplate } from "@/content";
 
 const THRESHOLD_TICKS = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80];
 
-function splitTitleGroups(vi) {
-  return vi ? ["Robot dừng", "ở đâu?"] : ["Where will", "it stop?"];
-}
-
-function LiveCodeRule({ vi, thresholdCm, status, phase }) {
+function LiveCodeRule({ copy, thresholdCm, status, phase }) {
   const isForwardActive =
     status === "running" && (phase === "accelerating" || phase === "cruising");
   const isStopActive =
@@ -22,25 +19,23 @@ function LiveCodeRule({ vi, thresholdCm, status, phase }) {
 
   const branchStatusText =
     status === "stopped"
-      ? vi ? "Đã kích hoạt motor.stop()" : "motor.stop() executed"
+      ? copy.branchStatus.stopped
       : status === "paused"
-        ? vi ? "Tạm dừng vòng lặp" : "Loop paused"
+        ? copy.branchStatus.paused
         : isStopActive
-          ? vi ? "Đang phanh đến ngưỡng" : "Braking to threshold"
+          ? copy.branchStatus.braking
           : isForwardActive
-            ? vi ? "Đang chạy motor.forward()" : "motor.forward() active"
-            : vi ? "Chờ chạy mô phỏng" : "Standby";
+            ? copy.branchStatus.forward
+            : copy.branchStatus.standby;
 
   return (
     <div className="code-rule-panel" data-status={status} data-phase={phase}>
       <div className="code-rule-header">
-        <span className="code-rule-label">
-          {vi ? "Quy tắc điều khiển (giả mã trực quan)" : "Control rule (educational pseudocode)"}
-        </span>
+        <span className="code-rule-label">{copy.codeRuleHeader}</span>
         <span className="code-rule-state">{branchStatusText}</span>
       </div>
 
-      <pre className="code-rule-body tabular-nums-mono" aria-label={vi ? "Đoạn mã điều kiện dừng của robot" : "Robot stopping condition code"}>
+      <pre className="code-rule-body tabular-nums-mono" aria-label={copy.codeRuleAria}>
         <code>
           <span className="code-line" data-active={isConditionCheck ? "cond" : "false"}>
             <span className="code-ln" aria-hidden="true">01</span>
@@ -81,7 +76,7 @@ function LiveCodeRule({ vi, thresholdCm, status, phase }) {
   );
 }
 
-export default function SensorLab({ vi }) {
+export default function SensorLab({ copy }) {
   const labRef = useRef(null);
   const headingRef = useRef(null);
   const viewportRef = useRef(null);
@@ -93,7 +88,6 @@ export default function SensorLab({ vi }) {
     return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   });
 
-  // Trigger laser-scan entrance naturally and reliably even during fast scrolling
   useEffect(() => {
     if (headingRevealed) return undefined;
     const node = headingRef.current;
@@ -145,7 +139,7 @@ export default function SensorLab({ vi }) {
     onFrame: handleFrame,
   });
 
-  const [firstGroup, secondGroup] = splitTitleGroups(vi);
+  const [firstGroup, secondGroup] = copy.titleLines;
   const sliderPct = ((sim.thresholdCm - 10) / (80 - 10)) * 100;
 
   function handlePrimaryAction() {
@@ -160,23 +154,20 @@ export default function SensorLab({ vi }) {
 
   const primaryLabel =
     sim.status === "running"
-      ? vi ? "Tạm dừng" : "Pause"
+      ? copy.actions.pause
       : sim.status === "paused"
-        ? vi ? "Tiếp tục" : "Resume"
+        ? copy.actions.resume
         : sim.status === "stopped"
-          ? vi ? "Thử lại" : "Replay"
-          : vi ? "Chạy thử" : "Run simulation";
+          ? copy.actions.replay
+          : copy.actions.run;
 
   const matchedThreshold = sim.finalDistanceCm !== null && sim.finalDistanceCm === sim.thresholdCm;
   const resultText =
     sim.status === "stopped" && sim.finalDistanceCm !== null
-      ? vi
-        ? matchedThreshold
-          ? `Robot đã dừng cách vật cản ${sim.finalDistanceCm} cm, đúng với ngưỡng bạn đặt.`
-          : `Robot đã dừng cách vật cản ${sim.finalDistanceCm} cm (ngưỡng đặt: ${sim.thresholdCm} cm).`
-        : matchedThreshold
-          ? `The robot stopped ${sim.finalDistanceCm} cm from the obstacle, matching your selected threshold.`
-          : `The robot stopped ${sim.finalDistanceCm} cm from the obstacle (selected threshold: ${sim.thresholdCm} cm).`
+      ? formatTemplate(
+          matchedThreshold ? copy.resultMatchTemplate : copy.resultFallbackTemplate,
+          { distance: sim.finalDistanceCm, threshold: sim.thresholdCm }
+        )
       : "";
 
   return (
@@ -186,7 +177,6 @@ export default function SensorLab({ vi }) {
       id="sensor-lab"
       data-in-view={sim.isVisible ? "true" : "false"}
     >
-      {/* Left Narrative & Control Rail on Desktop / Top Header on Mobile */}
       <div className="sensor-lab-intro">
         <div
           ref={headingRef}
@@ -196,34 +186,28 @@ export default function SensorLab({ vi }) {
           <p className="teaching-kicker" aria-hidden="true">
             <span className="teaching-kicker-code">02</span>
             <span className="teaching-kicker-rule" />
-            <span>{vi ? "Phòng thí nghiệm cảm biến" : "Interactive sensor lab"}</span>
+            <span>{copy.kicker}</span>
           </p>
 
           <h3
             id="sensor-lab-heading"
-            aria-label={vi ? "Robot dừng ở đâu?" : "Where will it stop?"}
+            aria-label={copy.titleAria}
             className="teaching-scan-title"
           >
             <ScanText text={firstGroup} />
             <ScanText text={secondGroup} />
           </h3>
 
-          <p className="teaching-lab-subtitle">
-            {vi
-              ? "Chọn ngưỡng cảm biến, chạy thử rồi so sánh khoảng cách còn lại với dự đoán của bạn."
-              : "Set the sensor threshold, start the rover and compare the remaining distance with your prediction."}
-          </p>
+          <p className="teaching-lab-subtitle">{copy.subtitle}</p>
         </div>
 
-        {/* Live Programming Rule */}
         <LiveCodeRule
-          vi={vi}
+          copy={copy}
           thresholdCm={sim.thresholdCm}
           status={sim.status}
           phase={sim.motionPhase}
         />
 
-        {/* Experiment Result Confirmation (announces final result only) */}
         <div
           role="status"
           aria-live="polite"
@@ -248,22 +232,17 @@ export default function SensorLab({ vi }) {
               </span>
               <div className="experiment-result-copy">
                 <p>{resultText}</p>
-                <span>
-                  {vi
-                    ? "Hãy thử đổi ngưỡng dừng hoặc kéo vật cản để kiểm chứng lần nữa."
-                    : "Try changing the stop threshold or dragging the barrier to test again."}
-                </span>
+                <span>{copy.resultHint}</span>
               </div>
             </>
           )}
         </div>
       </div>
 
-      {/* Right Interactive Engineering Test Chamber, Telemetry Graph & Instrument Controls */}
       <div className="sensor-lab-rig">
         <SensorViewport
           ref={viewportRef}
-          vi={vi}
+          copy={copy.viewport}
           status={sim.status}
           phase={sim.motionPhase}
           thresholdCm={sim.thresholdCm}
@@ -275,14 +254,13 @@ export default function SensorLab({ vi }) {
           onRequestRedraw={sim.emitFrame}
         />
 
-        <SensorGraph ref={graphRef} vi={vi} thresholdCm={sim.thresholdCm} />
+        <SensorGraph ref={graphRef} copy={copy.graph} thresholdCm={sim.thresholdCm} />
 
-        {/* Precision Threshold Slider & Action Controls */}
         <div className="sensor-instrument-bar">
           <div className="threshold-instrument">
             <div className="threshold-header">
               <label htmlFor={sliderId} className="threshold-label">
-                {vi ? "Ngưỡng dừng" : "Stop threshold"}
+                {copy.thresholdLabel}
               </label>
               <output htmlFor={sliderId} className="threshold-value tabular-nums-mono">
                 {sim.thresholdCm} cm
@@ -345,11 +323,11 @@ export default function SensorLab({ vi }) {
               type="button"
               className="lab-reset-btn"
               onClick={sim.reset}
-              title={vi ? "Đặt lại về mặc định (25 cm)" : "Reset to default (25 cm)"}
-              aria-label={vi ? "Đặt lại mô phỏng" : "Reset simulation"}
+              title={copy.actions.resetTitle}
+              aria-label={copy.actions.resetAria}
             >
               <ResetRewindIcon />
-              <ActionLabel>{vi ? "Đặt lại" : "Reset"}</ActionLabel>
+              <ActionLabel>{copy.actions.reset}</ActionLabel>
             </button>
           </div>
         </div>

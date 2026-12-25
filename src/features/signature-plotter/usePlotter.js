@@ -11,6 +11,8 @@ import {
   pointsToSvgPath,
 } from "./plotterGeometry";
 
+import { formatTemplate } from "@/content";
+
 const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
 const CALIBRATION_MS = 380;
 const LIFT_TRAVEL_UNITS = 128;
@@ -52,7 +54,7 @@ function getReducedSnapshot() {
  * - Suspends immediately when offscreen or when document.hidden is true,
  *   and never leaves a permanent rAF loop running after completion.
  */
-export function usePlotter({ vi }) {
+export function usePlotter({ copy }) {
   const reducedMotion = useSyncExternalStore(subscribeReduced, getReducedSnapshot, () => false);
 
   const footerRef = useRef(null);
@@ -95,17 +97,17 @@ export function usePlotter({ vi }) {
     inkColor: INK_SWATCHES[0].color,
     strokeWidth: STROKE_WIDTHS[1].value,
     sketchStrokes: [],
-    vi,
+    copy,
     reduced: false,
   });
 
   useEffect(() => {
-    engineRef.current.vi = vi;
+    engineRef.current.copy = copy;
     engineRef.current.inkColor = inkColor;
     engineRef.current.strokeWidth = strokeWidth;
     engineRef.current.sketchStrokes = sketchStrokes;
     engineRef.current.reduced = reducedMotion;
-  }, [vi, inkColor, strokeWidth, sketchStrokes, reducedMotion]);
+  }, [copy, inkColor, strokeWidth, sketchStrokes, reducedMotion]);
 
   // Direct DOM kinematics & telemetry painter (zero setState)
   const paintMechanism = useCallback((x, y, penState, strokeIdx, strokeTotal) => {
@@ -149,26 +151,16 @@ export function usePlotter({ vi }) {
 
     const stateEl = telemetryStateRef.current;
     if (stateEl) {
-      const isVi = engineRef.current.vi;
-      const labels = {
-        down: isVi ? "HẠ BÚT" : "PEN DOWN",
-        lift: isVi ? "NHẤC BÚT" : "PEN UP",
-        calibrate: isVi ? "HIỆU CHUẨN" : "CALIBRATE",
-        paused: isVi ? "TẠM DỪNG" : "PAUSED",
-        manual: isVi ? "TỰ VẼ" : "MANUAL",
-        ready: isVi ? "SẴN SÀNG" : "READY",
-        complete: isVi ? "HOÀN TẤT" : "COMPLETE",
-      };
+      const labels = engineRef.current.copy.states;
       stateEl.textContent = labels[penState] || labels.ready;
       stateEl.dataset.state = penState;
     }
 
     const strokeEl = telemetryStrokeRef.current;
     if (strokeEl) {
-      const isVi = engineRef.current.vi;
       const cur = String(Math.min(strokeTotal, Math.max(0, strokeIdx))).padStart(2, "0");
       const tot = String(Math.max(0, strokeTotal)).padStart(2, "0");
-      strokeEl.textContent = isVi ? `NÉT ${cur}/${tot}` : `STROKE ${cur}/${tot}`;
+      strokeEl.textContent = formatTemplate(engineRef.current.copy.strokeTemplate, { cur, tot });
     }
   }, []);
 
@@ -763,7 +755,7 @@ export function usePlotter({ vi }) {
       strokeTotal,
       strokeTotal
     );
-  }, [vi, paintMechanism]);
+  }, [copy, paintMechanism]);
 
   return {
     footerRef,

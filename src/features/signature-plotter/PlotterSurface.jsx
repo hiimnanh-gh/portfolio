@@ -8,7 +8,7 @@ const { width: W, height: H } = PLOTTER_VIEWBOX;
  * graduated axis ticks, registration crosshairs, and SVG coordinate markers.
  * Coordinates use SVG drafting units (0..1200 × 0..420) — never fabricated physical units.
  */
-export default memo(function PlotterSurface({ manual, vi }) {
+export default memo(function PlotterSurface({ manual, copy }) {
   return (
     <>
       <defs>
@@ -92,9 +92,7 @@ export default memo(function PlotterSurface({ manual, vi }) {
           </text>
         ))}
         <text x="106" y="24">
-          {manual
-            ? vi ? "CHẾ ĐỘ TỰ VẼ // ĐƠN VỊ SVG" : "MANUAL SKETCH // SVG UNITS"
-            : "XY BED // 1200 × 420 UNITS"}
+          {manual ? copy.surfaceManualLabel : copy.surfaceBedLabel}
         </text>
       </g>
 

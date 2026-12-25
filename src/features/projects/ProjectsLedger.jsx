@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { ArrowUpRight } from "lucide-react";
 import ActionLabel from "@/shared/ui/ActionLabel";
@@ -9,8 +9,11 @@ import {
   ListViewIcon,
   MagneticButton,
   ProjectHeading,
-  StageMechIcon,
 } from "./ProjectInteractions";
+import {
+  getAvailableCategories,
+  getLocalizedProjects,
+} from "@/content";
 import "./projects.css";
 
 const previewQuery =
@@ -24,88 +27,89 @@ function subscribePreview(notify) {
   return () => query.removeEventListener("change", notify);
 }
 
-const diagrams = {
-  "ems-cad": (
+function PreviewDiagram({ variant }) {
+  if (variant === "ems-cad") {
+    return (
+      <>
+        <path opacity=".35" d="M12 54H175L208 36M12 77H167L230 123H268M12 106H155L174 144M12 132H127L153 106M30 37V144M68 37V144M101 37V144M136 37V106" />
+        <path stroke="var(--accent-signal)" strokeWidth="2.5" d="M30 132H68V77H136V54H175L199 41" />
+        {[[30, 132], [68, 77], [136, 54], [199, 41]].map(([x, y]) => (
+          <circle key={x} cx={x} cy={y} r="4" fill="var(--bg-sheet)" strokeWidth="2" />
+        ))}
+        <path stroke="var(--accent-signal)" strokeWidth="3" d="M236 69h16m-8-8v16" />
+        <text x="210" y="165">STOMP</text>
+      </>
+    );
+  }
+  if (variant === "cinema-management") {
+    return (
+      <>
+        <path d="M52 50 Q140 32 228 50" strokeWidth="2.2" stroke="var(--accent-signal)" />
+        {[0, 1, 2].map((r) =>
+          [0, 1, 2, 3, 4, 5].map((c) => {
+            const hot = r === 1 && (c === 2 || c === 3);
+            return (
+              <rect
+                key={`${r}-${c}`}
+                x={62 + c * 28}
+                y={68 + r * 24}
+                width="18"
+                height="14"
+                rx="2.5"
+                fill={hot ? "var(--accent-signal)" : "var(--bg-sheet)"}
+                strokeWidth="1.4"
+              />
+            );
+          })
+        )}
+      </>
+    );
+  }
+  if (variant === "smart-home") {
+    return (
+      <>
+        <rect x="40" y="42" width="200" height="96" rx="3" fill="var(--bg-sheet)" />
+        <path d="M40 94H142V42M142 94H198V138" />
+        <circle cx="142" cy="94" r="10" fill="var(--accent-signal)" stroke="none" opacity=".25" />
+        <circle cx="142" cy="94" r="4.5" fill="var(--accent-signal)" stroke="none" />
+        <path strokeDasharray="3 3" d="M142 94L84 68M142 94L204 66M142 94L92 120" />
+        <text x="206" y="165">ESP32</text>
+      </>
+    );
+  }
+  if (variant === "devtools-suite") {
+    return (
+      <>
+        <rect x="26" y="40" width="228" height="98" rx="4" fill="var(--bg-sheet)" />
+        <path d="M26 57h228M87 57v81M166 57v81" />
+        {[35, 42, 49].map((x) => <circle key={x} cx={x} cy="49" r="1.3" fill="currentColor" />)}
+        <path strokeWidth="3" opacity=".55" d="M36 71h38m-38 24h26m-26 12h32M99 73h35m-25 12h42m-42 12h23" />
+        <path strokeWidth="3" stroke="var(--accent-signal)" d="M36 83h33M178 122h61" />
+        <path strokeWidth="2" d="M198 79l-12 12 12 12m20-24 12 12-12 12m-6-30-8 36" />
+      </>
+    );
+  }
+  return (
     <>
-      <path opacity=".35" d="M12 54H175L208 36M12 77H167L230 123H268M12 106H155L174 144M12 132H127L153 106M30 37V144M68 37V144M101 37V144M136 37V106M12 94L111 37M231 37L263 86L212 144" />
-      <path strokeWidth="9" opacity=".17" d="M182 34Q159 73 194 94T205 146" />
-      <path stroke="var(--accent-signal)" strokeWidth="2.5" d="M30 132H68V77H136V54H175L199 41" />
-      {[[30, 132], [68, 77], [136, 54], [199, 41]].map(([x, y]) => (
-        <circle key={x} cx={x} cy={y} r="4" fill="var(--bg-sheet)" strokeWidth="2" />
+      <path strokeDasharray="4 3" d="M36 90H244" />
+      {[42, 114, 186].map((x, idx) => (
+        <rect
+          key={x}
+          x={x}
+          y="64"
+          width="52"
+          height="52"
+          rx="4"
+          fill="var(--bg-sheet)"
+          stroke={idx === 1 ? "var(--accent-signal)" : "currentColor"}
+          strokeWidth="1.6"
+        />
       ))}
-      <path stroke="var(--accent-signal)" strokeWidth="3" d="M236 69h16m-8-8v16" />
-      <path stroke="var(--accent-signal)" strokeWidth="1.5" d="M166 161h15l4-6 5 13 5-7h12" />
-      <text x="216" y="165">REDIS</text>
     </>
-  ),
-  qlkhlt: (
-    <>
-      <path strokeDasharray="4 3" d="M39 109v19h201v-19" />
-      {["POST", "AUTH", "JWT", "API"].map((label, i) => (
-        <g key={label} transform={`translate(${16 + i * 67} 61)`}>
-          <rect width="46" height="48" rx="4" fill="var(--bg-sheet)" />
-          {i < 3 && <path d="M46 24h19m-5-4 5 4-5 4" />}
-          <path
-            strokeWidth="1.7"
-            stroke={i === 2 ? "var(--accent-signal)" : "currentColor"}
-            d={[
-              "M19 9l-6 6 6 6m8-12 6 6-6 6",
-              "M15 9l8-3 8 3v7q0 5-8 9-8-4-8-9ZM19 15l3 3 5-6",
-              "M23 6v18m-8-14 16 10m0-10-16 10",
-              "M14 8h18v6H14zM14 17h18v6H14z",
-            ][i]}
-          />
-          <text textAnchor="middle" x="23" y="39">{label}</text>
-        </g>
-      ))}
-      <text x="140" y="143" textAnchor="middle">Bearer JWT</text>
-    </>
-  ),
-  "stm32-embedded": (
-    <>
-      <path d="M24 38v65h234M24 93h25V60h209" strokeDasharray="3 3" opacity=".6" />
-      <path strokeWidth="2" d="M24 93h25C66 93 64 38 89 43S113 79 141 64S174 61 198 60H258" />
-      <circle cx="89" cy="43" r="3" fill="var(--accent-signal)" stroke="none" />
-      <path stroke="var(--accent-signal)" strokeWidth="1.6" d="M24 130h24v-17h13v17h26v-17h39v17h13v-17h26v17h39v-17h13v17h41" />
-      <text x="218" y="49">PID</text>
-      <text x="24" y="144">CAN</text>
-    </>
-  ),
-  "devtools-suite": (
-    <>
-      <rect x="26" y="40" width="228" height="98" rx="4" fill="var(--bg-sheet)" />
-      <path d="M26 57h228M87 57v81M166 57v81" />
-      {[35, 42, 49].map((x) => <circle key={x} cx={x} cy="49" r="1.3" fill="currentColor" />)}
-      <path strokeWidth="3" opacity=".55" d="M36 71h38m-38 24h26m-26 12h32m-32 12h20M99 73h35m-25 12h42m-42 12h23m-33 12h38" />
-      <path strokeWidth="3" stroke="var(--accent-signal)" d="M36 83h33M178 122h61" />
-      <path strokeWidth="2" d="M198 79l-12 12 12 12m20-24 12 12-12 12m-6-30-8 36" />
-    </>
-  ),
-  stickem: (
-    <>
-      <g className="print-stickem-obb" strokeDasharray="4 3" opacity=".75">
-        <path d="M42 80l93-49 99 52-93 50ZM42 80v24l99 51 93-49V83m-93 50v22M135 31v24" />
-      </g>
-      <g fill="var(--bg-sheet)" strokeWidth="1.5">
-        <path d="M54 78l17-9 81 42v19L54 79v18l81 42 17-9m-17 9v-19l17-9" />
-        <path d="M115 85l23-12 23 12v25l-23 12-23-12ZM115 85l23 12 23-12m-23 12v25" />
-        <path d="M127 78V45l14-7 13 7v34l-14 7ZM127 45l13 7 14-7m-14 7v34" fill="var(--accent-blueprint)" stroke="var(--bg-sheet)" />
-        <path d="M156 94l45-23 16 8v16l-45 23-16-8ZM156 94l16 8 45-23m-45 23v16" />
-      </g>
-      <ellipse fill="var(--accent-signal)" stroke="none" cx="126" cy="104" rx="6" ry="8" transform="rotate(-28 126 104)" />
-    </>
-  ),
-};
+  );
+}
 
-const captions = {
-  "ems-cad": ["EMS-CAD", "HANOI / DISPATCH"],
-  qlkhlt: ["QLKHLT", "SPRING SECURITY"],
-  "stm32-embedded": ["STM32F4", "C11 / CONTROL"],
-  "devtools-suite": ["DEVTOOLS", "SPLIT VIEW"],
-  stickem: ["STICK'EM", "COMPOUND OBB"],
-};
-
-function LedgerPreview({ rows }) {
+function LedgerPreview({ rows, projects }) {
   const cardRef = useRef(null);
   useEffect(() => {
     const list = rows.current;
@@ -181,20 +185,20 @@ function LedgerPreview({ rows }) {
         className="surface-drafting-grid relative h-[180px] w-[280px] rounded-studio-md border border-ink-primary bg-sheet opacity-0 shadow-[0_18px_40px_-14px_rgba(22,22,20,0.22)] transition-[transform,opacity] duration-200 ease-[var(--ease-enter)]"
         style={{ transform: "scale(.94)" }}
       >
-        {Object.entries(diagrams).map(([id, diagram]) => (
+        {projects.map((project) => (
           <svg
-            key={id}
-            data-diagram={id}
+            key={project.id}
+            data-diagram={project.id}
             viewBox="0 0 280 180"
             stroke="currentColor"
             fill="none"
             className="absolute inset-0 font-mono text-[10px] text-blueprint opacity-0 transition-opacity duration-150 [&_text]:fill-current [&_text]:stroke-none"
           >
             <path d="M14 28.5H266M14 150.5H266" strokeOpacity=".35" />
-            <text x="15" y="20" fontWeight="500">{captions[id][0]}</text>
-            <text x="265" y="20" textAnchor="end">{captions[id][1]}</text>
+            <text x="15" y="20" fontWeight="500">{project.caption.code}</text>
+            <text x="265" y="20" textAnchor="end">{project.caption.tag}</text>
             <path d="M15 164h28m-14-5v10" stroke="var(--accent-signal)" />
-            {diagram}
+            <PreviewDiagram variant={project.visualVariant} />
           </svg>
         ))}
       </div>
@@ -203,195 +207,82 @@ function LedgerPreview({ rows }) {
   );
 }
 
-const DraftingWorkbench = lazy(() => import("./DraftingWorkbench"));
-
-function JointSequence({ project, workbench, vi, label, onInspect }) {
-  const sequence = useRef(null);
-  const manualLockRef = useRef(false);
-  const manualLockTimerRef = useRef(null);
-  const [phase, setPhase] = useState(0);
-  const [phaseSeq, setPhaseSeq] = useState(0);
-
-  const titles = vi ? ["Lắp ráp", "Hộp bao", "Va chạm"] : ["Assembly", "Bounds", "Collision"];
-
-  function selectStep(index) {
-    manualLockRef.current = true;
-    clearTimeout(manualLockTimerRef.current);
-    manualLockTimerRef.current = setTimeout(() => {
-      manualLockRef.current = false;
-    }, 720);
-    setPhase(index);
-    setPhaseSeq((seq) => seq + 1);
-
-    const viewer = sequence.current?.querySelector(".joint-frame");
-    if (!viewer) return;
-    const box = viewer.getBoundingClientRect();
-    if (box.bottom < 180 || box.top > window.innerHeight - 180) {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      viewer.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
-    }
-  }
-
-  // Bidirectional scroll-driven stage sync (active ONLY while .joint-story is visible)
-  useEffect(() => {
-    const stage = sequence.current;
-    if (!stage) return undefined;
-
-    const media = window.matchMedia(
-      "(min-width: 960px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)"
-    );
-    let visible = false;
-    let raf = 0;
-
-    function evaluate() {
-      raf = 0;
-      if (!visible || !media.matches || document.hidden) return;
-      if (manualLockRef.current) return;
-
-      const steps = stage.querySelectorAll("[data-step]");
-      if (!steps.length) return;
-
-      const focalY = window.innerHeight * 0.44;
-      let bestIndex = 0;
-      let bestDist = Infinity;
-
-      for (let i = 0; i < steps.length; i += 1) {
-        const rect = steps[i].getBoundingClientRect();
-        const center = rect.top + rect.height * 0.5;
-        const dist = Math.abs(center - focalY);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestIndex = i;
-        }
-      }
-
-      setPhase((prev) => (prev === bestIndex ? prev : bestIndex));
-    }
-
-    function schedule() {
-      if (!raf && visible && media.matches && !document.hidden) {
-        raf = requestAnimationFrame(evaluate);
-      }
-    }
-
-    function syncListeners() {
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      cancelAnimationFrame(raf);
-      raf = 0;
-      if (visible && media.matches && !document.hidden) {
-        window.addEventListener("scroll", schedule, { passive: true });
-        window.addEventListener("resize", schedule, { passive: true });
-        schedule();
-      }
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-        syncListeners();
-      },
-      { rootMargin: "-68px 0px 0px 0px" }
-    );
-    observer.observe(stage);
-
-    media.addEventListener("change", syncListeners);
-    document.addEventListener("visibilitychange", syncListeners);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      clearTimeout(manualLockTimerRef.current);
-      manualLockRef.current = false;
-      observer.disconnect();
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      media.removeEventListener("change", syncListeners);
-      document.removeEventListener("visibilitychange", syncListeners);
-    };
-  }, []);
-
-  const stageProgress = (phase + 1) / titles.length;
-
+function FeaturedSpotlight({ project, copy, onInspect }) {
   return (
-    <article className="joint-story" ref={sequence}>
-      <div className="joint-frame">
+    <article
+      data-project={project.id}
+      data-entered="true"
+      data-in-view="true"
+      className="featured-spotlight"
+    >
+      <div className="featured-spotlight-media">
         <div className="chapter-tag">
           <span className="chapter-tag-live">
             <span className="chapter-tag-dot" aria-hidden="true" />
-            00 / Stick’Em
+            01 / {project.caption.code}
           </span>
-          <span>3D · TypeScript · SAT</span>
+          <span>{project.year} · {project.roleLabel}</span>
         </div>
-        <Suspense fallback={<div className="aspect-[4/3] surface-drafting-grid" aria-busy="true" />}>
-          <DraftingWorkbench
-            workbench={workbench}
-            phase={phase}
-            phaseSeq={phaseSeq}
-            stageLabel={titles[phase]}
-          />
-        </Suspense>
+        <div className="featured-spotlight-plate" aria-hidden="true">
+          <ProjectPrint id={project.id} variant={project.visualVariant} />
+        </div>
       </div>
 
-      <div className="joint-script">
-        <h3>{project.title}</h3>
-        <p>{project.summary}</p>
-
-        <div
-          className="joint-steps-rail"
-          style={{ "--stage-progress": stageProgress }}
-        >
-          <div className="joint-steps-track" aria-hidden="true">
-            <span className="joint-steps-progress" />
-          </div>
-
-          {project.architecture.map((point, i) => {
-            const isActive = phase === i;
-            return (
-              <div
-                key={i}
-                data-step={i}
-                data-active={isActive ? "true" : "false"}
-                className="joint-step"
-              >
-                <button
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => selectStep(i)}
-                  className="joint-step-trigger"
-                >
-                  <span className="joint-step-badge" aria-hidden="true">
-                    <b>0{i + 1}</b>
-                    <StageMechIcon index={i} />
-                  </span>
-                  <ActionLabel>{titles[i]}</ActionLabel>
-                </button>
-                <p className="joint-step-copy">{point}</p>
-                {i === 2 && (
-                  <code className="joint-step-equation">
-                    <span>SAT</span>
-                    <span>{project.equation.formula}</span>
-                  </code>
-                )}
-              </div>
-            );
-          })}
+      <div className="featured-spotlight-body">
+        <div className="featured-spotlight-meta tabular-nums-mono">
+          <span className="featured-pill">{copy.featuredEyebrow}</span>
+          <span>{project.typeLabel}</span>
         </div>
 
-        <MagneticButton
-          strength={9}
-          className="dossier-cta"
-          onClick={onInspect}
-        >
-          <span className="dossier-cta-brackets" aria-hidden="true" />
-          <ActionLabel>{label}</ActionLabel>
-          <ArrowUpRight size={18} className="dossier-arrow" aria-hidden="true" />
-        </MagneticButton>
+        <h3 className="featured-spotlight-title">{project.title}</h3>
+        <p className="featured-spotlight-summary">{project.summary}</p>
+
+        {project.contribution && (
+          <p className="featured-spotlight-contrib">
+            <strong>{copy.drawer.contribution}:</strong> {project.contribution}
+          </p>
+        )}
+
+        <ul className="featured-spotlight-stack" aria-label={copy.drawer.personalStack}>
+          {project.technologies.map((tech) => (
+            <li
+              key={tech}
+              className="tabular-nums-mono rounded-studio-sm border border-hairline bg-recessed/70 px-2.5 py-1 text-[11px] text-ink-secondary"
+            >
+              {tech}
+            </li>
+          ))}
+        </ul>
+
+        <div className="featured-spotlight-actions">
+          <MagneticButton
+            strength={9}
+            className="dossier-cta"
+            onClick={onInspect}
+          >
+            <span className="dossier-cta-brackets" aria-hidden="true" />
+            <ActionLabel>{copy.inspectDossierLabel}</ActionLabel>
+            <ArrowUpRight size={18} className="dossier-arrow" aria-hidden="true" />
+          </MagneticButton>
+
+          {project.links.github && (
+            <a
+              href={project.links.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-secondary min-h-[44px]"
+            >
+              {copy.drawer.viewRepo}
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          )}
+        </div>
       </div>
     </article>
   );
 }
 
-export default function ProjectsLedger({ works, onSelectProject, workbench }) {
+export default function ProjectsLedger({ lang, copy, onSelectProject }) {
   const [grid, setGrid] = useState(true);
   const [activeFilter, setActiveFilter] = useState("all");
 
@@ -406,26 +297,27 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
   const buttonRefs = useRef({});
   const hasMeasuredRef = useRef(false);
 
-  const categoryLabels = {};
-  for (const filter of works.filters) {
-    categoryLabels[filter.id] = filter.label;
-  }
+  const categories = getAvailableCategories(lang);
+  const safeFilter = categories.some((category) => category.id === activeFilter)
+    ? activeFilter
+    : "all";
 
-  const isVietnamese = works.filters[0]?.label === "Tất cả";
-  const flagshipActionLabel = isVietnamese ? "Xem hồ sơ kỹ thuật" : "Inspect technical dossier";
-  const flagship = works.flagship;
+  const allLocalizedProjects = getLocalizedProjects(lang, "all");
+  const filteredProjects = getLocalizedProjects(lang, safeFilter);
 
-  // Preserve Flagship prominence without duplicating under "All",
-  // while matching it cleanly under its specific category ("3d-systems").
-  const ledgerItems =
-    activeFilter === "all"
-      ? works.items
-      : [flagship, ...works.items].filter((item) => item.category === activeFilter);
+  // Render the #1 featured project (EMS-CAD) once as the Featured Spotlight
+  // whenever it belongs to the active filter, and render all remaining distinct
+  // projects in the Grid/List index so no project card is ever duplicated.
+  const spotlightProject = filteredProjects.find(
+    (project) => project.featured && project.featuredOrder === 1
+  ) ?? null;
+  const ledgerItems = spotlightProject
+    ? filteredProjects.filter((project) => project.id !== spotlightProject.id)
+    : filteredProjects;
 
-  function countForFilter(filterId) {
-    if (filterId === "all") return works.items.length;
-    return [flagship, ...works.items].filter((item) => item.category === filterId).length;
-  }
+  const projectOrderIndex = new Map(
+    allLocalizedProjects.map((project, idx) => [project.id, String(idx + 1).padStart(2, "0")])
+  );
 
   // Smooth travelling filter indicator (GPU translate3d + scaleX)
   useEffect(() => {
@@ -434,7 +326,7 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
     if (!container || !indicator) return undefined;
 
     function syncIndicator(immediate = false) {
-      const activeBtn = buttonRefs.current[activeFilter];
+      const activeBtn = buttonRefs.current[safeFilter];
       if (!activeBtn || !indicator) return;
 
       const x = activeBtn.offsetLeft;
@@ -474,11 +366,9 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
       cancelled = true;
       resizeObserver?.disconnect();
     };
-  }, [activeFilter, works.filters]);
+  }, [safeFilter, lang]);
 
-  // Shared IntersectionObserver + document.hidden suspension for gallery cards:
-  // 1. One-shot staggered entrance ([data-entered="true"]) so cards always align flush.
-  // 2. Active offscreen/tab-hidden animation pause ([data-in-view="true"]).
+  // Shared IntersectionObserver + document.hidden suspension for gallery cards
   useEffect(() => {
     const container = rows.current;
     if (!container) return undefined;
@@ -537,9 +427,9 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
       observer.disconnect();
       document.removeEventListener("visibilitychange", syncVisibilityState);
     };
-  }, [grid, activeFilter]);
+  }, [grid, safeFilter]);
 
-  // Delegated GPU-only perspective tilt + cursor spotlight + SVG parallax (0 React re-renders)
+  // Delegated GPU-only perspective tilt + cursor spotlight + SVG parallax
   useEffect(() => {
     if (!grid) return undefined;
     const container = rows.current;
@@ -610,7 +500,7 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
       container.removeEventListener("pointerleave", onLeave);
       media.removeEventListener("change", onLeave);
     };
-  }, [grid, activeFilter]);
+  }, [grid, safeFilter]);
 
   return (
     <RevealSection
@@ -619,34 +509,19 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
       ariaLabelledBy="works-title"
       className="scroll-mt-[68px] py-12 sm:py-16 lg:py-20"
     >
-      {/* Cinematic Section Header */}
       <ProjectHeading
         id="works-title"
-        heading={works.heading}
-        subtitle={works.subtitle}
-        vi={isVietnamese}
-      />
-
-      {/* Flagship Stick'Em 3D Experience */}
-      <JointSequence
-        project={flagship}
-        workbench={workbench}
-        vi={isVietnamese}
-        label={flagshipActionLabel}
-        onInspect={() =>
-          onSelectProject(flagship, {
-            indexLabel: "00",
-            categoryLabel: categoryLabels[flagship.category] ?? flagship.category,
-          })
-        }
+        kicker={copy.kicker}
+        heading={copy.heading}
+        subtitle={copy.subtitle}
       />
 
       {/* Project Index Header & Grid/List View Toggle */}
-      <div className="project-view">
-        <h3>{isVietnamese ? "Danh mục dự án" : "Project index"}</h3>
+      <div className="project-view mt-10">
+        <h3>{copy.projectIndexHeading}</h3>
         <div
           role="group"
-          aria-label={isVietnamese ? "Cách hiển thị" : "View"}
+          aria-label={copy.viewGroupAria}
           className="view-toggle-group"
           data-view={grid ? "grid" : "list"}
         >
@@ -655,7 +530,7 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
             type="button"
             className="view-toggle-btn"
             aria-pressed={grid}
-            aria-label={isVietnamese ? "Lưới" : "Grid"}
+            aria-label={copy.gridViewAria}
             onClick={() => setGrid(true)}
           >
             <GridViewIcon />
@@ -664,7 +539,7 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
             type="button"
             className="view-toggle-btn"
             aria-pressed={!grid}
-            aria-label={isVietnamese ? "Danh sách" : "List"}
+            aria-label={copy.listViewAria}
             onClick={() => setGrid(false)}
           >
             <ListViewIcon />
@@ -672,28 +547,28 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
         </div>
       </div>
 
-      {/* Filter Bar with Smooth Travelling Indicator */}
+      {/* Category Filter Bar derived directly from canonical project catalog */}
       <div
         ref={filterListRef}
         role="group"
-        aria-label={works.heading}
+        aria-label={copy.heading}
         className="filter-bar"
       >
-        {works.filters.map((filter) => {
-          const isActive = activeFilter === filter.id;
-          const count = String(countForFilter(filter.id)).padStart(2, "0");
+        {categories.map((category) => {
+          const isActive = safeFilter === category.id;
+          const count = String(category.count).padStart(2, "0");
           return (
             <button
-              key={filter.id}
+              key={category.id}
               ref={(node) => {
-                buttonRefs.current[filter.id] = node;
+                buttonRefs.current[category.id] = node;
               }}
               type="button"
               aria-pressed={isActive}
-              onClick={() => setActiveFilter(filter.id)}
+              onClick={() => setActiveFilter(category.id)}
               className="filter-tab-btn"
             >
-              <ActionLabel>{filter.label}</ActionLabel>
+              <ActionLabel>{category.label}</ActionLabel>
               <span className="filter-count" aria-hidden="true">{count}</span>
             </button>
           );
@@ -707,104 +582,127 @@ export default function ProjectsLedger({ works, onSelectProject, workbench }) {
         />
       </div>
 
-      {/* Engineering Index Ledger / Interactive Project Gallery */}
-      {!grid && previewEnabled && <LedgerPreview rows={rows} />}
-      <div
-        ref={rows}
-        className={grid ? "project-grid" : "divide-y divide-hairline border-b border-hairline"}
-      >
-        {ledgerItems.map((item, idx) => {
-          const indexLabel = String(works.items.indexOf(item) + 1).padStart(2, "0");
-          const categoryLabel = categoryLabels[item.category] ?? item.category;
+      {/* Data-driven Featured Project Spotlight (EMS-CAD) */}
+      {spotlightProject && (
+        <FeaturedSpotlight
+          project={spotlightProject}
+          copy={copy}
+          onInspect={() =>
+            onSelectProject(spotlightProject, {
+              indexLabel: projectOrderIndex.get(spotlightProject.id) ?? "01",
+            })
+          }
+        />
+      )}
 
-          return (
-            <article
-              key={item.id}
-              data-project={item.id}
-              style={{ "--card-delay": `${idx * 75}ms` }}
-              className={
-                grid
-                  ? "group relative isolate"
-                  : "project-list-row group relative isolate px-2 py-5 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-studio-sm before:bg-sheet before:opacity-0 before:transition-opacity before:duration-150 sm:px-4 [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100 motion-reduce:before:transition-none"
-              }
-            >
-              {grid && (
-                <div className="project-graphic" aria-hidden="true">
-                  <span>{captions[item.id][1]}</span>
-                  <div className="project-graphic-corners">
-                    <i /><i /><i /><i />
-                  </div>
-                  {item.id !== "stickem" ? (
-                    <ProjectPrint id={item.id} />
-                  ) : (
-                    <svg
-                      viewBox="0 20 280 155"
-                      stroke="currentColor"
-                      fill="none"
-                      className="font-mono text-[10px] [&_text]:fill-current [&_text]:stroke-none"
-                    >
-                      {diagrams[item.id]}
-                    </svg>
+      {/* Empty-State Fallback */}
+      {filteredProjects.length === 0 ? (
+        <div className="projects-empty">
+          <p className="projects-empty-title">{copy.emptyStateTitle}</p>
+          <p className="projects-empty-hint">{copy.emptyStateHint}</p>
+          <button
+            type="button"
+            className="btn-secondary mt-4 min-h-[44px]"
+            onClick={() => setActiveFilter("all")}
+          >
+            {copy.resetFilterLabel}
+          </button>
+        </div>
+      ) : (
+        <>
+          {!grid && previewEnabled && (
+            <LedgerPreview rows={rows} projects={allLocalizedProjects} />
+          )}
+          <div
+            ref={rows}
+            className={grid ? "project-grid" : "divide-y divide-hairline border-b border-hairline"}
+          >
+            {ledgerItems.map((item, idx) => {
+              const indexLabel = projectOrderIndex.get(item.id) ?? String(idx + 1).padStart(2, "0");
+              const categoryLabel = item.categoryLabels.join(" · ");
+
+              return (
+                <article
+                  key={item.id}
+                  data-project={item.id}
+                  style={{ "--card-delay": `${idx * 65}ms` }}
+                  className={
+                    grid
+                      ? "group relative isolate"
+                      : "project-list-row group relative isolate px-2 py-5 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-studio-sm before:bg-sheet before:opacity-0 before:transition-opacity before:duration-150 sm:px-4 [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100 motion-reduce:before:transition-none"
+                  }
+                >
+                  {grid && (
+                    <div className="project-graphic" aria-hidden="true">
+                      <span>{item.caption.tag}</span>
+                      <div className="project-graphic-corners">
+                        <i /><i /><i /><i />
+                      </div>
+                      <ProjectPrint id={item.id} variant={item.visualVariant} />
+                    </div>
                   )}
-                </div>
-              )}
 
-              <div className="grid grid-cols-[auto_1fr_auto] items-start gap-4 sm:items-center sm:gap-6">
-                <span
-                  aria-hidden="true"
-                  className="tabular-nums-mono pt-2.5 text-xs font-medium text-ink-muted transition-colors duration-150 sm:pt-0 sm:text-sm [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-blueprint"
-                >
-                  {indexLabel}
-                </span>
-
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <h3 className="text-lg font-semibold tracking-[-0.015em] text-ink-primary sm:text-xl">
-                      <button
-                        type="button"
-                        onClick={() => onSelectProject(item, { indexLabel, categoryLabel })}
-                        className="inline-flex min-h-[44px] items-center text-left after:absolute after:inset-0 after:z-10 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-studio-sm focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-blueprint"
-                      >
-                        {item.title}
-                      </button>
-                    </h3>
-                    <span className="tabular-nums-mono text-xs text-ink-muted">
-                      {categoryLabel}
+                  <div className="grid grid-cols-[auto_1fr_auto] items-start gap-4 sm:items-center sm:gap-6">
+                    <span
+                      aria-hidden="true"
+                      className="tabular-nums-mono pt-2.5 text-xs font-medium text-ink-muted transition-colors duration-150 sm:pt-0 sm:text-sm [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-blueprint"
+                    >
+                      {indexLabel}
                     </span>
-                    {item.embeddable && (
-                      <span className="tabular-nums-mono rounded-studio-sm border border-blueprint/30 bg-blueprint/5 px-1.5 py-0.5 text-[11px] font-medium text-blueprint">
-                        {works.drawer.openDemo}
-                      </span>
-                    )}
+
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                        <h3 className="text-lg font-semibold tracking-[-0.015em] text-ink-primary sm:text-xl">
+                          <button
+                            type="button"
+                            onClick={() => onSelectProject(item, { indexLabel })}
+                            className="inline-flex min-h-[44px] items-center text-left after:absolute after:inset-0 after:z-10 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-studio-sm focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-blueprint"
+                          >
+                            {item.title}
+                          </button>
+                        </h3>
+                        <span className="tabular-nums-mono text-xs text-ink-muted">
+                          {categoryLabel}
+                        </span>
+                        <span className="project-tier-badge tabular-nums-mono rounded-studio-sm border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.04em]">
+                          {item.featured ? copy.featuredBadge : copy.archiveBadge}
+                        </span>
+                        {item.embeddable && item.links.demo && (
+                          <span className="project-demo-badge tabular-nums-mono rounded-studio-sm border px-1.5 py-0.5 text-[11px] font-medium">
+                            {copy.openDemoBadge}
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="mt-1 text-sm leading-relaxed text-ink-secondary sm:text-base">
+                        {item.summary}
+                      </p>
+
+                      <ul className="mt-3 flex flex-wrap gap-1.5">
+                        {item.technologies.map((tech) => (
+                          <li
+                            key={tech}
+                            className="tabular-nums-mono rounded-studio-sm border border-hairline bg-recessed/65 px-2 py-0.5 text-[11px] text-ink-secondary"
+                          >
+                            {tech}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <span
+                      aria-hidden="true"
+                      className="project-arrow-badge mt-1 shrink-0 text-ink-muted sm:mt-0"
+                    >
+                      <ArrowUpRight size={18} />
+                    </span>
                   </div>
-
-                  <p className="mt-1 text-sm leading-relaxed text-ink-secondary sm:text-base">
-                    {item.summary}
-                  </p>
-
-                  <ul className="mt-3 flex flex-wrap gap-1.5">
-                    {item.stack.map((tech) => (
-                      <li
-                        key={tech}
-                        className="tabular-nums-mono rounded-studio-sm border border-hairline bg-recessed/65 px-2 py-0.5 text-[11px] text-ink-secondary"
-                      >
-                        {tech}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <span
-                  aria-hidden="true"
-                  className="project-arrow-badge mt-1 shrink-0 text-ink-muted sm:mt-0"
-                >
-                  <ArrowUpRight size={18} />
-                </span>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+                </article>
+              );
+            })}
+          </div>
+        </>
+      )}
     </RevealSection>
   );
 }

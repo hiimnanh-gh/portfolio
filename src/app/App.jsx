@@ -1,12 +1,8 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import HomePage from "@/pages/home/HomePage";
 import Toast from "@/shared/ui/Toast";
-import { PORTFOLIO_CONTENT, PROFILE_META } from "@/content/portfolioData";
+import { CONTACT, getLocale, getProfileView } from "@/content";
 import { useToast } from "@/shared/hooks/useToast";
-
-const CvDialog = lazy(() => import("@/features/cv-viewer/CvDialog"));
-
-const cvPath = `/${PROFILE_META.cvFileName}`;
 
 function wrapDialogFocus(event) {
   if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -32,35 +28,20 @@ function initialLanguage() {
 
 export default function App() {
   const [lang, setLang] = useState(initialLanguage);
-  const [isCvOpen, setIsCvOpen] = useState(false);
-  const cvTriggerRef = useRef(null);
   const { toastMessage, dismissToast, copiedEmail, copyToClipboard } = useToast();
 
-  const content = PORTFOLIO_CONTENT[lang];
+  const locale = getLocale(lang);
+  const profile = getProfileView(lang);
 
   function handleLanguageChange(code) {
     if (code === "vi" || code === "en") setLang(code);
   }
 
-  function openCvDialog() {
-    cvTriggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setIsCvOpen(true);
-  }
-
-  function closeCvDialog() {
-    setIsCvOpen(false);
-    const trigger = cvTriggerRef.current;
-    cvTriggerRef.current = null;
-    if (trigger?.isConnected) {
-      requestAnimationFrame(() => trigger.focus({ preventScroll: true }));
-    }
-  }
-
   function handleCopyEmail() {
     copyToClipboard(
-      PROFILE_META.email,
-      content.contact.emailCopiedToast,
-      content.contact.copyFailedToast
+      CONTACT.email,
+      locale.contact.emailCopiedToast,
+      locale.contact.copyFailedToast
     );
   }
 
@@ -77,24 +58,12 @@ export default function App() {
     <div className="min-h-screen bg-paper font-sans text-ink-primary" onKeyDown={wrapDialogFocus}>
       <HomePage
         lang={lang}
-        content={content}
-        profileMeta={PROFILE_META}
+        locale={locale}
+        profile={profile}
         copiedEmail={copiedEmail}
         onLanguageChange={handleLanguageChange}
-        onOpenCv={openCvDialog}
         onCopyEmail={handleCopyEmail}
       />
-
-      <Suspense fallback={null}>
-        {isCvOpen && (
-          <CvDialog
-            isOpen={isCvOpen}
-            onClose={closeCvDialog}
-            cvPath={cvPath}
-            copy={content.dialogs.cv}
-          />
-        )}
-      </Suspense>
 
       <Toast message={toastMessage} onDismiss={dismissToast} />
     </div>

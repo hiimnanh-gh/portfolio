@@ -4,13 +4,8 @@ import BandScoreInstrument from "./BandScoreInstrument";
 const FINE_MOTION_QUERY =
   "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 
-function extractBandScore(item) {
-  const match = String(item?.title || "").match(/(\d+(?:\.\d+)?)/);
-  return match ? parseFloat(match[1]) : 6.0;
-}
-
 export default memo(function CredentialDisplay({
-  vi,
+  copy,
   item,
   revealed,
   reducedMotion,
@@ -19,7 +14,6 @@ export default memo(function CredentialDisplay({
 }) {
   const cardRef = useRef(null);
 
-  // Restrained 3D perspective tilt (max +/-3.5 deg) & narrow moving specular sheen on fine pointer
   useEffect(() => {
     const node = cardRef.current;
     if (!node || typeof window === "undefined") return undefined;
@@ -75,7 +69,6 @@ export default memo(function CredentialDisplay({
   }, []);
 
   if (!item) return null;
-  const bandScore = extractBandScore(item);
 
   return (
     <article
@@ -85,27 +78,25 @@ export default memo(function CredentialDisplay({
       onPointerEnter={onActivate}
       onFocus={onActivate}
     >
-      {/* Narrow specular light reflection & engraved registration corners */}
       <span className="credential-sheen" aria-hidden="true" />
       <div className="credential-corners" aria-hidden="true">
         <i /><i /><i /><i />
       </div>
 
-      {/* Technical Archive Top Strip */}
+      {/* Technical Archive Top Strip: British Council · 2024 | Overall Band 6.0 */}
       <div className="credential-plate-header tabular-nums-mono">
-        <span className="credential-plate-org">{item.institution}</span>
+        <span className="credential-plate-org">{item.metaLine}</span>
         <span className="credential-plate-status">
           <span className="credential-status-dot" aria-hidden="true" />
-          {item.period}
+          {item.scoreLabel}
         </span>
       </div>
 
-      {/* Main Editorial Document Composition */}
       <div className="credential-plate-grid">
         <div className="credential-plate-gauge">
           <BandScoreInstrument
-            vi={vi}
-            score={bandScore}
+            copy={copy}
+            score={item.overallBand}
             revealed={revealed}
             reducedMotion={reducedMotion}
           />
@@ -113,12 +104,12 @@ export default memo(function CredentialDisplay({
 
         <div className="credential-plate-info">
           <p className="credential-plate-index tabular-nums-mono" aria-hidden="true">
-            {vi ? "CHỨNG CHỈ NGÔN NGỮ" : "LANGUAGE QUALIFICATION"}
+            {copy.languageQualificationKicker}
           </p>
 
           <h4 className="credential-plate-title">{item.title}</h4>
 
-          <p className="credential-plate-desc">{item.description}</p>
+          <p className="credential-plate-desc">{item.summary}</p>
 
           {Array.isArray(item.tags) && item.tags.length > 0 && (
             <ul className="credential-tag-list tabular-nums-mono">

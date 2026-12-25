@@ -218,7 +218,7 @@ function ArchitecturalScene({ variant }) {
   );
 }
 
-export default memo(function AcademicIllustration({ vi, revealed, reducedMotion, active }) {
+export default memo(function AcademicIllustration({ copy, revealed, reducedMotion, active }) {
   const stageRef = useRef(null);
   const rectRef = useRef(null);
   const [blueprintMode, setBlueprintMode] = useState(false);
@@ -281,9 +281,7 @@ export default memo(function AcademicIllustration({ vi, revealed, reducedMotion,
     };
   }, []);
 
-  const toggleLabel = blueprintMode
-    ? vi ? "Mô hình" : "Model"
-    : vi ? "Bản vẽ" : "Blueprint";
+  const toggleLabel = blueprintMode ? copy.archModelBtn : copy.archBlueprintBtn;
 
   return (
     <div
@@ -296,11 +294,7 @@ export default memo(function AcademicIllustration({ vi, revealed, reducedMotion,
         className="arch-stage"
         data-blueprint={blueprintMode ? "true" : "false"}
         role="img"
-        aria-label={
-          vi
-            ? "Minh họa kiến trúc kỹ thuật trừu tượng cho giai đoạn đào tạo đại học"
-            : "Abstract isometric architectural engineering illustration for university education"
-        }
+        aria-label={copy.archAria}
       >
         <div className="arch-corners" aria-hidden="true">
           <i /><i /><i /><i />
@@ -325,9 +319,7 @@ export default memo(function AcademicIllustration({ vi, revealed, reducedMotion,
 
         {/* Top-left subtle mode tag */}
         <span className="arch-plate-tag tabular-nums-mono" aria-hidden="true">
-          {blueprintMode
-            ? vi ? "CHẾ ĐỘ BẢN VẼ" : "BLUEPRINT VIEW"
-            : vi ? "MÔ HÌNH KHỐI" : "STUDIO MODEL"}
+          {blueprintMode ? copy.archBlueprintTag : copy.archModelTag}
         </span>
 
         {/* Explicit accessible Blueprint / Model toggle (Hero scan-switch lineage) */}

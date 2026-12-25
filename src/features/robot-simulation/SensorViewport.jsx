@@ -10,7 +10,7 @@ const BARRIER_WIDTH_PX = 20;
 
 const SensorViewport = forwardRef(function SensorViewport(
   {
-    vi,
+    copy,
     status,
     phase,
     thresholdCm,
@@ -226,14 +226,14 @@ const SensorViewport = forwardRef(function SensorViewport(
 
   const stateBadgeText =
     status === "stopped"
-      ? vi ? "ĐÃ DỪNG" : "STOPPED"
+      ? copy.states.stopped
       : status === "paused"
-        ? vi ? "TẠM DỪNG" : "PAUSED"
+        ? copy.states.paused
         : phase === "approaching"
-          ? vi ? "ĐANG PHANH" : "BRAKING"
+          ? copy.states.braking
           : status === "running"
-            ? vi ? "ĐANG CHẠY" : "RUNNING"
-            : vi ? "SẴN SÀNG" : "READY";
+            ? copy.states.running
+            : copy.states.ready;
 
   const scaleMarks = [100, 75, 50, 25, 0];
 
@@ -258,7 +258,7 @@ const SensorViewport = forwardRef(function SensorViewport(
             {stateBadgeText}
           </span>
           <span className="chamber-sensor-name">
-            {vi ? "CẢM BIẾN KHOẢNG CÁCH" : "DISTANCE SENSOR"}
+            {copy.sensorName}
           </span>
         </div>
 
@@ -309,7 +309,7 @@ const SensorViewport = forwardRef(function SensorViewport(
         {/* Connected Threshold Marker Line */}
         <div ref={thresholdLineRef} className="chamber-threshold-marker" aria-hidden="true">
           <span className="chamber-threshold-tag tabular-nums-mono">
-            {vi ? "NGƯỠNG" : "STOP"} {thresholdCm}
+            {copy.thresholdPrefix} {thresholdCm}
           </span>
           <span className="chamber-threshold-rule" />
           <span className="chamber-threshold-lock" />
@@ -331,7 +331,7 @@ const SensorViewport = forwardRef(function SensorViewport(
           role="slider"
           tabIndex={canDragBarrier ? 0 : -1}
           aria-disabled={!canDragBarrier}
-          aria-label={vi ? "Vị trí vật cản thử nghiệm (kéo ngang hoặc dùng phím mũi tên)" : "Test barrier position (drag horizontally or use arrow keys)"}
+          aria-label={copy.barrierAria}
           aria-valuemin={minObstacleCm}
           aria-valuemax={maxObstacleCm}
           aria-valuenow={obstacleCm}
@@ -343,11 +343,7 @@ const SensorViewport = forwardRef(function SensorViewport(
           onKeyDown={handleBarrierKeyDown}
           className="chamber-barrier"
           data-interactive={canDragBarrier ? "true" : "false"}
-          title={
-            canDragBarrier
-              ? vi ? "Kéo ngang để đổi khoảng cách vật cản" : "Drag horizontally to reposition barrier"
-              : undefined
-          }
+          title={canDragBarrier ? copy.barrierTitle : undefined}
         >
           <span className="chamber-barrier-reflector" aria-hidden="true" />
           <span className="chamber-barrier-body" aria-hidden="true" />
@@ -360,7 +356,7 @@ const SensorViewport = forwardRef(function SensorViewport(
       <div className="chamber-ruler" aria-hidden="true">
         <div className="chamber-ruler-ticks" />
         <div className="chamber-ruler-labels tabular-nums-mono">
-          <span>{vi ? "XUẤT PHÁT" : "START"}</span>
+          <span>{copy.startLabel}</span>
           <div className="chamber-ruler-numbers">
             {scaleMarks.map((cm) => (
               <span key={cm}>{cm === 0 ? "0 cm" : cm}</span>

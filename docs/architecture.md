@@ -29,7 +29,7 @@ Rules:
 src/
   main.jsx                 # React root mount + global Tailwind entry (@/styles/index.css)
   app/
-    App.jsx                # Thin application shell (language, global CV dialog, Toast, focus wrap)
+    App.jsx                # Thin application shell (language, Toast, dialog focus wrap)
   pages/
     home/
       HomePage.jsx         # Home page composition, section order, and ProjectDrawer state
@@ -45,22 +45,25 @@ src/
     education-timeline/
     contact/
     signature-plotter/
-    cv-viewer/
+    cv-viewer/             # Preserved generic dialog shell (inactive until V2 CV batch)
     page-transitions/
   shared/                  # Domain-agnostic UI, motion primitives, hooks, and utilities
     ui/
     motion/
     hooks/
     utils/
-  content/
-    portfolioData.js       # Structured bilingual (VI/EN) site copy and metadata
+  content/                 # Modular bilingual content system (profile, projects, experience,
+    index.js               # education, skills, robotics, embedded, teaching, creative,
+    ...                    # locales/{vi,en}, selectors). See docs/content-guidelines.md.
   styles/
     index.css              # Tailwind directives + semantic CSS custom properties
     studio.css             # Legacy shared studio layout & visual rules
     motion.css             # Shared motion tokens & global reduced-motion safety net
+scripts/
+  validate-content.mjs     # Native Node.js content integrity & locale parity validator
 ```
 
-Static runtime assets (`arm-studio.webp`, `favicon.svg`, `og-image.png`, `robots.txt`, `sitemap.xml`, CV PDF) remain in `public/` and are referenced by root-relative paths. Empty placeholder directories (such as `src/assets/`) are intentionally omitted until bundled assets exist.
+Static runtime assets (`arm-studio.webp`, `favicon.svg`, `robots.txt`, `sitemap.xml`) remain in `public/` and are referenced by root-relative paths. Static PDF assets in `public/` are excluded from V2 `dist/` output and local preview servers via `vite.config.js` until the dedicated V2 CV system is introduced. Empty placeholder directories (such as `src/assets/`) are intentionally omitted until bundled assets exist.
 
 ---
 
@@ -71,13 +74,13 @@ Static runtime assets (`arm-studio.webp`, `favicon.svg`, `og-image.png`, `robots
 | `features/navigation` | Sticky top header, ScrollSpy, mobile menu, clean-URL `SectionLink` | `Navbar.jsx` |
 | `features/hero` | Hero art direction, atmospheric lighting, SVG calibration, one-shot entrance & damped parallax, lazy Blueprint contour tracing | `HeroSection.jsx`, `HeroAtmosphere.jsx`, `HeroCalibration.jsx`, `SignalField.jsx`, `useHeroEntrance.js`, `hero-cinematic.css` |
 | `features/motor-3d` | Scroll-driven 3D electric motor sequence & custom WebGL2 renderer | `DriveSequence.jsx`, `drive.js`, `drive.css` |
-| `features/projects` | Engineering projects ledger, 3D Stick'Em CAD workbench, project illustrations, filters, project drawer, live demo iframe | `ProjectsLedger.jsx`, `DraftingWorkbench.jsx`, `ProjectDrawer.jsx`, `LiveDemoEmbed.jsx`, `ProjectPrint.jsx`, `ProjectInteractions.jsx`, `projects.css` |
-| `features/robot-simulation` | Interactive ultrasonic distance-sensor rover lab, deterministic physics hook, oscilloscope graph | `SensorLab.jsx`, `RoboticsRover.jsx`, `SensorViewport.jsx`, `SensorGraph.jsx`, `useRobotSimulation.js`, `ScrollVelocityBand.jsx` *(legacy unused)* |
+| `features/projects` | Engineering projects ledger, data-driven featured project spotlight, project schematics, filters, project drawer, live demo iframe | `ProjectsLedger.jsx`, `ProjectDrawer.jsx`, `LiveDemoEmbed.jsx`, `ProjectPrint.jsx`, `ProjectInteractions.jsx`, `projects.css` |
+| `features/robot-simulation` | Interactive ultrasonic distance-sensor rover lab, deterministic physics hook, oscilloscope graph | `SensorLab.jsx`, `RoboticsRover.jsx`, `SensorViewport.jsx`, `SensorGraph.jsx`, `useRobotSimulation.js` |
 | `features/teaching-roadmap` | Teaching section layout, 3-stage roadmap console, L01–L03 interactive lesson demos | `TeachingLabSection.jsx`, `TeachingRoadmap.jsx`, `LessonIllustration.jsx`, `teaching.css` |
 | `features/particle-sculpture` | Custom WebGL2 generative 3D particle sculpture engine, shaders, shapes & controls | `ParticleViewport.jsx`, `ParticleControls.jsx`, `particleEngine.js`, `particleShaders.js`, `particleShapes.js`, `useParticleRenderer.js` |
 | `features/capabilities` | Capabilities section composition and discipline selector | `TechMatrixSection.jsx`, `CapabilitySelector.jsx`, `SkillScope.jsx`, `capabilities.css` |
-| `features/education-timeline` | Academic archive timeline, architectural blueprint SVG, IELTS band instrument | `EducationSection.jsx`, `EducationTimeline.jsx`, `AcademicIllustration.jsx`, `CredentialDisplay.jsx`, `BandScoreInstrument.jsx`, `useEducationReveal.js`, `education.css` |
-| `features/contact` | Contact section, interactive email/copy/CV/GitHub actions, Hanoi clock | `ContactFooter.jsx`, `ContactAction.jsx`, `contact.css` |
+| `features/education-timeline` | Work experience, academic timeline, architectural blueprint SVG, IELTS band instrument | `EducationSection.jsx`, `EducationTimeline.jsx`, `AcademicIllustration.jsx`, `CredentialDisplay.jsx`, `BandScoreInstrument.jsx`, `useEducationReveal.js`, `education.css` |
+| `features/contact` | Contact section, interactive email/copy and approved public contact channels, Hanoi clock | `ContactFooter.jsx`, `ContactAction.jsx`, `contact.css` |
 | `features/signature-plotter` | Interactive XY cable plotter mechanism, SVG geometry & manual sketch mode | `Plotter.jsx`, `PlotterControls.jsx`, `PlotterMechanism.jsx`, `PlotterSurface.jsx`, `usePlotter.js`, `plotterGeometry.js`, `plotter.css` |
 | `features/cv-viewer` | Modal PDF viewer & download fallback dialog | `CvDialog.jsx` |
 | `features/page-transitions` | Scroll-reactive copper ribbon chapter separators | `ChapterFlow.jsx`, `chapter-flow.css` |
@@ -125,7 +128,7 @@ Rules:
   import HeroAtmosphere from "./HeroAtmosphere";
   import "./hero-cinematic.css";
   ```
-- **Avoid eager barrel exports:** Do not create `index.js` files that re-export WebGL engines or lazy-loaded modals (`ProjectDrawer`, `DraftingWorkbench`, `CvDialog`, `drive.js`, `particleEngine.js`). Direct module paths keep Rollup/Vite code-splitting boundaries intact and prevent circular dependencies.
+- **Avoid eager barrel exports for heavy graphics or modals:** Do not create feature `index.js` files that re-export WebGL engines or lazy-loaded modals (`ProjectDrawer`, `drive.js`, `particleEngine.js`). Direct module paths keep Rollup/Vite code-splitting boundaries intact and prevent circular dependencies. Pure data barrels such as `src/content/index.js` remain lightweight and DOM-free.
 
 ---
 
@@ -144,21 +147,19 @@ Do not move `studio.css` ahead of `HeroSection` without auditing selector specif
 
 ## 7. Lazy-Loading Boundaries
 
-Five dynamic code-splitting boundaries are strictly preserved to keep initial JS lightweight:
+Active dynamic code-splitting boundaries are strictly preserved to keep initial JS lightweight:
 
 | Owner | Lazy Module | Trigger |
 | --- | --- | --- |
-| `src/app/App.jsx` | `@/features/cv-viewer/CvDialog` | User clicks `View CV` / `Xem CV` |
 | `src/pages/home/HomePage.jsx` | `@/features/projects/ProjectDrawer` | User opens any project dossier |
 | `src/features/motor-3d/DriveSequence.jsx` | `./drive` | Deferred past first paint (`requestIdleCallback` / scroll / pointer intent) |
-| `src/features/projects/ProjectsLedger.jsx` | `./DraftingWorkbench` | Section mount via `React.lazy` |
 | `src/features/particle-sculpture/useParticleRenderer.js` | `./particleEngine` | Deferred until viewport mount / capability interaction |
 
 ---
 
 ## 8. WebGL & Animation Engine Lifecycle
 
-Every continuous GPU or `requestAnimationFrame` system (`drive.js`, `particleEngine.js`, `DraftingWorkbench.jsx`, `useRobotSimulation.js`, `useHeroEntrance.js`, `SignalField.jsx`, `ChapterFlow.jsx`, `usePlotter.js`) must obey these invariants:
+Every continuous GPU or `requestAnimationFrame` system (`drive.js`, `particleEngine.js`, `useRobotSimulation.js`, `useHeroEntrance.js`, `SignalField.jsx`, `ChapterFlow.jsx`, `usePlotter.js`) must obey these invariants:
 
 1. **Offscreen suspension:** Stop rendering loops via `IntersectionObserver` when scrolled out of view.
 2. **Hidden-tab suspension:** Pause loops on `document.visibilitychange` (`document.hidden === true`) and resume without delta-time jumps.
@@ -179,7 +180,7 @@ Every continuous GPU or `requestAnimationFrame` system (`drive.js`, `particleEng
 ### Adding a Future Page (V2 Multipage Roadmap)
 When routing is introduced in a later V2 batch:
 1. Create `src/pages/<page-name>/<PageName>Page.jsx` (e.g., `src/pages/robotics/RoboticsPage.jsx`, `src/pages/embedded/EmbeddedPage.jsx`, `src/pages/creative/CreativePage.jsx`).
-2. Add structured bilingual content modules under `src/content/` (split per domain as content grows while keeping `portfolioData.js` backwards-compatible during migration).
+2. Add or consume domain content modules under `src/content/` following [docs/content-guidelines.md](./content-guidelines.md) and validate via `npm run validate:content`.
 3. Lazy-load non-home page components inside `src/app/App.jsx` (or `src/app/routes.jsx`) so the Home initial bundle never absorbs secondary page bundles.
 4. Reuse `Navbar`, `CvDialog`, `Toast`, `ScanText`, `RevealSection`, and `ActionLabel` from `@/features/*` and `@/shared/*`.
 
@@ -190,6 +191,6 @@ When routing is introduced in a later V2 batch:
 1. **Global `studio.css` coupling:** `src/styles/studio.css` still holds shared base styles for `Navbar`, `Hero`, `Projects`, `Teaching`, `Capabilities`, and `Contact` alongside feature CSS overrides. Gradually migrate remaining section rules into feature CSS before introducing new V2 layouts.
 2. **Cross-feature micro-interaction sharing:** `SensorLab.jsx` (`robot-simulation`) currently imports `MagneticButton` and `ResetRewindIcon` from `@/features/projects/ProjectInteractions`. Promote generic interaction primitives to `src/shared/ui/` in a future cleanup batch.
 3. **Unused modules currently preserved:**
-   - `src/features/robot-simulation/ScrollVelocityBand.jsx` (legacy rover SVG superseded by `RoboticsRover.jsx` — safe to remove in cleanup).
    - `src/shared/hooks/useAnimationVisibility.js` & `src/shared/hooks/useScrollMotion.js` (reusable V2 hooks currently unreferenced by existing components).
+   - `src/features/cv-viewer/CvDialog.jsx` (generic modal PDF viewer shell inactive while the V2 CV system is pending replacement).
 4. **Repository maintenance items outside V2.01 scope:** Unused `pdf-lib` devDependency in `package.json` and large CV PDF size (`2.09 MiB`), intentionally untouched in this architecture batch.

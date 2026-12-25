@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
-import { ArrowUpRight, Lock, X } from "lucide-react";
+import { ArrowUpRight, Info, Lock, X } from "lucide-react";
 import LiveDemoEmbed from "./LiveDemoEmbed";
+import { formatTemplate } from "@/content";
 
 export default function ProjectDrawer({
   project,
@@ -8,6 +9,7 @@ export default function ProjectDrawer({
   onClose,
   drawerCopy,
   liveDemoCopy,
+  commonCopy,
 }) {
   const dialogRef = useRef(null);
   const exitFullscreenRef = useRef(null);
@@ -31,9 +33,16 @@ export default function ProjectDrawer({
   }, [isOpen, project?.id]);
 
   const indexLabel = projectMeta?.indexLabel ?? null;
-  const categoryLabel = projectMeta?.categoryLabel ?? project?.category ?? null;
-  const visibilityNote = project?.visibilityNote || drawerCopy.privateRepoNote;
-  const hasExternalLinks = Boolean(project?.repoUrl || project?.liveUrl);
+  const categoryLabel = projectMeta?.categoryLabel ?? project?.primaryCategoryLabel ?? null;
+  const githubUrl = project?.links?.github ?? null;
+  const demoUrl = project?.links?.demo ?? null;
+  const hasExternalLinks = Boolean(githubUrl || demoUrl);
+
+  const teamLabel = project?.teamSize
+    ? project.teamSize > 1
+      ? formatTemplate(commonCopy.teamMembersTemplate, { count: project.teamSize })
+      : commonCopy.soloDeveloper
+    : null;
 
   return (
     <dialog
@@ -100,24 +109,87 @@ export default function ProjectDrawer({
           </div>
 
           {/* Structured Case Study Content */}
-          <div className="flex-1 space-y-7 px-5 py-6 sm:px-7 sm:py-7">
-            {/* Overview */}
+          <div className="flex-1 space-y-6 px-5 py-6 sm:px-7 sm:py-7">
+            {/* Key Factual Metadata Grid */}
+            <dl className="grid grid-cols-2 gap-3 rounded-studio-sm border border-hairline bg-recessed/55 p-4 text-xs sm:grid-cols-4">
+              <div>
+                <dt className="tabular-nums-mono uppercase tracking-[0.04em] text-ink-muted">
+                  {drawerCopy.yearLabel}
+                </dt>
+                <dd className="mt-1 font-medium text-ink-primary">{project.year}</dd>
+              </div>
+              <div>
+                <dt className="tabular-nums-mono uppercase tracking-[0.04em] text-ink-muted">
+                  {drawerCopy.roleLabel}
+                </dt>
+                <dd className="mt-1 font-medium text-ink-primary">{project.roleLabel}</dd>
+              </div>
+              {teamLabel && (
+                <div>
+                  <dt className="tabular-nums-mono uppercase tracking-[0.04em] text-ink-muted">
+                    {drawerCopy.teamLabel}
+                  </dt>
+                  <dd className="mt-1 font-medium text-ink-primary">{teamLabel}</dd>
+                </div>
+              )}
+              <div>
+                <dt className="tabular-nums-mono uppercase tracking-[0.04em] text-ink-muted">
+                  {drawerCopy.statusLabel}
+                </dt>
+                <dd className="mt-1 font-medium text-ink-primary">{project.statusLabel}</dd>
+              </div>
+            </dl>
+
+            {/* Summary */}
             <p className="text-base leading-relaxed text-ink-secondary">
               {project.summary}
             </p>
 
-            {/* Architecture Highlights */}
-            {Array.isArray(project.architecture) && project.architecture.length > 0 && (
-              <section aria-labelledby="drawer-architecture-heading">
+            {/* Personal Contribution */}
+            {project.contribution && (
+              <section aria-labelledby="drawer-contribution-heading">
                 <h4
-                  id="drawer-architecture-heading"
+                  id="drawer-contribution-heading"
                   className="text-sm font-semibold text-ink-primary"
                 >
-                  {drawerCopy.architecture}
+                  {drawerCopy.contribution}
+                </h4>
+                <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+                  {project.contribution}
+                </p>
+              </section>
+            )}
+
+            {/* Engineering Challenge */}
+            {project.challenge && (
+              <section aria-labelledby="drawer-challenge-heading">
+                <h4
+                  id="drawer-challenge-heading"
+                  className="text-sm font-semibold text-ink-primary"
+                >
+                  {drawerCopy.challenge}
+                </h4>
+                <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+                  {project.challenge}
+                </p>
+              </section>
+            )}
+
+            {/* Key Highlights */}
+            {Array.isArray(project.highlights) && project.highlights.length > 0 && (
+              <section aria-labelledby="drawer-highlights-heading">
+                <h4
+                  id="drawer-highlights-heading"
+                  className="text-sm font-semibold text-ink-primary"
+                >
+                  {drawerCopy.highlights}
                 </h4>
                 <ol className="mt-3 space-y-2.5">
-                  {project.architecture.map((point, idx) => (
-                    <li key={point} className="flex items-start gap-3 text-sm leading-relaxed text-ink-secondary">
+                  {project.highlights.map((point, idx) => (
+                    <li
+                      key={point}
+                      className="flex items-start gap-3 text-sm leading-relaxed text-ink-secondary"
+                    >
                       <span
                         aria-hidden="true"
                         className="tabular-nums-mono mt-0.5 shrink-0 text-xs font-medium text-blueprint"
@@ -131,50 +203,31 @@ export default function ProjectDrawer({
               </section>
             )}
 
-            {/* Equation / Technical Specification Note */}
-            {project.equation && (
+            {/* Transparent Attribution / Hardware Status Note */}
+            {project.attributionNote && (
               <section
-                aria-labelledby="drawer-equation-heading"
-                className="rounded-studio-sm border border-hairline bg-recessed p-4 sm:p-5"
+                aria-labelledby="drawer-attribution-heading"
+                className="rounded-studio-sm border border-blueprint/30 bg-recessed/80 p-4"
               >
                 <h4
-                  id="drawer-equation-heading"
-                  className="text-xs font-semibold text-ink-primary"
+                  id="drawer-attribution-heading"
+                  className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.04em] text-blueprint"
                 >
-                  {drawerCopy.equationNote}
+                  <Info size={14} aria-hidden="true" />
+                  {drawerCopy.attributionHeading}
                 </h4>
-
-                <div className="tabular-nums-mono mt-3 overflow-x-auto rounded-studio-sm border border-hairline bg-sheet px-3.5 py-2.5 text-sm font-medium text-blueprint">
-                  {project.equation.formula}
-                </div>
-
-                {project.equation.note && (
-                  <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-                    {project.equation.note}
-                  </p>
-                )}
-
-                {Array.isArray(project.equation.legend) && project.equation.legend.length > 0 && (
-                  <dl className="mt-3.5 grid grid-cols-1 gap-2 border-t border-hairline pt-3 text-xs sm:grid-cols-2">
-                    {project.equation.legend.map(({ symbol, label }) => (
-                      <div key={symbol} className="flex items-baseline gap-2">
-                        <dt className="tabular-nums-mono shrink-0 font-semibold text-ink-primary">
-                          {symbol}
-                        </dt>
-                        <dd className="text-ink-secondary">{label}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
+                <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+                  {project.attributionNote}
+                </p>
               </section>
             )}
 
-            {/* On-Demand Single-Iframe Live Demo */}
-            {project.embeddable && project.liveUrl && (
+            {/* On-Demand Single-Iframe Live Demo (DevTools Suite only) */}
+            {project.embeddable && demoUrl && (
               <section aria-label={liveDemoCopy.title}>
                 <LiveDemoEmbed
                   key={project.id}
-                  url={project.liveUrl}
+                  url={demoUrl}
                   title={project.title}
                   copy={liveDemoCopy}
                   onRegisterFullscreenExit={registerFullscreenExit}
@@ -182,17 +235,19 @@ export default function ProjectDrawer({
               </section>
             )}
 
-            {/* Tech Stack */}
-            {Array.isArray(project.stack) && project.stack.length > 0 && (
+            {/* Personal / Primary Technologies */}
+            {Array.isArray(project.technologies) && project.technologies.length > 0 && (
               <section aria-labelledby="drawer-stack-heading">
                 <h4
                   id="drawer-stack-heading"
                   className="text-sm font-semibold text-ink-primary"
                 >
-                  {drawerCopy.stack}
+                  {project.systemTechnologies?.length > 0
+                    ? drawerCopy.personalStack
+                    : drawerCopy.stack}
                 </h4>
                 <ul className="mt-3 flex flex-wrap gap-2">
-                  {project.stack.map((tech) => (
+                  {project.technologies.map((tech) => (
                     <li
                       key={tech}
                       className="tabular-nums-mono rounded-studio-sm border border-hairline bg-recessed/70 px-2.5 py-1 text-xs text-ink-primary"
@@ -204,13 +259,35 @@ export default function ProjectDrawer({
               </section>
             )}
 
-            {/* Action Links or Honest Visibility Note */}
+            {/* Overall Team System Technologies (clearly separated when present) */}
+            {Array.isArray(project.systemTechnologies) && project.systemTechnologies.length > 0 && (
+              <section aria-labelledby="drawer-system-stack-heading">
+                <h4
+                  id="drawer-system-stack-heading"
+                  className="text-sm font-semibold text-ink-primary"
+                >
+                  {drawerCopy.systemStack}
+                </h4>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {project.systemTechnologies.map((tech) => (
+                    <li
+                      key={tech}
+                      className="tabular-nums-mono rounded-studio-sm border border-hairline/80 bg-sheet px-2.5 py-1 text-xs text-ink-secondary"
+                    >
+                      {tech}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {/* Verified External Links (never render missing URLs) */}
             <div className="border-t border-hairline pt-5">
               {hasExternalLinks ? (
                 <div className="flex flex-wrap items-center gap-3 text-sm">
-                  {project.liveUrl && (
+                  {demoUrl && (
                     <a
-                      href={project.liveUrl}
+                      href={demoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn-primary min-h-[44px]"
@@ -219,9 +296,9 @@ export default function ProjectDrawer({
                       <ArrowUpRight size={16} aria-hidden="true" />
                     </a>
                   )}
-                  {project.repoUrl && (
+                  {githubUrl && (
                     <a
-                      href={project.repoUrl}
+                      href={githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn-secondary min-h-[44px]"
@@ -234,7 +311,7 @@ export default function ProjectDrawer({
               ) : (
                 <p className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-muted">
                   <Lock size={15} aria-hidden="true" className="mt-1 shrink-0" />
-                  <span>{visibilityNote}</span>
+                  <span>{drawerCopy.sourceUnavailableNote}</span>
                 </p>
               )}
             </div>

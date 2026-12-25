@@ -10,16 +10,16 @@ import ProjectsLedger from "@/features/projects/ProjectsLedger";
 import TeachingLabSection from "@/features/teaching-roadmap/TeachingLabSection";
 import TechMatrixSection from "@/features/capabilities/TechMatrixSection";
 import ContactFooter from "@/features/contact/ContactFooter";
+import { getProjectById, localizeProject } from "@/content";
 
 const ProjectDrawer = lazy(() => import("@/features/projects/ProjectDrawer"));
 
 export default function HomePage({
   lang,
-  content,
-  profileMeta,
+  locale,
+  profile,
   copiedEmail,
   onLanguageChange,
-  onOpenCv,
   onCopyEmail,
 }) {
   const [selectedProjectState, setSelectedProjectState] = useState(null);
@@ -40,16 +40,16 @@ export default function HomePage({
     }
   }
 
-  const allProjects = [content.works.flagship, ...content.works.items];
-  const selectedProject = selectedProjectState
-    ? allProjects.find((item) => item.id === selectedProjectState.id) ?? null
+  const rawSelectedProject = selectedProjectState
+    ? getProjectById(selectedProjectState.id)
+    : null;
+  const selectedProject = rawSelectedProject
+    ? localizeProject(rawSelectedProject, lang)
     : null;
   const selectedProjectMeta = selectedProject
     ? {
         indexLabel: selectedProjectState.indexLabel,
-        categoryLabel:
-          content.works.filters.find((f) => f.id === selectedProject.category)?.label ??
-          selectedProject.category,
+        categoryLabel: selectedProject.categoryLabels.join(" · "),
       }
     : null;
 
@@ -59,15 +59,14 @@ export default function HomePage({
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:bg-sheet focus:p-3"
       >
-        {content.meta.skipToContent}
+        {locale.navigation.skipToContent}
       </a>
 
       <Navbar
-        content={content}
-        profileMeta={profileMeta}
+        navCopy={locale.navigation}
+        profile={profile}
         lang={lang}
         onLanguageChange={onLanguageChange}
-        onOpenCv={onOpenCv}
       />
 
       <main
@@ -76,33 +75,32 @@ export default function HomePage({
         className="studio-main scroll-mt-[68px] [overflow-wrap:anywhere]"
       >
         <HeroSection
-          content={content.hero}
-          lang={lang}
-          name={profileMeta.fullName}
-          cvLabel={content.meta.cvButtonLabel}
-          onOpenCv={onOpenCv}
+          homeCopy={locale.home}
+          profile={profile}
         />
 
         <div className="studio-body">
           <ChapterFlow chapter={1} />
           <ProjectsLedger
-            works={content.works}
-            workbench={content.hero.workbench}
+            lang={lang}
+            copy={locale.development}
             onSelectProject={openProjectDrawer}
           />
           <ChapterFlow chapter={2} />
-          <TeachingLabSection teaching={content.teaching} />
+          <TeachingLabSection
+            lang={lang}
+            roboticsCopy={locale.robotics}
+          />
           <ChapterFlow chapter={3} />
           <TechMatrixSection
-            lead={content.hero.lead}
-            capabilities={content.capabilities}
-            credentials={content.credentials}
+            lang={lang}
+            copy={locale.capabilities}
           />
           <ChapterFlow chapter={4} />
           <ContactFooter
-            contact={content.contact}
-            profileMeta={profileMeta}
             lang={lang}
+            contactCopy={locale.contact}
+            profile={profile}
             copiedEmail={copiedEmail}
             onCopyEmail={onCopyEmail}
           />
@@ -115,8 +113,9 @@ export default function HomePage({
             project={selectedProject}
             projectMeta={selectedProjectMeta}
             onClose={closeProjectDrawer}
-            drawerCopy={content.works.drawer}
-            liveDemoCopy={content.dialogs.liveDemo}
+            drawerCopy={locale.development.drawer}
+            liveDemoCopy={locale.development.liveDemo}
+            commonCopy={locale.common}
           />
         )}
       </Suspense>

@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef } from "react";
+import { formatTemplate } from "@/content";
 
 // Semicircular 0–9 IELTS Band Scale (true circular SVG geometry, zero distortion)
 const CX = 140;
@@ -18,7 +19,7 @@ function polar(radius, bandValue) {
 }
 
 export default memo(function BandScoreInstrument({
-  vi,
+  copy,
   score = 6.0,
   revealed,
   reducedMotion,
@@ -102,11 +103,7 @@ export default memo(function BandScoreInstrument({
         viewBox="0 0 280 148"
         className="ielts-gauge-svg"
         role="img"
-        aria-label={
-          vi
-            ? `Thang điểm IELTS Academic từ 0 đến 9, kết quả Overall ${formatted}`
-            : `IELTS Academic 0 to 9 band scale showing Overall ${formatted}`
-        }
+        aria-label={formatTemplate(copy.ieltsGaugeAriaTemplate, { score: formatted })}
       >
         {/* Subtle inner reference arc */}
         <path
@@ -214,7 +211,7 @@ export default memo(function BandScoreInstrument({
       {/* Oversized Editorial Band Score Readout (accessible static value + animated visual) */}
       <div className="ielts-score-readout">
         <span className="sr-only">
-          {vi ? `IELTS Academic Overall ${formatted} trên thang điểm 9` : `IELTS Academic Overall ${formatted} out of 9`}
+          {formatTemplate(copy.ieltsSrTemplate, { score: formatted })}
         </span>
         <div className="ielts-score-digits" aria-hidden="true">
           <span ref={integerRef}>{wholeStr}</span>

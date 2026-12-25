@@ -1,7 +1,5 @@
 import ActionLabel from "@/shared/ui/ActionLabel";
 
-const STAGE_CODES = ["L01", "L02", "L03"];
-
 function MilestoneIcon({ index }) {
   if (index === 0) {
     return (
@@ -33,14 +31,15 @@ function MilestoneIcon({ index }) {
 }
 
 export default function TeachingRoadmap({
-  vi,
+  stageLabel,
   heading,
   activeStage,
   levels,
   inView,
   onSelectStage,
 }) {
-  const stageLabel = vi ? "CHẶNG" : "STAGE";
+  const activeCode = levels[activeStage]?.code ?? "L01";
+  const lastCode = levels[levels.length - 1]?.code ?? "L03";
   const progressRatio = activeStage === 0 ? 0.14 : activeStage === 1 ? 0.56 : 1;
 
   return (
@@ -50,12 +49,11 @@ export default function TeachingRoadmap({
       style={{ "--roadmap-progress": progressRatio }}
     >
       <div className="roadmap-console-header tabular-nums-mono">
-        <span>{`${stageLabel} ${STAGE_CODES[activeStage]} / L03`}</span>
-        <span className="roadmap-active-code">{STAGE_CODES[activeStage]}</span>
+        <span>{`${stageLabel} ${activeCode} / ${lastCode}`}</span>
+        <span className="roadmap-active-code">{activeCode}</span>
       </div>
 
       <div className="roadmap-milestones" role="group" aria-label={heading}>
-        {/* Vertical engineering signal rail */}
         <div className="roadmap-rail" aria-hidden="true">
           <span className="roadmap-rail-fill" />
           <span className="roadmap-rail-signal" />
@@ -64,7 +62,7 @@ export default function TeachingRoadmap({
         {levels.map((level, index) => {
           const isActive = activeStage === index;
           const isCompleted = index < activeStage;
-          const code = STAGE_CODES[index];
+          const code = level.code;
 
           return (
             <button

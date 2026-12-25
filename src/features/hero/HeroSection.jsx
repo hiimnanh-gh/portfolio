@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDownRight, FileText, ScanLine, Image as Photo } from "lucide-react";
+import { ArrowDownRight, ScanLine, Image as Photo } from "lucide-react";
 import ScanText from "@/shared/motion/ScanText";
 import ActionLabel from "@/shared/ui/ActionLabel";
 import SignalField from "./SignalField";
@@ -44,7 +44,7 @@ function traceContours(image, canvas) {
   canvas.dataset.ready = "true";
 }
 
-function ArmStudy({ vi, coverRef, onSetCue }) {
+function ArmStudy({ toggleCopy, coverRef, onSetCue }) {
   const stage = useRef(null);
   const photo = useRef(null);
   const drawing = useRef(null);
@@ -88,7 +88,6 @@ function ArmStudy({ vi, coverRef, onSetCue }) {
       node.style.setProperty("--ly", `${localY}px`);
       node.dataset.inspect = "";
 
-      // Detect proximity to gripper/motor center (0.114, 0.727) for subtle CAD focus
       const rx = localX / rect.width;
       const ry = localY / rect.height;
       const nearMotor = Math.hypot(rx - 0.114, ry - 0.727) < 0.22;
@@ -187,14 +186,21 @@ function ArmStudy({ vi, coverRef, onSetCue }) {
         <span className="scan-icon" aria-hidden="true">
           {blueprint ? <Photo size={18} /> : <ScanLine size={18} />}
         </span>
-        <ActionLabel>{blueprint ? (vi ? "Ảnh gốc" : "Photo") : (vi ? "Bản vẽ" : "Blueprint")}</ActionLabel>
+        <ActionLabel>{blueprint ? toggleCopy.toPhoto : toggleCopy.toBlueprint}</ActionLabel>
       </button>
     </>
   );
 }
 
-export default function HeroSection({ content, lang, name, cvLabel, onOpenCv }) {
-  const vi = lang === "vi";
+function splitDisplayName(displayName) {
+  const trimmed = String(displayName || "").trim();
+  const split = trimmed.lastIndexOf(" ");
+  if (split <= 0) return [trimmed, ""];
+  return [trimmed.slice(0, split), trimmed.slice(split + 1)];
+}
+
+export default function HeroSection({ homeCopy, profile }) {
+  const { hero, motor } = homeCopy;
   const coverRef = useRef(null);
   const actions = useRef(null);
   const [initialPhase] = useState(getInitialHeroPhase);
@@ -238,23 +244,29 @@ export default function HeroSection({ content, lang, name, cvLabel, onOpenCv }) 
     };
   }, []);
 
-  const split = name.lastIndexOf(" ");
+  const [firstLine, secondLine] = splitDisplayName(profile.displayName);
+
   return (
-    <DriveSequence vi={vi}>
+    <DriveSequence copy={motor}>
       <div className="cover" ref={coverRef} data-hero-phase={initialPhase}>
         <HeroAtmosphere />
         <SignalField />
-        <ArmStudy vi={vi} coverRef={coverRef} onSetCue={setCtaCue} />
+        <ArmStudy toggleCopy={hero.blueprintToggle} coverRef={coverRef} onSetCue={setCtaCue} />
         <div className="cover-copy">
-          <p className="availability"><span />{content.status}</p>
-          <h1 id="hero-heading" aria-label={name}>
-            <ScanText text={name.slice(0, split)} />
-            <ScanText text={name.slice(split + 1)} last />
+          <p className="availability"><span />{profile.availabilityLabel}</p>
+          <h1 id="hero-heading" aria-label={profile.fullName}>
+            <ScanText text={firstLine} last={!secondLine} />
+            {secondLine && <ScanText text={secondLine} last />}
           </h1>
-          <p className="cover-intro">{content.headlinePrefix} <em>{content.headlineAccent}</em> {content.headlineSuffix}</p>
+          <p className="tabular-nums-mono mb-3 text-xs font-medium uppercase tracking-[0.08em] text-[#ffb085]/90 sm:text-[13px]">
+            {hero.roleSubtitle}
+          </p>
+          <p className="cover-intro">
+            {hero.introPrefix} <em>{hero.introAccent}</em> {hero.introSuffix}
+          </p>
           <div ref={actions} className="cover-actions">
             <SectionLink href="#works" className="project-action">
-              <ActionLabel>{content.primaryCta}</ActionLabel>
+              <ActionLabel>{hero.primaryCta}</ActionLabel>
               <ArrowDownRight size={19} aria-hidden="true" />
             </SectionLink>
             <SectionLink
@@ -265,7 +277,7 @@ export default function HeroSection({ content, lang, name, cvLabel, onOpenCv }) 
               onFocus={() => setCtaCue("rover")}
               onBlur={() => setCtaCue(null)}
             >
-              <ActionLabel>{vi ? "Thử robot" : "Try the rover"}</ActionLabel>
+              <ActionLabel>{hero.secondaryCta}</ActionLabel>
               <svg
                 className="bot-face"
                 viewBox="0 0 24 24"
@@ -283,7 +295,6 @@ export default function HeroSection({ content, lang, name, cvLabel, onOpenCv }) 
                 <path className="bot-signal" d="M15 4q2 0 2 2M16 .5Q21 1 21 6" />
               </svg>
             </SectionLink>
-            <button type="button" onClick={onOpenCv}>{cvLabel} <FileText size={16} /></button>
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { Maximize2, Minimize2, Pause, Play, RotateCcw } from "lucide-react";
 
 export default function ParticleControls({
-  vi,
+  copy,
   paused,
   isFullscreen,
   fullscreenBtnRef,
@@ -9,16 +9,12 @@ export default function ParticleControls({
   onReset,
   onToggleFullscreen,
 }) {
-  const pauseLabel = paused
-    ? vi ? "Tiếp tục xoay tự động" : "Resume auto-rotation"
-    : vi ? "Tạm dừng xoay tự động" : "Pause auto-rotation";
-  const resetLabel = vi ? "Đặt lại góc nhìn" : "Reset orientation";
-  const fsLabel = isFullscreen
-    ? vi ? "Thoát toàn màn hình" : "Exit fullscreen"
-    : vi ? "Mở toàn màn hình" : "Fullscreen visualization";
+  const pauseLabel = paused ? copy.resumeAuto : copy.pauseAuto;
+  const resetLabel = copy.resetView;
+  const fsLabel = isFullscreen ? copy.exitFs : copy.enterFs;
 
   return (
-    <div className="particle-controls" role="group" aria-label={vi ? "Điều khiển mô hình 3D" : "3D sculpture controls"}>
+    <div className="particle-controls" role="group" aria-label={copy.controlsAria}>
       <button
         type="button"
         className="pctrl-btn pctrl-pause"

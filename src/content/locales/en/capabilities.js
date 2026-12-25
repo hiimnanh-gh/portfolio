@@ -1,0 +1,48 @@
+export const capabilities = {
+  kicker: "Engineering in motion · 3D Index",
+  heading: "Capabilities",
+  lead: "Focused on frontend-driven full-stack software development with backend and database fundamentals, alongside technology teaching and ongoing exploration of Embedded Systems, IoT & Robotics.",
+  skillMatrixHeading: "Skills by experience focus",
+  disciplineGroupAria: "Capability discipline groups",
+  sculpture: {
+    figureLabels: [
+      "FIG. 01 / FRONTEND & INTERACTIVE 3D",
+      "FIG. 02 / BACKEND & DATABASES",
+      "FIG. 03 / EMBEDDED, IOT & AI (EXPLORING)",
+      "FIG. 04 / TEACHING & ROBOTICS EDUCATION",
+    ],
+    figureDescriptions: [
+      "3D parametric knot particle sculpture representing frontend and interactive web development",
+      "3D connected service network particle sculpture representing backend, databases and DevOps",
+      "3D microcontroller board particle sculpture representing embedded systems, IoT exploration and AI integration",
+      "3D educational robot and command blocks particle sculpture representing technology teaching and robotics education",
+    ],
+    ptsTitle: "Active rendered particle count",
+    pausedHint: "Rotation paused",
+    dragHint: "Drag to orbit · Click to pulse",
+    controlsAria: "3D sculpture controls",
+    pauseAuto: "Pause auto-rotation",
+    resumeAuto: "Resume auto-rotation",
+    resetView: "Reset orientation",
+    enterFs: "Fullscreen visualization",
+    exitFs: "Exit fullscreen",
+  },
+  archive: {
+    kicker: "Experience, Education & Credentials",
+    heading: "Experience and education",
+    experienceDivider: "WORK EXPERIENCE",
+    educationDivider: "HIGHER EDUCATION",
+    certificationDivider: "LANGUAGE CREDENTIAL",
+    languageQualificationKicker: "ENGLISH LANGUAGE QUALIFICATION",
+    companyWebsiteLabel: "Company website",
+    archModelTag: "STUDIO MODEL",
+    archBlueprintTag: "BLUEPRINT VIEW",
+    archModelBtn: "Model",
+    archBlueprintBtn: "Blueprint",
+    archAria:
+      "Abstract isometric architectural engineering illustration for university education",
+    ieltsGaugeAriaTemplate:
+      "IELTS Academic 0 to 9 band scale showing Overall {score}",
+    ieltsSrTemplate: "IELTS Academic Overall {score} out of 9",
+  },
+};

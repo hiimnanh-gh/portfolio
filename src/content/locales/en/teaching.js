@@ -1,0 +1,23 @@
+export const teaching = {
+  kicker: "02 // Technology Education",
+  heading: "Teaching & Curriculum Development",
+  lead: "From classroom instruction to curriculum authoring and robotics assistance for students aged 4–18, I focus on hands-on experimentation and testable thinking.",
+  ageRangeBadge: "Student ages: 4–18",
+  workAreasHeading: "Teaching & curriculum scope",
+  statsHeading: "Curriculum development record",
+  statsFootnote: "Each figure is reported independently and not summed across categories.",
+  stageLabel: "STAGE",
+  activeStageBadge: "Active stage",
+  principleHeading: "Classroom practice",
+  replayLabel: "Replay",
+  demos: {
+    repeat4x: "Repeat 4×",
+    moveForward: "Move forward",
+    turnRight90: "Turn right 90°",
+    l01Aria: "Loop demonstration drawing a closed square in 4 iterations",
+    l01ReplayAria: "Replay L01 demonstration",
+    l02ReplayAria: "Replay L02 demonstration",
+    l03Aria: "BFS maze navigation demonstration with valid obstacle-free route",
+    l03ReplayAria: "Replay L03 maze demonstration",
+  },
+};

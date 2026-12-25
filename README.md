@@ -1,54 +1,46 @@
-# Nguyen Anh — Software Engineer Portfolio
+# Nguyên Anh — Personal Portfolio (V2 Development)
 
-> A minimalist, privacy-focused developer portfolio showcasing full-stack enterprise systems and lightweight client-side utilities.
+Bilingual (Vietnamese / English) personal portfolio of **Đào Nguyên Anh (Nguyên Anh)** — **Full-stack Developer & Technology Educator**.
 
-[![Live Portfolio](https://img.shields.io/badge/Live_Portfolio-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://your-portfolio.vercel.app)
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/hiimnanh-gh)
-
----
-
-## About Me
-
-I am a Software Engineer focused on building robust, scalable web applications and intuitive user interfaces. My core expertise spans modern frontend frameworks (React, Angular) and enterprise backend architectures (Spring Boot, RESTful APIs, WebSocket, Relational Databases).
-
-I prioritize performance, maintainable code architectures, and user-centric minimal designs inspired by clean engineering aesthetics.
+- **Production site:** https://nguyenanh-dev.vercel.app/
+- **GitHub:** https://github.com/hiimnanh-gh
 
 ---
 
-## Portfolio Architecture & Highlights
+## Disciplines
 
-This portfolio is designed with a **Ben Adam-inspired dark interface** to deliver an immediate, distraction-free reading experience for recruiters and engineering leads:
-
-- **Interactive In-App Live Demo Previewer**: Embedded sandboxed modal (`iframe`) enabling instant interaction with deployed web applications directly inside the portfolio without leaving the page.
-- **100% Client-Side Speed**: Zero bloated runtime UI dependencies, styled with modern scoped CSS/Tailwind.
-- **Responsive & Accessible**: Fully optimized for desktop, tablet, and mobile displays with keyboard navigation support (Escape key modal dismiss).
-
----
-
-## Featured Projects
-
-| Project                                                             | Category              | Key Tech Stack                                             | Key Architectural Features                                                                                                                                |
-| :------------------------------------------------------------------ | :-------------------- | :--------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **[DevTools Suite](https://github.com/hiimnanh-gh/devtools-suite)** | Developer Utilities   | React 19, Vite, Modular CSS, Web Audio API                 | 8-in-1 privacy-first browser tools running 100% client-side (CSS Generators, JSON/SVG Minifiers, Base64/JWT Decoders with expiry checks, Pomodoro Timer). |
-| **[Rikkei LMS](https://github.com/hiimnanh-gh/Rikkei-Project-LMS)** | Full-Stack Enterprise | React 19, Spring Boot 3, Spring Security, WebSocket, MySQL | Enterprise learning portal with RBAC (Admin/Teacher/Student), automated quiz grading, real-time STOMP messaging, and Apache POI bulk Excel parsing.       |
-| **[HMS - Hotel Management](https://github.com/hiimnanh-gh)**        | Frontend Web App      | Angular 17 Standalone, TypeScript, RxJS, Route Guards      | Operations dashboard and booking system featuring dynamic room availability filtering, coupon validation, and functional route protection.                |
-| **[SIMS - Student Academic System](https://github.com/hiimnanh-gh)** | Enterprise System     | ASP.NET Core 8, C# (.NET 8), Entity Framework, SQL Server  | Centralized academic platform managing complex relational entities across faculties, courses, class schedules, grading, and cookie authentication.        |
+1. Coding & Software Development (Frontend-focused Full-stack)
+2. Robotics Education & Interactive Simulations
+3. Embedded Systems & IoT (Currently Exploring)
+4. Teaching & Curriculum Development
+5. Creative Arts, Music & Filmmaking
 
 ---
 
-## Technical Skills
+## Featured Public Projects
 
-- **Frontend**: React, Angular, TypeScript, JavaScript (ES6+), Tailwind CSS, Redux Toolkit, RxJS, HTML5/CSS3.
-- **Backend & Database**: Java, Spring Boot 3, C# / ASP.NET Core 8, Spring Security, JWT, EF Core, Spring Data JPA, REST APIs, WebSocket (STOMP), MySQL, MS SQL Server.
-- **Tooling & Workflow**: Git/GitHub, Maven, Vite, Vercel, Postman, Linux.
-
----
-
-## Connect With Me
-
-- **GitHub**: [@hiimnanh-gh](https://github.com/hiimnanh-gh)
-- **Email**: [daonguyenanhprivate@gmail.com](mailto:daonguyenanhprivate@gmail.com)
+| Project | Role | Stack | Repository |
+| :--- | :--- | :--- | :--- |
+| **EMS-CAD** (Graduation Project, Team of 4) | Frontend Developer | React, Vite, Tailwind CSS, Zustand, React Leaflet, WebSocket, STOMP | [datn-website](https://github.com/hiimnanh-gh/datn-website) |
+| **Cinema Management System** | Full-stack Developer | C#, .NET 8, Entity Framework Core, SQL Server | [CMS](https://github.com/hiimnanh-gh/CMS) |
+| **SmartHome Ultra** (In Development) | Independent Developer | React, Vite, ESP32 Firmware, Wi-Fi, WebSocket, JSON, C++, ArduinoJson | [smart_house](https://github.com/hiimnanh-gh/smart_house) |
+| **DevTools Suite** | Frontend Developer | React 19, Vite, Tailwind CSS, JavaScript, Web Audio API | [devtools-suite](https://github.com/hiimnanh-gh/devtools-suite) |
 
 ---
 
-_© 2026 Nguyen Anh. All projects built with care and attention to detail._
+## Development Scripts
+
+```bash
+npm run dev               # Start local Vite dev server
+npm run validate:content  # Validate canonical bilingual content & local assets
+npm run lint              # Run ESLint across the repository
+npm run build             # Build production bundle to dist/
+npm run preview           # Preview the production bundle locally
+```
+
+---
+
+## Documentation
+
+- [docs/architecture.md](./docs/architecture.md) — Feature-based and page-based codebase architecture
+- [docs/content-guidelines.md](./docs/content-guidelines.md) — Canonical content model, localization, privacy and validation rules

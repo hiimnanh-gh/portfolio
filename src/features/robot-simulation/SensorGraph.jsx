@@ -1,4 +1,5 @@
 import { forwardRef, useImperativeHandle, useRef } from "react";
+import { formatTemplate } from "@/content";
 
 // Fixed true-aspect SVG coordinate space so circular markers NEVER distort
 const W = 420;
@@ -15,7 +16,7 @@ function yForCm(cm) {
   return PAD_T + ((100 - clamped) / 100) * PLOT_H;
 }
 
-const SensorGraph = forwardRef(function SensorGraph({ vi, thresholdCm }, ref) {
+const SensorGraph = forwardRef(function SensorGraph({ copy, thresholdCm }, ref) {
   const traceLineRef = useRef(null);
   const traceAreaRef = useRef(null);
   const dotOuterRef = useRef(null);
@@ -90,9 +91,7 @@ const SensorGraph = forwardRef(function SensorGraph({ vi, thresholdCm }, ref) {
   return (
     <div className="sensor-graph-panel">
       <div className="sensor-graph-header">
-        <span className="sensor-graph-title">
-          {vi ? "Đồ thị khoảng cách theo thời gian" : "Distance vs. time telemetry"}
-        </span>
+        <span className="sensor-graph-title">{copy.title}</span>
         <span ref={readoutTagRef} className="sensor-graph-live tabular-nums-mono">
           100 cm · 0.00s
         </span>
@@ -102,11 +101,7 @@ const SensorGraph = forwardRef(function SensorGraph({ vi, thresholdCm }, ref) {
         viewBox={`0 0 ${W} ${H}`}
         className="sensor-graph-svg"
         role="img"
-        aria-label={
-          vi
-            ? `Đồ thị khoảng cách cảm biến theo thời gian với ngưỡng dừng ${thresholdCm} cm`
-            : `Distance sensor telemetry graph with ${thresholdCm} cm stop threshold`
-        }
+        aria-label={formatTemplate(copy.ariaTemplate, { threshold: thresholdCm })}
       >
         <defs>
           <linearGradient id="sensor-trace-fill" x1="0" y1="0" x2="0" y2="1">
@@ -245,7 +240,7 @@ const SensorGraph = forwardRef(function SensorGraph({ vi, thresholdCm }, ref) {
           fontSize="9.5"
           fontFamily="JetBrains Mono, ui-monospace, monospace"
         >
-          {vi ? "Thời gian mô phỏng (t)" : "Elapsed time (t)"}
+          {copy.elapsedAxis}
         </text>
         <text
           ref={xEndLabelRef}

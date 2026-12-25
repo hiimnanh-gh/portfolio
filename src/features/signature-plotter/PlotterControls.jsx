@@ -10,9 +10,10 @@ import {
 } from "lucide-react";
 import ActionLabel from "@/shared/ui/ActionLabel";
 import { INK_SWATCHES, STROKE_WIDTHS } from "./plotterGeometry";
+import { formatTemplate } from "@/content";
 
 export default memo(function PlotterControls({
-  vi,
+  copy,
   mode,
   inkColor,
   strokeWidth,
@@ -37,25 +38,19 @@ export default memo(function PlotterControls({
 
   if (!isManual) {
     const primaryLabel = isSigPlaying
-      ? vi ? "Tạm dừng" : "Pause"
+      ? copy.buttons.pause
       : isSigPaused
-        ? vi ? "Tiếp tục" : "Resume"
-        : vi ? "Vẽ lại" : "Replay";
+        ? copy.buttons.resume
+        : copy.buttons.replaySignature;
 
     return (
       <div className="plotter-bar">
         <p className="plotter-hint">
           {isSigPlaying
-            ? vi
-              ? "Máy đang vẽ chữ ký Nguyên Anh theo tọa độ cáp XY."
-              : "Plotting Nguyên Anh lettering along XY cable coordinates."
+            ? copy.hints.playing
             : isSigPaused
-              ? vi
-                ? "Đã tạm dừng — chọn Tiếp tục để hoàn tất nét vẽ."
-                : "Paused — select Resume to continue plotting."
-              : vi
-                ? "Chữ ký hoàn tất — bấm Vẽ lại hoặc chuyển sang Tự vẽ để điều khiển đầu bút."
-                : "Lettering complete — replay or switch to Sketch to drive the pen."}
+              ? copy.hints.paused
+              : copy.hints.done}
         </p>
 
         <div className="plotter-actions">
@@ -79,7 +74,7 @@ export default memo(function PlotterControls({
             <span className="plotter-btn-icon" aria-hidden="true">
               <PenLine size={16} />
             </span>
-            <ActionLabel>{vi ? "Tự vẽ" : "Sketch"}</ActionLabel>
+            <ActionLabel>{copy.buttons.sketch}</ActionLabel>
           </button>
         </div>
       </div>
@@ -87,26 +82,26 @@ export default memo(function PlotterControls({
   }
 
   const replayLabel = isSketchPlaying
-    ? vi ? "Tạm dừng" : "Pause"
+    ? copy.buttons.pause
     : isSketchPaused
-      ? vi ? "Tiếp tục" : "Resume"
-      : vi ? "Phát lại nét vẽ" : "Replay sketch";
+      ? copy.buttons.resume
+      : copy.buttons.replaySketch;
 
   return (
     <div className="plotter-bar plotter-bar-sketch">
-      <div className="plotter-sketch-tools" role="toolbar" aria-label={vi ? "Công cụ vẽ tay" : "Sketch tools"}>
-        {/* Ink color swatches */}
-        <div className="plotter-tool-group" role="group" aria-label={vi ? "Màu mực" : "Ink color"}>
+      <div className="plotter-sketch-tools" role="toolbar" aria-label={copy.toolbarAria}>
+        <div className="plotter-tool-group" role="group" aria-label={copy.inkColorAria}>
           {INK_SWATCHES.map((swatch) => {
             const active = inkColor === swatch.color;
+            const swatchLabel = copy.swatches[swatch.id] ?? swatch.id;
             return (
               <button
                 key={swatch.id}
                 type="button"
                 className="plotter-swatch-btn"
                 aria-pressed={active}
-                aria-label={vi ? swatch.labelVi : swatch.labelEn}
-                title={vi ? swatch.labelVi : swatch.labelEn}
+                aria-label={swatchLabel}
+                title={swatchLabel}
                 onClick={() => onSelectColor(swatch.color)}
               >
                 <span className="plotter-swatch-dot" style={{ background: swatch.color }} />
@@ -115,18 +110,18 @@ export default memo(function PlotterControls({
           })}
         </div>
 
-        {/* Stroke thickness presets */}
-        <div className="plotter-tool-group" role="group" aria-label={vi ? "Độ dày nét" : "Stroke width"}>
+        <div className="plotter-tool-group" role="group" aria-label={copy.strokeWidthAria}>
           {STROKE_WIDTHS.map((preset) => {
             const active = strokeWidth === preset.value;
+            const widthLabel = copy.widths[preset.id] ?? preset.id;
             return (
               <button
                 key={preset.id}
                 type="button"
                 className="plotter-width-btn"
                 aria-pressed={active}
-                aria-label={vi ? `Nét ${preset.labelVi}` : `${preset.labelEn} stroke`}
-                title={vi ? preset.labelVi : preset.labelEn}
+                aria-label={formatTemplate(copy.strokeWidthLabelTemplate, { label: widthLabel })}
+                title={widthLabel}
                 onClick={() => onSelectWidth(preset.value)}
               >
                 <span
@@ -147,7 +142,7 @@ export default memo(function PlotterControls({
           onClick={onUndoSketch}
         >
           <Undo2 size={15} aria-hidden="true" />
-          <span>{vi ? "Hoàn tác" : "Undo"}</span>
+          <span>{copy.buttons.undo}</span>
         </button>
 
         <button
@@ -157,7 +152,7 @@ export default memo(function PlotterControls({
           onClick={onClearSketch}
         >
           <Eraser size={15} aria-hidden="true" />
-          <span>{vi ? "Xóa nét" : "Clear"}</span>
+          <span>{copy.buttons.clear}</span>
         </button>
 
         <button
@@ -177,10 +172,10 @@ export default memo(function PlotterControls({
           className="plotter-btn plotter-btn-ghost"
           disabled={!hasSketch}
           onClick={onDownloadPng}
-          aria-label={vi ? "Tải ảnh PNG bản vẽ của bạn" : "Download your sketch as PNG"}
+          aria-label={copy.downloadPngAria}
         >
           <Download size={15} aria-hidden="true" />
-          <span>PNG</span>
+          <span>{copy.buttons.png}</span>
         </button>
 
         <button
@@ -189,7 +184,7 @@ export default memo(function PlotterControls({
           onClick={onRestoreSignature}
         >
           <RotateCcw size={15} aria-hidden="true" />
-          <span>{vi ? "Khôi phục" : "Restore"}</span>
+          <span>{copy.buttons.restore}</span>
         </button>
       </div>
     </div>

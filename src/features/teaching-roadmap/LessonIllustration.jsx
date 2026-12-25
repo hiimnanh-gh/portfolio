@@ -99,7 +99,7 @@ const MAZE_BFS_PATH = solveMazeBFS();
 /* ============================================================================
  * L01 — LOGIC & VISUAL BLOCKS (Repeat 4x: Move forward + Turn right 90 deg)
  * ============================================================================ */
-function StageLogicDemo({ vi, active, inView, reducedMotion }) {
+function StageLogicDemo({ copy, active, inView, reducedMotion }) {
   const [replayKey, setReplayKey] = useState(0);
   const rootRef = useRef(null);
   const pathRef = useRef(null);
@@ -248,11 +248,7 @@ function StageLogicDemo({ vi, active, inView, reducedMotion }) {
         viewBox="0 0 420 138"
         className="lesson-demo-svg"
         role="img"
-        aria-label={
-          vi
-            ? "Minh họa vòng lặp 4 lần vẽ hình vuông kín"
-            : "Loop demonstration drawing a closed square in 4 iterations"
-        }
+        aria-label={copy.demos.l01Aria}
       >
         {/* Connected visual command blocks */}
         <g>
@@ -266,7 +262,7 @@ function StageLogicDemo({ vi, active, inView, reducedMotion }) {
             strokeLinejoin="round"
           />
           <text x="24" y="33" fill="#FFF4DB" fontSize="11.5" fontWeight="600" fontFamily="JetBrains Mono, ui-monospace, monospace">
-            {vi ? "Lặp lại 4 lần" : "Repeat 4×"}
+            {copy.demos.repeat4x}
           </text>
           <rect x="158" y="21" width="36" height="16" rx="3" fill="#FF6825" />
           <text
@@ -287,7 +283,7 @@ function StageLogicDemo({ vi, active, inView, reducedMotion }) {
             <rect x="52" y="47" width="146" height="23" rx="4" fill="#FAF8F4" stroke="#161614" strokeWidth="1.4" />
             <circle cx="64" cy="58.5" r="3" fill="#1B4965" />
             <text x="74" y="62.5" fill="#161614" fontSize="11" fontWeight="600" fontFamily="Be Vietnam Pro, sans-serif">
-              {vi ? "Tiến thẳng" : "Move forward"}
+              {copy.demos.moveForward}
             </text>
           </g>
 
@@ -296,7 +292,7 @@ function StageLogicDemo({ vi, active, inView, reducedMotion }) {
             <rect x="52" y="74" width="146" height="23" rx="4" fill="#FAF8F4" stroke="#161614" strokeWidth="1.4" />
             <circle cx="64" cy="85.5" r="3" fill="#FF6825" />
             <text x="74" y="89.5" fill="#161614" fontSize="11" fontWeight="600" fontFamily="Be Vietnam Pro, sans-serif">
-              {vi ? "Rẽ phải 90°" : "Turn right 90°"}
+              {copy.demos.turnRight90}
             </text>
           </g>
         </g>
@@ -354,10 +350,10 @@ function StageLogicDemo({ vi, active, inView, reducedMotion }) {
           type="button"
           className="lesson-replay-btn"
           onClick={() => setReplayKey((k) => k + 1)}
-          aria-label={vi ? "Phát lại minh họa L01" : "Replay L01 demonstration"}
+          aria-label={copy.demos.l01ReplayAria}
         >
           <RotateCcw size={13} aria-hidden="true" />
-          <span>{vi ? "Phát lại" : "Replay"}</span>
+          <span>{copy.replayLabel}</span>
         </button>
       )}
     </div>
@@ -367,7 +363,7 @@ function StageLogicDemo({ vi, active, inView, reducedMotion }) {
 /* ============================================================================
  * L02 — ROBOTICS & SENSORS (Miniature 6-wheel rover stopping at 25 cm rule)
  * ============================================================================ */
-function StageSensorDemo({ vi, active, inView, reducedMotion }) {
+function StageSensorDemo({ copy, active, inView, reducedMotion }) {
   const [replayKey, setReplayKey] = useState(0);
   const trackRef = useRef(null);
   const roverRef = useRef(null);
@@ -530,10 +526,10 @@ function StageSensorDemo({ vi, active, inView, reducedMotion }) {
           type="button"
           className="lesson-replay-btn"
           onClick={() => setReplayKey((k) => k + 1)}
-          aria-label={vi ? "Phát lại minh họa L02" : "Replay L02 demonstration"}
+          aria-label={copy.demos.l02ReplayAria}
         >
           <RotateCcw size={13} aria-hidden="true" />
-          <span>{vi ? "Phát lại" : "Replay"}</span>
+          <span>{copy.replayLabel}</span>
         </button>
       )}
     </div>
@@ -543,7 +539,7 @@ function StageSensorDemo({ vi, active, inView, reducedMotion }) {
 /* ============================================================================
  * L03 — ALGORITHMS & MINI PROJECTS (Real BFS Maze-Solving Rover)
  * ============================================================================ */
-function StageMazeDemo({ vi, active, inView, reducedMotion }) {
+function StageMazeDemo({ copy, active, inView, reducedMotion }) {
   const [replayKey, setReplayKey] = useState(0);
   const trailRef = useRef(null);
   const roverRef = useRef(null);
@@ -668,11 +664,7 @@ function StageMazeDemo({ vi, active, inView, reducedMotion }) {
         viewBox="0 0 420 144"
         className="lesson-demo-svg"
         role="img"
-        aria-label={
-          vi
-            ? "Minh họa thuật toán BFS tìm đường vượt mê cung không chạm tường"
-            : "BFS maze navigation demonstration with valid obstacle-free route"
-        }
+        aria-label={copy.demos.l03Aria}
       >
         <rect x={ox - 6} y={oy - 6} width={gridW + 12} height={gridH + 12} rx="6" fill="#0E2433" stroke="#161614" strokeWidth="1.5" />
 
@@ -767,22 +759,22 @@ function StageMazeDemo({ vi, active, inView, reducedMotion }) {
           type="button"
           className="lesson-replay-btn"
           onClick={() => setReplayKey((k) => k + 1)}
-          aria-label={vi ? "Phát lại minh họa mê cung L03" : "Replay L03 maze demonstration"}
+          aria-label={copy.demos.l03ReplayAria}
         >
           <RotateCcw size={13} aria-hidden="true" />
-          <span>{vi ? "Phát lại" : "Replay"}</span>
+          <span>{copy.replayLabel}</span>
         </button>
       )}
     </div>
   );
 }
 
-export default memo(function LessonIllustration({ index, vi, active, inView, reducedMotion }) {
+export default memo(function LessonIllustration({ index, copy, active, inView, reducedMotion }) {
   if (index === 0) {
-    return <StageLogicDemo vi={vi} active={active} inView={inView} reducedMotion={reducedMotion} />;
+    return <StageLogicDemo copy={copy} active={active} inView={inView} reducedMotion={reducedMotion} />;
   }
   if (index === 1) {
-    return <StageSensorDemo vi={vi} active={active} inView={inView} reducedMotion={reducedMotion} />;
+    return <StageSensorDemo copy={copy} active={active} inView={inView} reducedMotion={reducedMotion} />;
   }
-  return <StageMazeDemo vi={vi} active={active} inView={inView} reducedMotion={reducedMotion} />;
+  return <StageMazeDemo copy={copy} active={active} inView={inView} reducedMotion={reducedMotion} />;
 });

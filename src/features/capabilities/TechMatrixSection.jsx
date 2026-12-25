@@ -3,6 +3,13 @@ import SkillScope from "./SkillScope";
 import EducationSection from "@/features/education-timeline/EducationSection";
 import RevealSection from "@/shared/motion/RevealSection";
 import ScanText from "@/shared/motion/ScanText";
+import {
+  getCapabilityDisciplinesView,
+  getCertificationsView,
+  getEducationView,
+  getExperienceView,
+  getSkillCategoriesView,
+} from "@/content";
 import "./capabilities.css";
 
 function splitHeading(text) {
@@ -12,7 +19,7 @@ function splitHeading(text) {
   return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
 }
 
-export default function TechMatrixSection({ capabilities, credentials, lead }) {
+export default function TechMatrixSection({ lang, copy }) {
   const headerRef = useRef(null);
   const [revealed, setRevealed] = useState(() => {
     if (typeof window === "undefined") return true;
@@ -59,8 +66,12 @@ export default function TechMatrixSection({ capabilities, credentials, lead }) {
     };
   }, [revealed]);
 
-  const isVietnamese = /[^\x20-\x7E]/.test(capabilities.heading);
-  const [groupA, groupB] = splitHeading(capabilities.heading);
+  const disciplines = getCapabilityDisciplinesView(lang);
+  const skillCategories = getSkillCategoriesView(lang);
+  const experiences = getExperienceView(lang);
+  const education = getEducationView(lang);
+  const certifications = getCertificationsView(lang);
+  const [groupA, groupB] = splitHeading(copy.heading);
 
   return (
     <RevealSection
@@ -79,28 +90,76 @@ export default function TechMatrixSection({ capabilities, credentials, lead }) {
           <p className="cap-kicker" aria-hidden="true">
             <span className="cap-kicker-code">03</span>
             <span className="cap-kicker-rule" />
-            <span>
-              {isVietnamese ? "Năng lực kỹ thuật · Tương tác 3D" : "Engineering in motion · 3D Index"}
-            </span>
+            <span>{copy.kicker}</span>
           </p>
 
           <h2
             id="capabilities-heading"
-            aria-label={capabilities.heading}
+            aria-label={copy.heading}
             className="cap-scan-title font-sans font-semibold text-ink-primary"
           >
             <ScanText text={groupA} />
             {groupB && <ScanText text={groupB} />}
           </h2>
 
-          <p className="cap-profile-lead">{lead}</p>
+          <p className="cap-profile-lead">{copy.lead}</p>
         </div>
 
-        <SkillScope groups={capabilities.groups} vi={isVietnamese} />
+        <SkillScope
+          groups={disciplines}
+          sculptureCopy={copy.sculpture}
+          disciplineGroupAria={copy.disciplineGroupAria}
+        />
+
+        {/* Qualitative 6-Category Skill Matrix (no percentage bars) */}
+        <div className="mt-12 border-t border-hairline pt-10">
+          <h3 className="tabular-nums-mono text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted">
+            {copy.skillMatrixHeading}
+          </h3>
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {skillCategories.map((category) => (
+              <div
+                key={category.id}
+                className="rounded-studio-md border border-hairline bg-sheet p-5"
+              >
+                <h4 className="flex items-baseline justify-between gap-2 text-base font-semibold text-ink-primary">
+                  <span>{category.title}</span>
+                  <span className="tabular-nums-mono text-xs text-ink-muted">
+                    {String(category.order).padStart(2, "0")}
+                  </span>
+                </h4>
+                <div className="mt-3.5 space-y-3">
+                  {category.tiers.map((tier) => (
+                    <div key={tier.level}>
+                      <p className="tabular-nums-mono text-[11px] font-medium uppercase tracking-[0.04em] text-ink-muted">
+                        {tier.label}
+                      </p>
+                      <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                        {tier.items.map((skill) => (
+                          <li
+                            key={skill}
+                            className="tabular-nums-mono rounded-studio-sm border border-hairline bg-recessed/70 px-2 py-0.5 text-xs text-ink-secondary"
+                          >
+                            {skill}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
 
-      {/* Education & Credentials — Interactive Engineering Archive (Batch 04) */}
-      <EducationSection credentials={credentials} vi={isVietnamese} />
+      {/* Experience, Education & Credentials Archive */}
+      <EducationSection
+        experiences={experiences}
+        education={education}
+        certifications={certifications}
+        copy={copy.archive}
+      />
     </RevealSection>
   );
 }

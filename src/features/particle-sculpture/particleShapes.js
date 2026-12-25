@@ -213,10 +213,10 @@ function pushRing(writer, n, cx, cy, cz, radius, axis, role, energy, techGroup, 
 }
 
 /* ============================================================================
- * SCULPTURE 01 — WEB & 3D SIMULATION: "THE PARAMETRIC KNOT"
+ * SCULPTURE 01 — FRONTEND & INTERACTIVE WEB: "THE PARAMETRIC KNOT"
  * Sculptural (2,3) torus-trefoil tube with analytical Frenet frame normals,
  * twin copper energy filaments, precision cross-section rings, and an outer
- * Compound OBB bounding reference cage (techGroup 3/4).
+ * wireframe bounding reference cage.
  * ============================================================================ */
 function buildParametricKnot(count) {
   const buffers = createShapeBuffers(count);
@@ -250,11 +250,11 @@ function buildParametricKnot(count) {
     return { c, N, B };
   }
 
-  // 1. Compound OBB outer reference cage (~9% of particles, techGroup 3 = Compound OBB / SAT)
+  // 1. Outer wireframe bounding reference cage (~9% of particles)
   const obbCount = floor(count * 0.09);
   pushBoxWireframe(writer, obbCount, 0, 0, 0, 0.96, 0.56, 0.96, 0.98, 0.35, 3, rand, 0.28, 0.16);
 
-  // 2. Precision cross-section rings along the parametric knot (~12% of particles, techGroup 4 = SAT)
+  // 2. Precision cross-section rings along the parametric knot (~12% of particles)
   const ringSliceCount = 24;
   const ptsPerSlice = floor((count * 0.12) / ringSliceCount);
   for (let s = 0; s < ringSliceCount; s += 1) {
@@ -448,9 +448,9 @@ function buildDistributedNetwork(count) {
 }
 
 /* ============================================================================
- * SCULPTURE 03 — EMBEDDED C11 / STM32F4: "THE DIGITAL MICROCONTROLLER"
+ * SCULPTURE 03 — EMBEDDED, IOT & AI EXPLORATION: "THE DIGITAL MICROCONTROLLER"
  * Dense 3D LQFP processor package + 4 edges of 3D bent gull-wing pins +
- * multi-layer PCB traces with electrical pulses + PID/PWM control waveform!
+ * multi-layer PCB traces with electrical pulses + signal response waveforms.
  * ============================================================================ */
 function buildMicrocontroller(count) {
   const buffers = createShapeBuffers(count);
@@ -477,7 +477,7 @@ function buildMicrocontroller(count) {
 
     for (let p = 0; p < pinsPerSide; p += 1) {
       const offset = ((p / (pinsPerSide - 1)) - 0.5) * 0.72;
-      const tech = side === 0 ? 1 : side === 1 ? 4 : side === 2 ? 2 : 3; // CAN / PWM / RingBuffer / PID
+      const tech = side === 0 ? 1 : side === 1 ? 4 : side === 2 ? 2 : 3;
       // Gull-wing 3-point profile: shoulder -> knee drop -> PCB solder foot
       const p0 = rotXZ(offset, 0.01, 0.44);
       const p1 = rotXZ(offset, 0.01, 0.54);
@@ -520,14 +520,14 @@ function buildMicrocontroller(count) {
     }
   }
 
-  // 4. Elevated 3D PID Step-Response & PWM Waveform Ribbon above the PCB (~10%, techGroup 3 & 4)
+  // 4. Elevated 3D Damped Step-Response & Digital Pulse Ribbon above the PCB (~10%)
   const wavePts = floor(count * 0.1);
   const pidPts = floor(wavePts * 0.55);
   const pwmPts = wavePts - pidPts;
   for (let i = 0; i < pidPts; i += 1) {
     const s = i / pidPts;
     const x = (s - 0.5) * 1.56;
-    // Authentic damped second-order PID step response curve
+    // Damped second-order step response curve
     const stepVal = s < 0.08 ? 0 : 1 - Math.exp(-5.4 * (s - 0.08)) * cos(16 * (s - 0.08));
     const y = 0.24 + stepVal * 0.22;
     writer.push(x, y, -0.78, 0, 0.6, 0.8, 0.98, 0.9, s, 3);
@@ -535,7 +535,7 @@ function buildMicrocontroller(count) {
   for (let i = 0; i < pwmPts; i += 1) {
     const s = i / pwmPts;
     const x = (s - 0.5) * 1.56;
-    // Square PWM pulse train with varying duty cycle
+    // Digital square pulse train with varying duty cycle
     const duty = 0.25 + 0.5 * s;
     const cyc = (s * 7) % 1;
     const y = 0.22 + (cyc < duty ? 0.14 : 0);

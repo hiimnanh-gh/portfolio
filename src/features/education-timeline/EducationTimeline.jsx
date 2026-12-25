@@ -1,28 +1,13 @@
 import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import AcademicIllustration from "./AcademicIllustration";
 import CredentialDisplay from "./CredentialDisplay";
 
-function parseAcademicPeriod(period) {
-  const match = String(period || "").match(/^(\d{4})\s*[-–—]\s*(\d{4})\s*(.*)$/);
-  if (!match) {
-    return {
-      start: null,
-      end: null,
-      range: String(period || ""),
-      qualifier: "",
-    };
-  }
-  return {
-    start: match[1],
-    end: match[2],
-    range: `${match[1]} — ${match[2]}`,
-    qualifier: match[3].trim(),
-  };
-}
-
 export default function EducationTimeline({
-  vi,
-  items,
+  experiences,
+  education,
+  certifications,
+  copy,
   revealed,
   inView,
   reducedMotion,
@@ -30,9 +15,8 @@ export default function EducationTimeline({
 }) {
   const [activeEntry, setActiveEntry] = useState(0);
 
-  const educationItem = items.find((item) => item.type === "education") ?? items[0];
-  const credentialItem = items.find((item) => item.type === "certification") ?? items[1];
-  const periodInfo = parseAcademicPeriod(educationItem?.period);
+  const educationItem = education[0] ?? null;
+  const certificationItem = certifications[0] ?? null;
 
   return (
     <div
@@ -41,22 +25,118 @@ export default function EducationTimeline({
       data-revealed={revealed ? "true" : "false"}
       data-in-view={inView ? "true" : "false"}
     >
-      {/* Left Vertical Engineering Timeline Spine (scroll-driven progression) */}
+      {/* Left Vertical Engineering Timeline Spine */}
       <div className="edu-spine" aria-hidden="true">
         <span className="edu-spine-track" />
         <span className="edu-spine-fill" />
         <span className="edu-spine-signal" />
       </div>
 
-      {/* ENTRY 01 — CHRONOLOGICAL ACADEMIC FORMATION (CMC University) */}
-      {educationItem && (
+      {/* ENTRY 01 — WORK EXPERIENCE */}
+      {experiences.length > 0 && (
         <div
-          className="edu-milestone edu-milestone-academic"
+          className="edu-milestone"
           data-active={activeEntry === 0 ? "true" : "false"}
           onPointerEnter={() => setActiveEntry(0)}
           onFocus={() => setActiveEntry(0)}
         >
-          {/* Milestone Node + Orthogonal PCB Connector */}
+          <div className="edu-node-wrap" aria-hidden="true">
+            <span className="edu-node-ring" />
+            <span className="edu-node-core" />
+            <svg className="edu-connector" viewBox="0 0 64 20" fill="none">
+              <path pathLength="1" d="M0 10 H24 L32 4 H64" />
+            </svg>
+          </div>
+
+          <div className="space-y-5">
+            <p className="edu-archive-divider tabular-nums-mono">
+              <span>01</span>
+              <span aria-hidden="true">/</span>
+              <span>{copy.experienceDivider}</span>
+            </p>
+
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+              {experiences.map((exp) => (
+                <article
+                  key={exp.id}
+                  className="flex flex-col justify-between rounded-studio-md border border-hairline bg-sheet p-5 sm:p-6"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="tabular-nums-mono font-semibold text-blueprint">
+                        {exp.periodLabel}
+                      </span>
+                      <span className="tabular-nums-mono rounded-studio-sm border border-hairline bg-recessed/70 px-2 py-0.5 text-[11px] text-ink-secondary">
+                        {exp.employmentTypeLabel}
+                      </span>
+                    </div>
+
+                    <h4 className="mt-3 text-lg font-bold tracking-[-0.02em] text-ink-primary sm:text-xl">
+                      {exp.role}
+                    </h4>
+
+                    <p className="mt-1 flex flex-wrap items-center gap-2 text-sm font-medium text-ink-secondary">
+                      {exp.companyUrl ? (
+                        <a
+                          href={exp.companyUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 underline decoration-blueprint/50 underline-offset-4 transition-colors hover:text-signal"
+                        >
+                          <span>{exp.company}</span>
+                          <ArrowUpRight size={14} aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <span>{exp.company}</span>
+                      )}
+                      {exp.evaluationLabel && (
+                        <span className="tabular-nums-mono rounded-studio-sm border border-signal/35 bg-signal/10 px-2 py-0.5 text-[11px] font-semibold text-signal">
+                          {exp.evaluationLabel}
+                        </span>
+                      )}
+                    </p>
+
+                    <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+                      {exp.summary}
+                    </p>
+
+                    <ul className="mt-3 space-y-1.5 text-sm leading-relaxed text-ink-secondary">
+                      {exp.responsibilities.map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-signal" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {exp.technologies.length > 0 && (
+                    <ul className="mt-4 flex flex-wrap gap-1.5 border-t border-hairline pt-4">
+                      {exp.technologies.map((tech) => (
+                        <li
+                          key={tech}
+                          className="tabular-nums-mono rounded-studio-sm border border-hairline bg-recessed/70 px-2 py-0.5 text-[11px] text-ink-secondary"
+                        >
+                          {tech}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ENTRY 02 — HIGHER EDUCATION (CMC University) */}
+      {educationItem && (
+        <div
+          className="edu-milestone edu-milestone-academic"
+          data-active={activeEntry === 1 ? "true" : "false"}
+          onPointerEnter={() => setActiveEntry(1)}
+          onFocus={() => setActiveEntry(1)}
+        >
           <div className="edu-node-wrap" aria-hidden="true">
             <span className="edu-node-ring" />
             <span className="edu-node-core" />
@@ -66,32 +146,21 @@ export default function EducationTimeline({
           </div>
 
           <article className="edu-university-layout">
-            {/* Academic Dossier Copy */}
             <div className="edu-university-copy">
               <div className="edu-period-block">
                 <p className="edu-entry-kicker tabular-nums-mono">
-                  <span>01</span>
+                  <span>02</span>
                   <span aria-hidden="true">/</span>
                   <span>{educationItem.institution}</span>
                 </p>
 
                 <div className="edu-date-display">
-                  {periodInfo.start && periodInfo.end ? (
-                    <time
-                      dateTime={`${periodInfo.start}/${periodInfo.end}`}
-                      className="edu-date-years tabular-nums-mono"
-                    >
-                      {periodInfo.start}
-                      <span className="edu-date-dash" aria-hidden="true">—</span>
-                      {periodInfo.end}
-                    </time>
-                  ) : (
-                    <span className="edu-date-years tabular-nums-mono">{periodInfo.range}</span>
-                  )}
-
-                  {periodInfo.qualifier && (
+                  <span className="edu-date-years tabular-nums-mono">
+                    {educationItem.periodLabel}
+                  </span>
+                  {educationItem.statusBadge && (
                     <span className="edu-date-qualifier tabular-nums-mono">
-                      {periodInfo.qualifier}
+                      {educationItem.statusBadge}
                     </span>
                   )}
                 </div>
@@ -99,7 +168,7 @@ export default function EducationTimeline({
 
               <h4 className="edu-university-title">{educationItem.title}</h4>
 
-              <p className="edu-university-desc">{educationItem.description}</p>
+              <p className="edu-university-desc">{educationItem.summary}</p>
 
               {Array.isArray(educationItem.tags) && educationItem.tags.length > 0 && (
                 <ul className="edu-tag-list tabular-nums-mono">
@@ -113,26 +182,25 @@ export default function EducationTimeline({
               )}
             </div>
 
-            {/* Isometric Architectural Blueprint Illustration */}
             <div className="edu-university-visual">
               <AcademicIllustration
-                vi={vi}
+                copy={copy}
                 revealed={revealed}
                 reducedMotion={reducedMotion}
-                active={activeEntry === 0}
+                active={activeEntry === 1}
               />
             </div>
           </article>
         </div>
       )}
 
-      {/* ENTRY 02 — INDEXED CREDENTIAL ARCHIVE (Undated Verified Qualification: IELTS) */}
-      {credentialItem && (
+      {/* ENTRY 03 — LANGUAGE CREDENTIAL (IELTS Academic · British Council · 2024) */}
+      {certificationItem && (
         <div
           className="edu-milestone edu-milestone-credential"
-          data-active={activeEntry === 1 ? "true" : "false"}
-          onPointerEnter={() => setActiveEntry(1)}
-          onFocus={() => setActiveEntry(1)}
+          data-active={activeEntry === 2 ? "true" : "false"}
+          onPointerEnter={() => setActiveEntry(2)}
+          onFocus={() => setActiveEntry(2)}
         >
           <div className="edu-node-wrap" aria-hidden="true">
             <span className="edu-node-ring" />
@@ -144,18 +212,18 @@ export default function EducationTimeline({
 
           <div className="edu-credential-slot">
             <p className="edu-archive-divider tabular-nums-mono">
-              <span>02</span>
+              <span>03</span>
               <span aria-hidden="true">/</span>
-              <span>{vi ? "HỒ SƠ CHỨNG CHỈ" : "INDEXED CREDENTIAL"}</span>
+              <span>{copy.certificationDivider}</span>
             </p>
 
             <CredentialDisplay
-              vi={vi}
-              item={credentialItem}
+              copy={copy}
+              item={certificationItem}
               revealed={revealed}
               reducedMotion={reducedMotion}
-              active={activeEntry === 1}
-              onActivate={() => setActiveEntry(1)}
+              active={activeEntry === 2}
+              onActivate={() => setActiveEntry(2)}
             />
           </div>
         </div>

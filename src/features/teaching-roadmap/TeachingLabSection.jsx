@@ -4,9 +4,9 @@ import ScanText from "@/shared/motion/ScanText";
 import SensorLab from "@/features/robot-simulation/SensorLab";
 import TeachingRoadmap from "./TeachingRoadmap";
 import LessonIllustration from "./LessonIllustration";
+import { getTeachingView } from "@/content";
 import "./teaching.css";
 
-const STAGE_CODES = ["L01", "L02", "L03"];
 const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
 
 function subscribeReduced(notify) {
@@ -21,32 +21,19 @@ function getReducedSnapshot() {
   return window.matchMedia(REDUCED_QUERY).matches;
 }
 
-function splitRoadmapHeading(heading, vi) {
-  if (vi) {
-    // Balanced Vietnamese semantic chunks (~8-12 chars each) so flex-wrap
-    // renders 2 crisp lines on wide desktops and wraps cleanly on narrower columns.
-    if (heading.includes("robotics") && heading.includes("ở ")) {
-      const robIdx = heading.indexOf("robotics");
-      const oIdx = heading.indexOf("ở ");
-      return [
-        heading.slice(0, robIdx).trim(),
-        heading.slice(robIdx, oIdx).trim(),
-        heading.slice(oIdx).trim(),
-      ].filter(Boolean);
-    }
-  } else if (heading.includes("programming") && heading.includes("and ")) {
-    const progIdx = heading.indexOf("programming");
-    const andIdx = heading.indexOf("and ");
-    return [
-      heading.slice(0, progIdx).trim(),
-      heading.slice(progIdx, andIdx).trim(),
-      heading.slice(andIdx).trim(),
-    ].filter(Boolean);
+function splitRoadmapHeading(heading) {
+  const parts = String(heading || "").split("&");
+  if (parts.length === 2) {
+    return [`${parts[0].trim()} &`, parts[1].trim()].filter(Boolean);
   }
-  return heading.trim().split(/\s+/).filter(Boolean);
+  const words = String(heading || "").trim().split(/\s+/).filter(Boolean);
+  if (words.length <= 2) return [words.join(" ")];
+  const mid = Math.ceil(words.length / 2);
+  return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
 }
 
-export default function TeachingLabSection({ teaching }) {
+export default function TeachingLabSection({ lang, roboticsCopy }) {
+  const teaching = getTeachingView(lang);
   const [activeStage, setActiveStage] = useState(0);
   const [roadmapInView, setRoadmapInView] = useState(false);
   const [titleRevealed, setTitleRevealed] = useState(() => getReducedSnapshot());
@@ -59,7 +46,6 @@ export default function TeachingLabSection({ teaching }) {
 
   const reducedMotion = useSyncExternalStore(subscribeReduced, getReducedSnapshot, () => false);
 
-  // Reveal roadmap heading naturally when entering viewport
   useEffect(() => {
     if (titleRevealed) return undefined;
     const node = headingRef.current;
@@ -100,7 +86,6 @@ export default function TeachingLabSection({ teaching }) {
     };
   }, [titleRevealed]);
 
-  // Bidirectional scroll synchronization & offscreen animation suspension for roadmap
   useEffect(() => {
     const container = roadmapRef.current;
     if (!container) return undefined;
@@ -167,7 +152,7 @@ export default function TeachingLabSection({ teaching }) {
       window.removeEventListener("resize", schedule);
       document.removeEventListener("visibilitychange", syncVisibility);
     };
-  }, [teaching.roadmapLevels]);
+  }, [teaching.roadmapLevels.length]);
 
   function scrollToStage(index) {
     const target = stageRefs.current[index];
@@ -184,9 +169,7 @@ export default function TeachingLabSection({ teaching }) {
     });
   }
 
-  const isVietnamese = /[^\x20-\x7E]/.test(teaching.heading);
-  const principleHeading = isVietnamese ? "Nguyên tắc lớp học" : "Classroom practice";
-  const headingGroups = splitRoadmapHeading(teaching.heading, isVietnamese);
+  const headingGroups = splitRoadmapHeading(teaching.heading);
 
   return (
     <RevealSection
@@ -195,11 +178,71 @@ export default function TeachingLabSection({ teaching }) {
       ariaLabelledBy="teaching-heading"
       className="scroll-mt-[68px] py-12 sm:py-16 lg:py-20"
     >
-      {/* Interactive Robotics Sensor Lab */}
-      <SensorLab vi={isVietnamese} />
+      {/* Interactive Educational Sensor Simulation Example */}
+      <SensorLab copy={roboticsCopy} />
+
+      {/* Teaching & Curriculum Development Scope + Verified Non-Cumulative Stats */}
+      <div className="mb-14 border-b border-white/15 pb-12">
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <h3 className="tabular-nums-mono text-xs font-semibold uppercase tracking-[0.08em] text-[#ffb085]">
+            {teaching.workAreasHeading}
+          </h3>
+          <span className="tabular-nums-mono rounded-studio-sm border border-white/20 bg-white/5 px-2.5 py-1 text-xs text-[#e3edf2]">
+            {teaching.ageRangeBadge}
+          </span>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {teaching.workAreas.map((area) => (
+            <div
+              key={area.id}
+              className="rounded-studio-md border border-white/15 bg-[#0e2433]/85 p-4 text-[#f4f1ea]"
+            >
+              <h4 className="text-sm font-semibold text-[#fff4db]">{area.label}</h4>
+              <p className="mt-2 text-xs leading-relaxed text-[#c9dce6]">{area.summary}</p>
+              <ul className="mt-3 flex flex-wrap gap-1.5">
+                {area.topics.map((topic) => (
+                  <li
+                    key={topic}
+                    className="tabular-nums-mono rounded-studio-sm border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] text-[#dcebf2]"
+                  >
+                    {topic}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        {/* Independent Verified Statistics — never summed, zero "+" suffix */}
+        <div className="mt-6 rounded-studio-md border border-white/15 bg-[#0c1e2b]/90 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="tabular-nums-mono text-xs font-semibold uppercase tracking-[0.06em] text-[#9cb8c9]">
+              {teaching.statsHeading}
+            </p>
+            <p className="text-xs text-[#9cb8c9]">{teaching.statsFootnote}</p>
+          </div>
+          <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {teaching.statistics.items.map((stat) => (
+              <div
+                key={stat.id}
+                className="rounded-studio-sm border border-white/10 bg-white/[0.03] px-4 py-3"
+              >
+                <dd className="tabular-nums-mono text-2xl font-bold text-[#ff8b4f]">
+                  {stat.value}
+                </dd>
+                <dt className="mt-1 text-xs text-[#dcebf2]">{stat.label}</dt>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
 
       {/* Teaching Roadmap */}
-      <div ref={roadmapRef} className="teaching-roadmap-grid grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+      <div
+        ref={roadmapRef}
+        className="teaching-roadmap-grid grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12"
+      >
         {/* Left Sticky Column — ScanText Heading & Interactive Engineering Learning Map */}
         <div className="teaching-roadmap-aside min-w-0 lg:col-span-5 lg:self-start">
           <div
@@ -222,7 +265,7 @@ export default function TeachingLabSection({ teaching }) {
           </div>
 
           <TeachingRoadmap
-            vi={isVietnamese}
+            stageLabel={teaching.stageLabel}
             heading={teaching.heading}
             activeStage={activeStage}
             levels={teaching.roadmapLevels}
@@ -235,8 +278,7 @@ export default function TeachingLabSection({ teaching }) {
         <div className="lesson-stack min-w-0 lg:col-span-7">
           {teaching.roadmapLevels.map((level, index) => {
             const isActive = activeStage === index;
-            const stageCode = STAGE_CODES[index] ?? `L${String(index + 1).padStart(2, "0")}`;
-            const philosophyPoint = teaching.philosophyPoints[index];
+            const stageCode = level.code;
 
             return (
               <Fragment key={level.id}>
@@ -264,9 +306,7 @@ export default function TeachingLabSection({ teaching }) {
                         </span>
                         <span className="lesson-card-status inline-flex items-center gap-1.5 text-[11px] font-medium">
                           <span aria-hidden="true" className="lesson-status-dot" />
-                          {isActive
-                            ? isVietnamese ? "Đang theo dõi" : "Active stage"
-                            : stageCode}
+                          {isActive ? teaching.activeStageBadge : stageCode}
                         </span>
                       </div>
 
@@ -278,22 +318,21 @@ export default function TeachingLabSection({ teaching }) {
                       </p>
                     </div>
 
-                    {/* Interactive Educational Demonstration (L01, L02, L03) */}
                     <LessonIllustration
                       index={index}
-                      vi={isVietnamese}
+                      copy={teaching}
                       active={isActive}
                       inView={roadmapInView}
                       reducedMotion={reducedMotion}
                     />
 
-                    {philosophyPoint && (
+                    {level.principle && (
                       <div className="lesson-principle-box rounded-studio-sm p-4">
                         <p className="lesson-principle-kicker tabular-nums-mono text-[11px] font-semibold uppercase tracking-[0.06em]">
-                          {`${principleHeading} // ${String(index + 1).padStart(2, "0")}`}
+                          {`${teaching.principleHeading} // ${String(index + 1).padStart(2, "0")}`}
                         </p>
                         <p className="mt-1.5 text-sm leading-relaxed sm:text-base">
-                          {philosophyPoint}
+                          {level.principle}
                         </p>
                       </div>
                     )}

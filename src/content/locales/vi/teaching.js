@@ -1,0 +1,23 @@
+export const teaching = {
+  kicker: "02 // Giáo dục công nghệ",
+  heading: "Giảng dạy & Phát triển chương trình",
+  lead: "Từ đứng lớp trực tiếp đến biên soạn giáo án và hỗ trợ robotics cho học sinh từ 4–18 tuổi, tôi hướng đến cách học trực quan, thực nghiệm và dễ kiểm chứng.",
+  ageRangeBadge: "Độ tuổi học sinh: 4–18",
+  workAreasHeading: "Phạm vi giảng dạy & biên soạn",
+  statsHeading: "Số liệu xây dựng học liệu",
+  statsFootnote: "Các con số phản ánh từng hạng mục độc lập và không cộng dồn.",
+  stageLabel: "CHẶNG",
+  activeStageBadge: "Đang theo dõi",
+  principleHeading: "Nguyên tắc lớp học",
+  replayLabel: "Phát lại",
+  demos: {
+    repeat4x: "Lặp lại 4 lần",
+    moveForward: "Tiến thẳng",
+    turnRight90: "Rẽ phải 90°",
+    l01Aria: "Minh họa vòng lặp 4 lần vẽ hình vuông kín",
+    l01ReplayAria: "Phát lại minh họa L01",
+    l02ReplayAria: "Phát lại minh họa L02",
+    l03Aria: "Minh họa thuật toán BFS tìm đường vượt mê cung không chạm tường",
+    l03ReplayAria: "Phát lại minh họa mê cung L03",
+  },
+};

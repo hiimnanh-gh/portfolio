@@ -5,17 +5,17 @@ import RevealSection from "@/shared/motion/RevealSection";
 import ScanText from "@/shared/motion/ScanText";
 import Plotter from "@/features/signature-plotter/Plotter";
 import {
+  ContactChannelLink,
   CopyEmailButton,
-  DownloadCvButton,
-  GithubSourceButton,
   ReturnToOriginLink,
 } from "./ContactAction";
+import { getFooterColophon } from "@/content";
 import "./contact.css";
 
-function formatHanoiTime() {
+function formatLocalTime(timezone) {
   try {
     return new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Asia/Ho_Chi_Minh",
+      timeZone: timezone,
       hour: "2-digit",
       minute: "2-digit",
     }).format(new Date());
@@ -25,21 +25,17 @@ function formatHanoiTime() {
 }
 
 export default function ContactFooter({
-  contact,
-  profileMeta,
   lang,
+  contactCopy,
+  profile,
   copiedEmail,
   onCopyEmail,
 }) {
-  const vi = lang === "vi";
-  const cvPath = `/${profileMeta.cvFileName}`;
-
   const wrapRef = useRef(null);
   const timeRef = useRef(null);
   const [revealed, setRevealed] = useState(false);
   const [inView, setInView] = useState(false);
 
-  // Viewport reveal + offscreen/hidden-tab suspension for lightweight Hanoi clock
   useEffect(() => {
     const node = wrapRef.current;
     if (!node) return undefined;
@@ -49,7 +45,7 @@ export default function ContactFooter({
 
     function updateClock() {
       if (timeRef.current) {
-        timeRef.current.textContent = formatHanoiTime();
+        timeRef.current.textContent = formatLocalTime(profile.timezone);
       }
     }
 
@@ -87,10 +83,10 @@ export default function ContactFooter({
       io.disconnect();
       document.removeEventListener("visibilitychange", syncClock);
     };
-  }, []);
+  }, [profile.timezone]);
 
-  // Split email at "@" strictly for clean responsive break hint without altering real copy
-  const [emailUser, emailDomain] = String(profileMeta.email || "").split("@");
+  const [emailUser, emailDomain] = String(profile.contact.email || "").split("@");
+  const colophonNote = getFooterColophon(lang);
 
   return (
     <>
@@ -117,13 +113,13 @@ export default function ContactFooter({
               <p className="contact-location tabular-nums-mono">
                 <span className="contact-chapter-code">04</span>
                 <span aria-hidden="true" className="contact-meta-slash">/</span>
-                <span>{profileMeta.location[lang]}</span>
+                <span>{profile.location}</span>
                 <span aria-hidden="true" className="contact-meta-dot">·</span>
-                <span>UTC+7</span>
+                <span>{profile.utcOffset}</span>
                 <time ref={timeRef} className="contact-local-time" />
               </p>
 
-              <ReturnToOriginLink label={vi ? "Về đầu trang" : "Back to top"} />
+              <ReturnToOriginLink label={contactCopy.backToTopLabel} />
             </div>
           </div>
 
@@ -133,38 +129,37 @@ export default function ContactFooter({
             <div className="contact-editorial">
               <p className="contact-kicker tabular-nums-mono">
                 <span className="contact-kicker-rule" aria-hidden="true" />
-                <span>{vi ? "KẾT NỐI TRỰC TIẾP" : "THE FINAL CONNECTION"}</span>
+                <span>{contactCopy.kicker}</span>
               </p>
 
-              <h2 id="contact-heading" className="contact-scan-title" aria-label={contact.heading}>
-                <ScanText text={contact.heading} />
+              <h2 id="contact-heading" className="contact-scan-title" aria-label={contactCopy.heading}>
+                <ScanText text={contactCopy.heading} />
                 <span aria-hidden="true" className="contact-period">
                   .
                 </span>
               </h2>
 
-              <p className="contact-lead">{contact.lead}</p>
+              <p className="contact-lead">{contactCopy.lead}</p>
 
               <ul
                 className="contact-disciplines tabular-nums-mono"
-                aria-label={vi ? "Lĩnh vực trao đổi" : "Areas of focus"}
+                aria-label={contactCopy.areasAria}
               >
-                <li>{vi ? "Kỹ thuật phần mềm" : "Software engineering"}</li>
-                <li>{vi ? "Hệ nhúng STM32" : "Embedded systems"}</li>
-                <li>{vi ? "Giáo dục Robotics" : "Robotics education"}</li>
+                {contactCopy.areas.map((area) => (
+                  <li key={area}>{area}</li>
+                ))}
               </ul>
             </div>
 
-            {/* Right Column — Direct Email Signal & Tactile Conversion Actions */}
+            {/* Right Column — Approved Public Contact Channels (Email, Phone, Zalo, GitHub, Facebook) */}
             <div className="contact-channel-panel">
               <div className="contact-channel-head tabular-nums-mono">
                 <span className="contact-signal-dot" aria-hidden="true" />
-                <span>{vi ? "EMAIL CHÍNH THỨC" : "DIRECT EMAIL"}</span>
+                <span>{contactCopy.directEmailLabel}</span>
               </div>
 
-              {/* Primary Selectable Email Link with Electrical Signal Hover */}
               <a
-                href={`mailto:${profileMeta.email}`}
+                href={profile.contact.emailHref}
                 className="contact-email-link tabular-nums-mono"
               >
                 <span className="contact-email-text">
@@ -174,20 +169,14 @@ export default function ContactFooter({
                       {emailDomain}
                     </>
                   ) : (
-                    profileMeta.email
+                    profile.contact.email
                   )}
                 </span>
                 <ArrowUpRight size={20} aria-hidden="true" className="contact-email-arrow" />
 
                 <span className="contact-email-circuit" aria-hidden="true">
                   <svg viewBox="0 0 360 10" preserveAspectRatio="none">
-                    <line
-                      className="email-rail-base"
-                      x1="0"
-                      y1="5"
-                      x2="360"
-                      y2="5"
-                    />
+                    <line className="email-rail-base" x1="0" y1="5" x2="360" y2="5" />
                     <path
                       className="email-rail-active"
                       pathLength="1"
@@ -198,21 +187,29 @@ export default function ContactFooter({
                 </span>
               </a>
 
-              {/* Action Controls — Copy Email, Download CV, GitHub */}
               <div className="contact-cta-stack">
                 <CopyEmailButton
                   copied={copiedEmail}
-                  copyLabel={contact.copyEmailLabel}
-                  copiedLabel={contact.copiedLabel}
+                  copyLabel={contactCopy.copyEmailLabel}
+                  copiedLabel={contactCopy.copiedLabel}
                   onClick={onCopyEmail}
                 />
 
-                <div className="contact-cta-pair">
-                  <DownloadCvButton href={cvPath} label={contact.downloadCvLabel} />
-                  <GithubSourceButton
-                    href={profileMeta.githubUrl}
-                    label={contact.githubLabel}
-                  />
+                <div
+                  className="contact-cta-pair"
+                  role="group"
+                  aria-label={contactCopy.channelsLabel}
+                >
+                  {profile.socialLinks.map((channel) => (
+                    <ContactChannelLink
+                      key={channel.id}
+                      id={channel.id}
+                      href={channel.href}
+                      label={channel.label}
+                      displayValue={channel.displayValue}
+                      external={channel.external}
+                    />
+                  ))}
                 </div>
               </div>
             </div>
@@ -221,7 +218,11 @@ export default function ContactFooter({
       </RevealSection>
 
       <ChapterFlow chapter={5} />
-      <Plotter lang={lang} note={contact.footerNote} />
+      <Plotter
+        copy={contactCopy.plotter}
+        backToTopLabel={contactCopy.backToTopLabel}
+        note={colophonNote}
+      />
     </>
   );
 }

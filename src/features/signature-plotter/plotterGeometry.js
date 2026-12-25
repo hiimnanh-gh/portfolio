@@ -66,15 +66,15 @@ export const SIGNATURE_STROKES = [
 ];
 
 export const INK_SWATCHES = [
-  { id: "ivory", color: "#fff5df", labelVi: "Mực ngà", labelEn: "Ivory ink" },
-  { id: "orange", color: "#ff6825", labelVi: "Mực cam đồng", labelEn: "Signal orange ink" },
-  { id: "cyan", color: "#8ecae6", labelVi: "Mực xanh bản vẽ", labelEn: "Blueprint blue ink" },
+  { id: "ivory", color: "#fff5df" },
+  { id: "orange", color: "#ff6825" },
+  { id: "cyan", color: "#8ecae6" },
 ];
 
 export const STROKE_WIDTHS = [
-  { id: "fine", value: 3.5, labelVi: "Mảnh", labelEn: "Fine" },
-  { id: "medium", value: 5, labelVi: "Chuẩn", labelEn: "Medium" },
-  { id: "bold", value: 7.5, labelVi: "Đậm", labelEn: "Bold" },
+  { id: "fine", value: 3.5 },
+  { id: "medium", value: 5 },
+  { id: "bold", value: 7.5 },
 ];
 
 const BASE_L1 = Math.hypot(

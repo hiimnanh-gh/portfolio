@@ -23,7 +23,6 @@ function Dispatch() {
         </pattern>
       </defs>
 
-      {/* Background city grid with subtle parallax */}
       <g className="ems-parallax-bg">
         <g transform="rotate(-23 300 160) skewX(12)">
           <path fill="url(#avenue)" d="M-400-300H990V680H-400z" />
@@ -32,7 +31,6 @@ function Dispatch() {
         </g>
       </g>
 
-      {/* Midground dispatch route, travelling signal packet & pulsing waypoints */}
       <g className="ems-parallax-mid">
         <g transform="rotate(-23 300 160) skewX(12)">
           <path fill="none" stroke="#ff682545" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" d={routePath} />
@@ -73,7 +71,6 @@ function Dispatch() {
         </g>
       </g>
 
-      {/* Foreground location beacon pin */}
       <g className="ems-parallax-fg">
         <g transform="translate(26 -3)">
           <ellipse className="ems-pin-ring" cx="246" cy="142" rx="22" ry="9" fill="none" stroke="#ff8a4c" strokeWidth="2" />
@@ -88,176 +85,158 @@ function Dispatch() {
   );
 }
 
-function Security() {
-  const tiers = [
-    { n: 2, shift: "24px", depth: -1, delay: "0ms" },
-    { n: 1, shift: "0px", depth: 0, delay: "45ms" },
-    { n: 0, shift: "-24px", depth: 1, delay: "90ms" },
-  ];
+function CinemaGrid() {
+  const rows = [0, 1, 2, 3, 4];
+  const cols = [0, 1, 2, 3, 4, 5, 6, 7];
+  const reserved = new Set(["1-2", "1-3", "2-4", "2-5", "3-1", "3-2", "3-6"]);
+  const selected = new Set(["2-3", "2-2"]);
+
   return (
-    <>
-      {/* Vertical security bus connectors revealed when layers separate */}
-      <g className="sec-bus-line" stroke="#ff8a4c" strokeWidth="1.6" fill="none">
-        <path d="M180 120V250M420 120V250M300 180V295" />
-      </g>
+    <g>
+      {/* Projection Screen Arc */}
+      <path
+        d="M110 66 Q300 32 490 66"
+        fill="none"
+        stroke="#fff4db"
+        strokeWidth="4"
+        strokeLinecap="round"
+        opacity="0.85"
+      />
+      <path
+        d="M126 76 Q300 48 474 76 L450 112 Q300 94 150 112 Z"
+        fill="#ff6825"
+        opacity="0.09"
+      />
+      <text
+        x="300"
+        y="84"
+        textAnchor="middle"
+        fill="#9cb8c9"
+        fontSize="10"
+        letterSpacing="0.18em"
+        fontFamily="JetBrains Mono, ui-monospace, monospace"
+      >
+        SCREEN // SEAT MATRIX
+      </text>
 
-      {tiers.map(({ n, shift, depth, delay }) => (
-        <g
-          key={n}
-          className="sec-layer"
-          style={{ "--shift": shift, "--depth": depth, "--layer-delay": delay }}
-        >
-          <g transform={`translate(300 ${106 + n * 52}) scale(1 .52) rotate(45)`}>
-            <rect
-              x="-105"
-              y="-105"
-              width="210"
-              height="210"
-              rx="18"
-              fill={n === 0 ? "var(--metal)" : "#2c2d32"}
-              stroke="#111"
-              strokeWidth="9"
-            />
-            <rect
-              x="-105"
-              y="-105"
-              width="210"
-              height="210"
-              rx="18"
-              fill={n === 1 ? "#ff6825" : "none"}
-              stroke="#faf7ea"
-              strokeWidth="2"
-            />
-
-            {/* Layer 2: API gate grid */}
-            {n === 2 && (
-              <g stroke="#ffffff33" strokeWidth="2" fill="none">
-                <rect x="-72" y="-72" width="144" height="144" rx="8" strokeDasharray="6 6" />
-                <path d="M-72 0H72M0 -72V72" />
-              </g>
-            )}
-
-            {/* Layer 1: JWT token circuit traces */}
-            {n === 1 && (
-              <g stroke="#4b1905" strokeWidth="3" fill="none" opacity="0.65">
-                <path d="M-70 -40H-22L0 -18H68M-68 38H-14L12 12H70M-40 -70V-24M42 22V70" />
-                <circle cx="-22" cy="-40" r="5" fill="#fff4db" stroke="none" />
-                <circle cx="12" cy="12" r="5" fill="#fff4db" stroke="none" />
-              </g>
-            )}
-
-            {/* Layer 0: Metallic core plate with active engaging padlock */}
-            {n === 0 && (
-              <g>
-                <circle
-                  className="sec-verify-ring"
-                  pathLength="1"
-                  cx="0"
-                  cy="6"
-                  r="76"
-                  fill="none"
-                  stroke="#ff6825"
-                  strokeWidth="3.5"
-                />
-                <g fill="#151618">
-                  <path
-                    className="sec-shackle"
-                    d="M-30-16V-36A30 30 0 0 1 30-36V-16"
-                    fill="none"
-                    stroke="#151618"
-                    strokeWidth="14"
-                    strokeLinecap="round"
-                  />
-                  <rect x="-45" y="-20" width="90" height="71" rx="10" />
-                  <circle className="sec-keyhole" r="10" cy="7" fill="#ff6825" />
-                  <path className="sec-keyhole" stroke="#ff6825" strokeWidth="9" strokeLinecap="round" d="M0 8V32" />
-                </g>
-              </g>
-            )}
-
-            {[-85, 85].flatMap((x) =>
-              [-85, 85].map((y) => (
-                <circle key={`${x}-${y}`} cx={x} cy={y} r="6" fill="#141516" stroke="#fff4db" strokeWidth="1.5" />
-              ))
-            )}
-          </g>
-        </g>
-      ))}
-    </>
-  );
-}
-
-function Controller() {
-  const signalIndices = [2, 6, 9, 13, 16];
-  return (
-    <g transform="translate(300 164) scale(1 .8) rotate(-30)">
-      <defs>
-        <clipPath id="stm32-pkg-clip">
-          <rect x="-103" y="-106" width="206" height="206" rx="7" />
-        </clipPath>
-      </defs>
-
-      {/* PCB traces + animated electrical pulses + sequential pins */}
-      {[0, 90, 180, 270].map((a, sideIdx) => (
-        <g key={a} transform={`rotate(${a})`}>
-          {Array.from({ length: 19 }, (_, i) => {
-            const xOff = (i - 9) * 10;
-            const traceD = `M0-118v-27l${(i - 9) * 5}-46V-320`;
-            const isSignalTrace = signalIndices.includes(i);
-            const pinDelay = `${((sideIdx * 19 + i) % 16) * 55}ms`;
-            const sigDelay = `${(sideIdx * 320 + i * 95) % 1800}ms`;
+      {/* Auditorium Seat Matrix */}
+      <g className="cinema-seat-matrix">
+        {rows.map((r) =>
+          cols.map((c) => {
+            const key = `${r}-${c}`;
+            const gap = c >= 4 ? 26 : 0;
+            const x = 138 + c * 39 + gap;
+            const y = 114 + r * 32;
+            const isSelected = selected.has(key);
+            const isReserved = reserved.has(key);
             return (
-              <g key={i} transform={`translate(${xOff} 0)`}>
-                <path stroke="#542310" opacity=".55" strokeWidth="1.35" d={traceD} fill="none" />
-                {isSignalTrace && (
-                  <path
-                    className="pcb-signal"
-                    pathLength="1"
-                    stroke="#fff4db"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    style={{ "--sig-delay": sigDelay }}
-                    d={traceD}
-                    fill="none"
-                  />
-                )}
-                <path fill="var(--metal)" stroke="#30180e" d="M-3-90V-131H3V-90Z" />
-                <path
-                  className="chip-pin-glow"
-                  fill="#fff4db"
-                  style={{ "--pin-delay": pinDelay }}
-                  d="M-2.2-96V-129H2.2V-96Z"
+              <g key={key} transform={`translate(${x} ${y})`}>
+                <rect
+                  width="26"
+                  height="20"
+                  rx="4"
+                  fill={isSelected ? "#ff6825" : isReserved ? "#2a4659" : "#0e2230"}
+                  stroke={isSelected ? "#fff4db" : isReserved ? "#7ba3bc" : "#3a5c72"}
+                  strokeWidth={isSelected ? "1.8" : "1.2"}
+                />
+                <line
+                  x1="5"
+                  y1="15"
+                  x2="21"
+                  y2="15"
+                  stroke={isSelected ? "#142f40" : "#8ecae6"}
+                  strokeOpacity={isSelected ? "0.8" : "0.35"}
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
                 />
               </g>
             );
-          })}
+          })
+        )}
+      </g>
+
+      {/* Legend Strip */}
+      <g fontFamily="JetBrains Mono, ui-monospace, monospace" fontSize="9.5" fill="#9cb8c9">
+        <rect x="148" y="284" width="10" height="10" rx="2" fill="#0e2230" stroke="#3a5c72" />
+        <text x="164" y="292">OPEN</text>
+        <rect x="242" y="284" width="10" height="10" rx="2" fill="#2a4659" stroke="#7ba3bc" />
+        <text x="258" y="292">BOOKED</text>
+        <rect x="352" y="284" width="10" height="10" rx="2" fill="#ff6825" stroke="#fff4db" />
+        <text x="368" y="292" fill="#fff4db">SELECTED</text>
+      </g>
+    </g>
+  );
+}
+
+function SmartHomePlan() {
+  const nodes = [
+    { x: 170, y: 122, label: "DHT22", active: true },
+    { x: 356, y: 108, label: "RELAY", active: true },
+    { x: 430, y: 212, label: "GPIO", active: false },
+    { x: 196, y: 224, label: "LED", active: false },
+  ];
+
+  return (
+    <g>
+      {/* Architectural Floor Plan Shell */}
+      <g fill="none" stroke="#8ecae6" strokeOpacity="0.6" strokeWidth="2">
+        <rect x="92" y="54" width="416" height="214" rx="4" fill="#0c1f2c" />
+        <path d="M92 162 H286 V54 M286 162 H396 V268 M396 154 H508" />
+        <path d="M236 162 A24 24 0 0 0 260 138" strokeDasharray="3 3" stroke="#ff8a4c" />
+        <path d="M396 196 A22 22 0 0 1 418 218" strokeDasharray="3 3" stroke="#ff8a4c" />
+      </g>
+
+      {/* ESP32 Central Hub */}
+      <g transform="translate(298 162)">
+        <circle className="sh-hub-ring" r="34" fill="none" stroke="#ff6825" strokeOpacity="0.45" strokeWidth="1.4" strokeDasharray="4 4" />
+        <rect x="-24" y="-18" width="48" height="36" rx="5" fill="#142f40" stroke="#ff6825" strokeWidth="2" />
+        <text
+          x="0"
+          y="4"
+          textAnchor="middle"
+          fill="#fff4db"
+          fontSize="10"
+          fontWeight="600"
+          fontFamily="JetBrains Mono, ui-monospace, monospace"
+        >
+          ESP32
+        </text>
+      </g>
+
+      {/* Signal Links & Device Nodes */}
+      {nodes.map((node) => (
+        <g key={node.label}>
+          <line
+            x1="298"
+            y1="162"
+            x2={node.x}
+            y2={node.y}
+            stroke={node.active ? "#ff7738" : "#8ecae6"}
+            strokeOpacity={node.active ? "0.7" : "0.35"}
+            strokeWidth="1.4"
+            strokeDasharray="4 4"
+          />
+          <circle
+            cx={node.x}
+            cy={node.y}
+            r="9"
+            fill={node.active ? "#ff682538" : "#142f40"}
+            stroke={node.active ? "#ff6825" : "#8ecae6"}
+            strokeWidth="1.6"
+          />
+          <circle cx={node.x} cy={node.y} r="3" fill="#fff4db" />
+          <text
+            x={node.x}
+            y={node.y + 22}
+            textAnchor="middle"
+            fill="#c9dfeb"
+            fontSize="9.5"
+            fontFamily="JetBrains Mono, ui-monospace, monospace"
+          >
+            {node.label}
+          </text>
         </g>
       ))}
-
-      {/* Separated cast shadow & elevating chip body */}
-      <rect className="chip-shadow" x="-103" y="-100" width="206" height="212" rx="8" fill="#050505" />
-
-      <g className="chip-body">
-        <rect x="-103" y="-106" width="206" height="206" rx="7" stroke="#6b6864" strokeWidth="1.5" fill="var(--chip)" />
-        {/* Controlled metallic highlight sweep clipped to chip package */}
-        <g clipPath="url(#stm32-pkg-clip)">
-          <polygon
-            className="chip-sheen"
-            points="-40,-120 26,-120 -34,120 -100,120"
-            fill="#ffffff"
-          />
-        </g>
-        <circle cx="-83" cy="-85" r="7" fill="#151515" stroke="#ff762e" strokeWidth="1.4" />
-        <text x="-76" y="-13" fontSize="33" letterSpacing="-2" fontWeight="600" fill="#fff">
-          STM32F4
-        </text>
-        <text x="-74" y="15" fontSize="13" fill="#ddd">
-          C11  /  PID  /  CAN
-        </text>
-        {Array.from({ length: 34 }, (_, i) => (
-          <path key={i} stroke="#bbb" strokeWidth={1 + ((i * 7) % 3)} d={`M${i * 4 - 74} 36v25`} />
-        ))}
-      </g>
     </g>
   );
 }
@@ -273,14 +252,12 @@ function Editor() {
 
   return (
     <g transform="translate(85 58) skewY(-7)">
-      {/* Base code editor window */}
       <g className="dt-editor-base">
         <rect width="425" height="255" rx="10" stroke="#91bafc" strokeWidth="1.5" fill="#0b1425" />
         <path stroke="#536381" d="M0 34H425M52 34V255" />
         {["#ff722c", "#ffe2a1", "#99dddb"].map((c, i) => (
           <circle key={c} cx={19 + i * 15} cy="17" r="4" fill={c} />
         ))}
-        {/* Active line band */}
         <rect x="53" y="96" width="371" height="17" fill="#1a2f52" opacity="0.85" />
         {Array.from({ length: 11 }, (_, i) => {
           const x1 = 50 + (i % 3) * 14;
@@ -309,19 +286,15 @@ function Editor() {
             </g>
           );
         })}
-        {/* Subtle stepping code cursor */}
         <rect className="dt-cursor" x="158" y="98" width="3" height="13" rx="1" fill="#ff6825" />
       </g>
 
-      {/* Split-view utility preview card */}
       <g className="dt-preview-card">
         <rect x="219" y="108" width="248" height="160" rx="9" fill="#f6f1e6" stroke="#1d2131" strokeWidth="4" />
         <path stroke="#1d213128" strokeWidth="1.5" d="M221 134H465" />
         <circle cx="236" cy="121" r="3.5" fill="#ff6825" />
         <rect x="248" y="118" width="64" height="6" rx="3" fill="#142137" opacity="0.22" />
         <rect x="412" y="117" width="38" height="8" rx="4" fill="#ff6825" opacity="0.28" />
-
-        {/* </> code mark */}
         <path
           d="M352 162L318 192L352 222M404 162L438 192L404 222"
           fill="none"
@@ -331,8 +304,6 @@ function Editor() {
           strokeLinejoin="round"
         />
         <path d="M390 155L366 229" stroke="#ff6825" strokeWidth="11" strokeLinecap="round" />
-
-        {/* Mini Web Audio API equalizer preview bars */}
         <g>
           {eqBars.map((bar) => (
             <rect
@@ -353,36 +324,73 @@ function Editor() {
   );
 }
 
+function ArchiveSchematic({ variant }) {
+  const labels = {
+    "archive-api": ["REST", "AUTH", "EF CORE", "SQL"],
+    "archive-mvc": ["AUTH", "MVC", "RAZOR", "SQL"],
+    "archive-web": ["UI", "ROUTER", "STATE", "API"],
+    "archive-devops": ["BUILD", "TEST", "DOCKER", "DEPLOY"],
+  };
+  const steps = labels[variant] ?? labels["archive-web"];
+
+  return (
+    <g>
+      <path
+        d="M92 160 H508"
+        stroke="#ff6825"
+        strokeOpacity="0.45"
+        strokeWidth="2"
+        strokeDasharray="6 5"
+      />
+      {steps.map((step, i) => {
+        const x = 90 + i * 116;
+        const isAccent = i === 1 || i === 2;
+        return (
+          <g key={step} transform={`translate(${x} 116)`}>
+            <rect
+              width="86"
+              height="88"
+              rx="8"
+              fill={isAccent ? "#142f40" : "#0d1f2b"}
+              stroke={isAccent ? "#ff6825" : "#6c93ab"}
+              strokeWidth="1.8"
+            />
+            <circle cx="43" cy="30" r="9" fill={isAccent ? "#ff6825" : "#254a61"} />
+            <text
+              x="43"
+              y="66"
+              textAnchor="middle"
+              fill="#fff4db"
+              fontSize="11"
+              fontWeight="600"
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
+            >
+              {step}
+            </text>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 const plates = {
   "ems-cad": { Component: Dispatch, className: "print-ems" },
-  qlkhlt: { Component: Security, className: "print-qlkhlt" },
-  "stm32-embedded": { Component: Controller, className: "print-stm32" },
+  "cinema-management": { Component: CinemaGrid, className: "print-cinema" },
+  "smart-home": { Component: SmartHomePlan, className: "print-smarthome" },
   "devtools-suite": { Component: Editor, className: "print-devtools" },
 };
 
-export default memo(function ProjectPrint({ id }) {
-  const entry = plates[id];
-  if (!entry) return null;
-  const { Component: Plate, className } = entry;
+export default memo(function ProjectPrint({ id, variant }) {
+  const key = variant || id;
+  const entry = plates[key];
 
   return (
     <svg
-      className={`print ${className}`}
-      style={{ "--metal": `url(#metal-${id})`, "--chip": `url(#black-${id})` }}
+      className={`print ${entry ? entry.className : "print-archive"}`}
       viewBox="0 0 600 320"
     >
-      <defs>
-        <linearGradient id={`metal-${id}`} x2="1" y2=".6">
-          {["#787f89", "#fff", "#828b99", "#fff", "#adb5bb"].map((color, i) => (
-            <stop key={i} offset={i / 4} stopColor={color} />
-          ))}
-        </linearGradient>
-        <linearGradient id={`black-${id}`} x2=".8" y2="1">
-          <stop stopColor="#48494a" />
-          <stop offset="1" stopColor="#101112" />
-        </linearGradient>
-      </defs>
-      <Plate />
+      {entry ? <entry.Component /> : <ArchiveSchematic variant={key} />}
     </svg>
   );
 });

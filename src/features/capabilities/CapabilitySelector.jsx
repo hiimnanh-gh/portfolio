@@ -5,7 +5,7 @@ const HOVER_DWELL_MS = 135;
 
 function CapabilityIcon({ index }) {
   if (index === 0) {
-    // 01 — Web & 3D Simulation: isometric parametric cube / mesh
+    // 01 — Frontend & Interactive Web: isometric parametric cube / mesh
     return (
       <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
         <path d="M10 2.5 17 6.3v7.4L10 17.5 3 13.7V6.3L10 2.5Z" />
@@ -14,7 +14,7 @@ function CapabilityIcon({ index }) {
     );
   }
   if (index === 1) {
-    // 02 — Backend & Distributed Systems: connected network nodes
+    // 02 — Backend, Databases & DevOps: connected network nodes
     return (
       <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
         <circle cx="10" cy="10" r="2.4" />
@@ -27,7 +27,7 @@ function CapabilityIcon({ index }) {
     );
   }
   if (index === 2) {
-    // 03 — Embedded C11 / STM32F4: microprocessor chip with perimeter pins
+    // 03 — Embedded, IoT & AI Exploration: microprocessor chip with perimeter pins
     return (
       <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="5.5" y="5.5" width="9" height="9" rx="1.4" />
@@ -49,7 +49,7 @@ function CapabilityIcon({ index }) {
 }
 
 export default function CapabilitySelector({
-  vi,
+  groupAria,
   groups,
   activeMode,
   highlightTech,
@@ -107,7 +107,7 @@ export default function CapabilitySelector({
     <div
       className="cap-selector"
       role="group"
-      aria-label={vi ? "Nhóm năng lực chuyên môn" : "Capability discipline groups"}
+      aria-label={groupAria}
     >
       {groups.map(({ id, title, skills }, index) => {
         const isActive = activeMode === index;

@@ -2,7 +2,7 @@ import { useState } from "react";
 import ParticleViewport from "@/features/particle-sculpture/ParticleViewport";
 import CapabilitySelector from "./CapabilitySelector";
 
-export default function SkillScope({ groups, vi = true }) {
+export default function SkillScope({ groups, sculptureCopy, disciplineGroupAria }) {
   const [mode, setMode] = useState(0);
   const [highlightTech, setHighlightTech] = useState(-1);
 
@@ -12,7 +12,7 @@ export default function SkillScope({ groups, vi = true }) {
     <div className="cap-scope">
       <div className="cap-stage-col">
         <ParticleViewport
-          vi={vi}
+          copy={sculptureCopy}
           mode={mode}
           highlightTech={highlightTech}
           activeGroupTitle={activeGroup?.title ?? ""}
@@ -21,7 +21,7 @@ export default function SkillScope({ groups, vi = true }) {
 
       <div className="cap-selector-col">
         <CapabilitySelector
-          vi={vi}
+          groupAria={disciplineGroupAria}
           groups={groups}
           activeMode={mode}
           highlightTech={highlightTech}

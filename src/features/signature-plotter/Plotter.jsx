@@ -6,10 +6,10 @@ import PlotterMechanism from "./PlotterMechanism";
 import PlotterControls from "./PlotterControls";
 import { usePlotter } from "./usePlotter";
 import { PLOTTER_VIEWBOX, SIGNATURE_STROKES } from "./plotterGeometry";
+import { formatTemplate } from "@/content";
 import "./plotter.css";
 
-export default function Plotter({ lang, note }) {
-  const vi = lang === "vi";
+export default function Plotter({ copy, backToTopLabel, note }) {
   const {
     footerRef,
     svgRef,
@@ -26,7 +26,8 @@ export default function Plotter({ lang, note }) {
     telemetryStrokeRef,
     state,
     actions,
-  } = usePlotter({ vi });
+  } = usePlotter({ copy });
+
   const isManual =
     state.mode === "sketch" ||
     state.mode === "sketch-playing" ||
@@ -46,15 +47,15 @@ export default function Plotter({ lang, note }) {
       <div className="plotter-head">
         <div className="plotter-head-id">
           <span className="plotter-led" aria-hidden="true" />
-          <span>XY / {vi ? "Máy vẽ dây" : "Cable plotter"}</span>
+          <span>XY / {copy.title}</span>
         </div>
 
         <div className="plotter-telemetry tabular-nums-mono" aria-hidden="true">
           <span ref={telemetryStateRef} className="plotter-state-pill" data-state="complete">
-            {vi ? "HOÀN TẤT" : "COMPLETE"}
+            {copy.states.complete}
           </span>
           <span ref={telemetryStrokeRef} className="plotter-stroke-readout">
-            {vi ? "NÉT 06/06" : "STROKE 06/06"}
+            {formatTemplate(copy.strokeTemplate, { cur: "06", tot: "06" })}
           </span>
           <output ref={telemetryCoordRef} aria-live="off" className="plotter-coord-readout">
             X 1110  Y 296
@@ -70,19 +71,10 @@ export default function Plotter({ lang, note }) {
           viewBox={`0 0 ${PLOTTER_VIEWBOX.width} ${PLOTTER_VIEWBOX.height}`}
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label={
-            isManual
-              ? vi
-                ? "Bảng vẽ tự do của máy vẽ dây XY. Kéo trên lưới để vẽ và phát lại nét vẽ."
-                : "Interactive XY cable plotter sketch pad. Drag on the grid to draw and replay your strokes."
-              : vi
-                ? "Máy vẽ dây XY đang vẽ chữ ký nghệ thuật Nguyên Anh bằng hai ròng rọc và dây cáp."
-                : "Interactive XY cable plotter drawing the decorative Nguyên Anh lettering using dual pulleys and tension cables."
-          }
+          aria-label={isManual ? copy.bedAriaManual : copy.bedAriaSignature}
         >
-          <PlotterSurface manual={isManual} vi={vi} />
+          <PlotterSurface manual={isManual} copy={copy} />
 
-          {/* Original "Nguyên Anh" decorative portfolio lettering */}
           <g
             ref={inkGroupRef}
             data-ink=""
@@ -101,7 +93,6 @@ export default function Plotter({ lang, note }) {
             ))}
           </g>
 
-          {/* Visitor manual sketch strokes (strictly ephemeral client-side memory) */}
           <g
             ref={sketchGroupRef}
             data-sketch-group=""
@@ -120,7 +111,6 @@ export default function Plotter({ lang, note }) {
             ))}
           </g>
 
-          {/* Active in-progress pointer stroke (direct DOM path for 60fps zero-react-render drawing) */}
           <path
             ref={liveStrokeRef}
             data-live-stroke=""
@@ -132,7 +122,6 @@ export default function Plotter({ lang, note }) {
             style={{ visibility: isManual ? "visible" : "hidden" }}
           />
 
-          {/* Mechanical dual pulleys, cables, and lifting pen carriage */}
           <PlotterMechanism
             leftCableRef={leftCableRef}
             rightCableRef={rightCableRef}
@@ -142,19 +131,16 @@ export default function Plotter({ lang, note }) {
           />
         </svg>
 
-        {/* Subtle non-blocking prompt overlay when Sketch bed is empty */}
         {isManual && state.sketchStrokes.length === 0 && (
           <p className="plotter-empty-prompt tabular-nums-mono" aria-hidden="true">
-            {vi
-              ? "Kéo trên lưới để điều khiển đầu bút XY · Chạm để chấm nét"
-              : "Drag on the blueprint bed to drive the XY pen · Tap for points"}
+            {copy.emptyPrompt}
           </p>
         )}
       </div>
 
       {/* Mode Controls & Sketch Toolbar */}
       <PlotterControls
-        vi={vi}
+        copy={copy}
         mode={state.mode}
         inkColor={state.inkColor}
         strokeWidth={state.strokeWidth}
@@ -199,7 +185,7 @@ export default function Plotter({ lang, note }) {
             <span className="origin-code tabular-nums-mono">00</span>
             <ArrowUp size={15} strokeWidth={2.2} className="origin-arrow" />
           </span>
-          <ActionLabel>{vi ? "Về đầu trang" : "Back to top"}</ActionLabel>
+          <ActionLabel>{backToTopLabel}</ActionLabel>
         </SectionLink>
       </div>
     </footer>
