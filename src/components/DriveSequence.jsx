@@ -146,9 +146,9 @@ export default function DriveSequence({ vi, children }) {
       scene.style.setProperty("--progress", progress*100 + "%");
       cover.style.setProperty("--sweep", ramp(.005,.265,progress)*100 + "%");
       cover.style.setProperty("--extract", reduced ? "0" : ramp(.04,.44,progress).toFixed(4));
-      cover.style.opacity = reduced ? "1" : 1 - ramp(.19,.455,progress);
-      copy.style.transform = reduced ? "none" : `translate3d(0,${-fade*54}px,0)`;
-      copy.style.opacity = reduced ? "1" : 1 - fade;
+      cover.style.opacity = reduced || progress <= .008 ? "" : String(1 - ramp(.19,.455,progress));
+      copy.style.transform = reduced || fade <= .002 ? "" : `translate3d(0,${-fade*54}px,0)`;
+      copy.style.opacity = reduced || fade <= .002 ? "" : String(1 - fade);
       surface.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${scale})`;
       const dprCap = window.innerWidth < 768 ? 1.5 : 1.75;
       const resolution = Math.min(1440, Math.max(192, Math.ceil(width*scale*Math.min(devicePixelRatio,dprCap)/192)*192));
@@ -256,6 +256,19 @@ export default function DriveSequence({ vi, children }) {
         document.fonts.ready.then(() => { if (!signal.aborted) resize(); });
       }).catch(unavailable);
     }
+    let layoutObserver = null;
+    if (typeof ResizeObserver === "function") {
+      layoutObserver = new ResizeObserver(resize);
+      layoutObserver.observe(pin);
+      layoutObserver.observe(arm);
+    }
+    const setMotorCue = () => { pin.dataset.ctaCue = "motor"; };
+    const clearMotorCue = () => { delete pin.dataset.ctaCue; };
+    entry?.addEventListener("pointerenter", setMotorCue, { signal });
+    entry?.addEventListener("pointerleave", clearMotorCue, { signal });
+    entry?.addEventListener("focus", setMotorCue, { signal });
+    entry?.addEventListener("blur", clearMotorCue, { signal });
+
     // Defer WebGL2 context & shader initialization slightly past first paint so FCP/LCP stay unblocked,
     // while booting immediately on first scroll or pointer intent.
     let startedPrepare = false;
@@ -294,6 +307,7 @@ export default function DriveSequence({ vi, children }) {
       abort.abort();
       suspend();
       observer?.disconnect();
+      layoutObserver?.disconnect();
       renderer?.dispose();
     };
   }, []);
