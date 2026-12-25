@@ -19,7 +19,11 @@ function splitHeading(text) {
   return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
 }
 
-export default function TechMatrixSection({ lang, copy }) {
+export default function TechMatrixSection({
+  lang,
+  copy,
+  includeEducation = true,
+}) {
   const headerRef = useRef(null);
   const [revealed, setRevealed] = useState(() => {
     if (typeof window === "undefined") return true;
@@ -153,13 +157,15 @@ export default function TechMatrixSection({ lang, copy }) {
         </div>
       </div>
 
-      {/* Experience, Education & Credentials Archive */}
-      <EducationSection
-        experiences={experiences}
-        education={education}
-        certifications={certifications}
-        copy={copy.archive}
-      />
+      {/* Experience, Education & Credentials Archive (mounted on /about in multipage mode) */}
+      {includeEducation && (
+        <EducationSection
+          experiences={experiences}
+          education={education}
+          certifications={certifications}
+          copy={copy.archive}
+        />
+      )}
     </RevealSection>
   );
 }

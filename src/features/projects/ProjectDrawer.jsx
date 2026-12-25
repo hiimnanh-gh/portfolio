@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef } from "react";
+import { Link } from "react-router";
 import { ArrowUpRight, Info, Lock, X } from "lucide-react";
 import LiveDemoEmbed from "./LiveDemoEmbed";
+import { getProjectPath } from "@/shared/routes/routePaths";
 import { formatTemplate } from "@/content";
 
 export default function ProjectDrawer({
@@ -281,35 +283,42 @@ export default function ProjectDrawer({
               </section>
             )}
 
-            {/* Verified External Links (never render missing URLs) */}
+            {/* Verified External Links + Canonical Full Detail Link */}
             <div className="border-t border-hairline pt-5">
-              {hasExternalLinks ? (
-                <div className="flex flex-wrap items-center gap-3 text-sm">
-                  {demoUrl && (
-                    <a
-                      href={demoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-primary min-h-[44px]"
-                    >
-                      {drawerCopy.openDemo}
-                      <ArrowUpRight size={16} aria-hidden="true" />
-                    </a>
-                  )}
-                  {githubUrl && (
-                    <a
-                      href={githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-secondary min-h-[44px]"
-                    >
-                      {drawerCopy.viewRepo}
-                      <ArrowUpRight size={16} aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-              ) : (
-                <p className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-muted">
+              <div className="flex flex-wrap items-center gap-3 text-sm">
+                <Link
+                  to={getProjectPath(project.slug)}
+                  onClick={onClose}
+                  className="btn-primary min-h-[44px]"
+                >
+                  {commonCopy.openFullPage}
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+                {demoUrl && (
+                  <a
+                    href={demoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary min-h-[44px]"
+                  >
+                    {drawerCopy.openDemo}
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                )}
+                {githubUrl && (
+                  <a
+                    href={githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary min-h-[44px]"
+                  >
+                    {drawerCopy.viewRepo}
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+              {!hasExternalLinks && (
+                <p className="mt-3 flex items-start gap-2.5 text-sm leading-relaxed text-ink-muted">
                   <Lock size={15} aria-hidden="true" className="mt-1 shrink-0" />
                   <span>{drawerCopy.sourceUnavailableNote}</span>
                 </p>

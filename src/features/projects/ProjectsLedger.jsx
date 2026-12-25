@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router";
 import { ArrowUpRight } from "lucide-react";
 import ActionLabel from "@/shared/ui/ActionLabel";
 import ProjectPrint from "./ProjectPrint";
@@ -7,9 +8,9 @@ import RevealSection from "@/shared/motion/RevealSection";
 import {
   GridViewIcon,
   ListViewIcon,
-  MagneticButton,
   ProjectHeading,
 } from "./ProjectInteractions";
+import { getProjectPath } from "@/shared/routes/routePaths";
 import {
   getAvailableCategories,
   getLocalizedProjects,
@@ -207,7 +208,8 @@ function LedgerPreview({ rows, projects }) {
   );
 }
 
-function FeaturedSpotlight({ project, copy, onInspect }) {
+function FeaturedSpotlight({ project, copy }) {
+  const detailPath = getProjectPath(project.slug);
   return (
     <article
       data-project={project.id}
@@ -255,15 +257,11 @@ function FeaturedSpotlight({ project, copy, onInspect }) {
         </ul>
 
         <div className="featured-spotlight-actions">
-          <MagneticButton
-            strength={9}
-            className="dossier-cta"
-            onClick={onInspect}
-          >
+          <Link to={detailPath} className="tech-magnetic dossier-cta">
             <span className="dossier-cta-brackets" aria-hidden="true" />
             <ActionLabel>{copy.inspectDossierLabel}</ActionLabel>
             <ArrowUpRight size={18} className="dossier-arrow" aria-hidden="true" />
-          </MagneticButton>
+          </Link>
 
           {project.links.github && (
             <a
@@ -282,9 +280,18 @@ function FeaturedSpotlight({ project, copy, onInspect }) {
   );
 }
 
-export default function ProjectsLedger({ lang, copy, onSelectProject }) {
+export default function ProjectsLedger({
+  lang,
+  copy,
+  headingAs = "h2",
+  activeCategory,
+  onCategoryChange,
+}) {
   const [grid, setGrid] = useState(true);
-  const [activeFilter, setActiveFilter] = useState("all");
+  const [internalFilter, setInternalFilter] = useState("all");
+  const isControlled = typeof activeCategory === "string" && typeof onCategoryChange === "function";
+  const activeFilter = isControlled ? activeCategory : internalFilter;
+  const setActiveFilter = isControlled ? onCategoryChange : setInternalFilter;
 
   const rows = useRef(null);
   const previewEnabled = useSyncExternalStore(
@@ -511,6 +518,7 @@ export default function ProjectsLedger({ lang, copy, onSelectProject }) {
     >
       <ProjectHeading
         id="works-title"
+        as={headingAs}
         kicker={copy.kicker}
         heading={copy.heading}
         subtitle={copy.subtitle}
@@ -587,11 +595,6 @@ export default function ProjectsLedger({ lang, copy, onSelectProject }) {
         <FeaturedSpotlight
           project={spotlightProject}
           copy={copy}
-          onInspect={() =>
-            onSelectProject(spotlightProject, {
-              indexLabel: projectOrderIndex.get(spotlightProject.id) ?? "01",
-            })
-          }
         />
       )}
 
@@ -653,13 +656,12 @@ export default function ProjectsLedger({ lang, copy, onSelectProject }) {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                         <h3 className="text-lg font-semibold tracking-[-0.015em] text-ink-primary sm:text-xl">
-                          <button
-                            type="button"
-                            onClick={() => onSelectProject(item, { indexLabel })}
+                          <Link
+                            to={getProjectPath(item.slug)}
                             className="inline-flex min-h-[44px] items-center text-left after:absolute after:inset-0 after:z-10 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-studio-sm focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-blueprint"
                           >
                             {item.title}
-                          </button>
+                          </Link>
                         </h3>
                         <span className="tabular-nums-mono text-xs text-ink-muted">
                           {categoryLabel}

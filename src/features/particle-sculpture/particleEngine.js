@@ -316,9 +316,11 @@ export function createParticleEngine(canvas, { initialShape = 0 } = {}) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      if (gl.isContextLost()) return;
       for (const buf of allBuffers) gl.deleteBuffer(buf);
       gl.deleteVertexArray(vao);
       gl.deleteProgram(program);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };
 }

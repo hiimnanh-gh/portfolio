@@ -234,8 +234,10 @@ export function createDrive(canvas) {
       gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
     },
     dispose() {
-      buffers.forEach(buffer => gl.deleteBuffer(buffer));
+      if (gl.isContextLost()) return;
+      buffers.forEach((buffer) => gl.deleteBuffer(buffer));
       gl.deleteProgram(program);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };
 }

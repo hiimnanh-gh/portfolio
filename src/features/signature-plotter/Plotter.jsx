@@ -1,5 +1,4 @@
 import { ArrowUp } from "lucide-react";
-import { SectionLink } from "@/features/navigation/Navbar";
 import ActionLabel from "@/shared/ui/ActionLabel";
 import PlotterSurface from "./PlotterSurface";
 import PlotterMechanism from "./PlotterMechanism";
@@ -9,7 +8,13 @@ import { PLOTTER_VIEWBOX, SIGNATURE_STROKES } from "./plotterGeometry";
 import { formatTemplate } from "@/content";
 import "./plotter.css";
 
-export default function Plotter({ copy, backToTopLabel, note }) {
+export default function Plotter({
+  as = "footer",
+  showColophon = true,
+  copy,
+  backToTopLabel,
+  note,
+}) {
   const {
     footerRef,
     svgRef,
@@ -34,9 +39,19 @@ export default function Plotter({ copy, backToTopLabel, note }) {
     state.mode === "sketch-paused";
   const isPlaying = state.mode === "playing" || state.mode === "sketch-playing";
 
+  const RootTag = as === "section" ? "section" : "footer";
+
+  function handleBackToTop() {
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  }
+
   return (
-    <footer
+    <RootTag
       ref={footerRef}
+      aria-label={as === "section" ? copy.title : undefined}
       className="plotter"
       data-manual={isManual ? "true" : "false"}
       data-mode={state.mode}
@@ -156,38 +171,40 @@ export default function Plotter({ copy, backToTopLabel, note }) {
         onDownloadPng={actions.downloadSketchPng}
       />
 
-      {/* Composed Final Footer Baseline — Return to Origin */}
-      <div className="plotter-colophon">
-        <div className="plotter-colophon-id">
-          <svg
-            className="plotter-na-mark"
-            viewBox="0 0 72 48"
-            width="30"
-            height="20"
-            aria-hidden="true"
-            fill="currentColor"
-          >
-            <path d="M1 40 8 8H17L26 25 30 8H39L32 40H23L14 23 10 40Z" />
-            <path d="M34 40 55 8H64L71 40H61L57 20 44 40Z" />
-            <path fill="#fff4db" d="M48 40 53 32H58L59.5 40Z" />
-          </svg>
-          <span className="plotter-colophon-note">{note}</span>
-          <span className="plotter-colophon-sep" aria-hidden="true">/</span>
-          <span className="plotter-colophon-year tabular-nums-mono">2026</span>
-        </div>
+      {/* Composed Final Footer Baseline — rendered only when Plotter serves as standalone footer */}
+      {showColophon && (
+        <div className="plotter-colophon">
+          <div className="plotter-colophon-id">
+            <svg
+              className="plotter-na-mark"
+              viewBox="0 0 72 48"
+              width="30"
+              height="20"
+              aria-hidden="true"
+              fill="currentColor"
+            >
+              <path d="M1 40 8 8H17L26 25 30 8H39L32 40H23L14 23 10 40Z" />
+              <path d="M34 40 55 8H64L71 40H61L57 20 44 40Z" />
+              <path fill="#fff4db" d="M48 40 53 32H58L59.5 40Z" />
+            </svg>
+            <span className="plotter-colophon-note">{note}</span>
+            <span className="plotter-colophon-sep" aria-hidden="true">/</span>
+            <span className="plotter-colophon-year tabular-nums-mono">2026</span>
+          </div>
 
-        <SectionLink href="#hero" className="plotter-origin-link">
-          <span className="origin-brackets" aria-hidden="true">
-            <i />
-            <i />
-          </span>
-          <span className="origin-icon-box" aria-hidden="true">
-            <span className="origin-code tabular-nums-mono">00</span>
-            <ArrowUp size={15} strokeWidth={2.2} className="origin-arrow" />
-          </span>
-          <ActionLabel>{backToTopLabel}</ActionLabel>
-        </SectionLink>
-      </div>
-    </footer>
+          <button type="button" onClick={handleBackToTop} className="plotter-origin-link">
+            <span className="origin-brackets" aria-hidden="true">
+              <i />
+              <i />
+            </span>
+            <span className="origin-icon-box" aria-hidden="true">
+              <span className="origin-code tabular-nums-mono">00</span>
+              <ArrowUp size={15} strokeWidth={2.2} className="origin-arrow" />
+            </span>
+            <ActionLabel>{backToTopLabel}</ActionLabel>
+          </button>
+        </div>
+      )}
+    </RootTag>
   );
 }

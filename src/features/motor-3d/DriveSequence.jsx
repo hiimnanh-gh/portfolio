@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 import { ArrowDownRight, ArrowDown, Undo2, Play, Pause, MoveUpRight } from "lucide-react";
 import ScanText from "@/shared/motion/ScanText";
 import ActionLabel from "@/shared/ui/ActionLabel";
-import { SectionLink } from "@/features/navigation/Navbar";
+import { ROUTES } from "@/shared/routes/routePaths";
 import "./drive.css";
 
 const clamp = (n) => Math.max(0, Math.min(1, n));
@@ -11,7 +12,11 @@ function ramp(start, end, value) {
   return t * t * (3 - 2 * t);
 }
 
-export default function DriveSequence({ copy, children }) {
+export default function DriveSequence({
+  copy,
+  nextTo = ROUTES.development,
+  children,
+}) {
   const story = useRef(null);
   const [running, setRunning] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -374,10 +379,10 @@ export default function DriveSequence({ copy, children }) {
                 <Undo2 size={18} />
               </button>
             </div>
-            <SectionLink href="#works" className="drive-next">
+            <Link to={nextTo} className="drive-next">
               <ActionLabel>{copy.nextSectionLabel}</ActionLabel>
               <ArrowDownRight size={17} aria-hidden="true" />
-            </SectionLink>
+            </Link>
           </div>
           <div className="motor-power">
             <button type="button" aria-pressed={running} onClick={() => setRunning((value) => !value)}>

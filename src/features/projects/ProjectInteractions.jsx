@@ -11,7 +11,7 @@ function splitHeadingGroups(heading) {
   return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
 }
 
-export function ProjectHeading({ id, kicker, heading, subtitle }) {
+export function ProjectHeading({ id, kicker, heading, subtitle, as = "h2" }) {
   const headerRef = useRef(null);
   const [revealed, setRevealed] = useState(() => {
     if (typeof window === "undefined") return true;
@@ -73,14 +73,25 @@ export function ProjectHeading({ id, kicker, heading, subtitle }) {
           <span className="works-kicker-rule" />
           <span>{kicker}</span>
         </p>
-        <h2
-          id={id}
-          aria-label={heading}
-          className="works-title font-sans font-semibold text-ink-primary"
-        >
-          <ScanText text={firstGroup} />
-          {secondGroup && <ScanText text={secondGroup} />}
-        </h2>
+        {as === "h1" ? (
+          <h1
+            id={id}
+            aria-label={heading}
+            className="works-title font-sans font-semibold text-ink-primary"
+          >
+            <ScanText text={firstGroup} />
+            {secondGroup && <ScanText text={secondGroup} />}
+          </h1>
+        ) : (
+          <h2
+            id={id}
+            aria-label={heading}
+            className="works-title font-sans font-semibold text-ink-primary"
+          >
+            <ScanText text={firstGroup} />
+            {secondGroup && <ScanText text={secondGroup} />}
+          </h2>
+        )}
       </div>
 
       <p className="works-subtitle text-base leading-relaxed text-ink-secondary sm:text-lg">

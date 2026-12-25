@@ -1,11 +1,12 @@
-import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import RevealSection from "@/shared/motion/RevealSection";
 import ScanText from "@/shared/motion/ScanText";
-import SensorLab from "@/features/robot-simulation/SensorLab";
 import TeachingRoadmap from "./TeachingRoadmap";
 import LessonIllustration from "./LessonIllustration";
 import { getTeachingView } from "@/content";
 import "./teaching.css";
+
+const SensorLab = lazy(() => import("@/features/robot-simulation/SensorLab"));
 
 const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -32,7 +33,12 @@ function splitRoadmapHeading(heading) {
   return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
 }
 
-export default function TeachingLabSection({ lang, roboticsCopy }) {
+export default function TeachingLabSection({
+  lang,
+  roboticsCopy,
+  includeSensorLab = true,
+  footerCallout = null,
+}) {
   const teaching = getTeachingView(lang);
   const [activeStage, setActiveStage] = useState(0);
   const [roadmapInView, setRoadmapInView] = useState(false);
@@ -178,8 +184,12 @@ export default function TeachingLabSection({ lang, roboticsCopy }) {
       ariaLabelledBy="teaching-heading"
       className="scroll-mt-[68px] py-12 sm:py-16 lg:py-20"
     >
-      {/* Interactive Educational Sensor Simulation Example */}
-      <SensorLab copy={roboticsCopy} />
+      {/* Interactive Educational Sensor Simulation Example (lazy-loaded only when enabled) */}
+      {includeSensorLab && roboticsCopy && (
+        <Suspense fallback={null}>
+          <SensorLab copy={roboticsCopy} />
+        </Suspense>
+      )}
 
       {/* Teaching & Curriculum Development Scope + Verified Non-Cumulative Stats */}
       <div className="mb-14 border-b border-white/15 pb-12">
@@ -343,6 +353,8 @@ export default function TeachingLabSection({ lang, roboticsCopy }) {
           })}
         </div>
       </div>
+
+      {footerCallout}
     </RevealSection>
   );
 }

@@ -1,6 +1,5 @@
 import { memo, useEffect, useRef } from "react";
 import { ArrowUp, ArrowUpRight, Check, MessageCircle, Phone, Share2 } from "lucide-react";
-import { SectionLink } from "@/features/navigation/Navbar";
 import ActionLabel from "@/shared/ui/ActionLabel";
 
 function useMagneticRef(enabled = true) {
@@ -173,8 +172,15 @@ export const ContactChannelLink = memo(function ContactChannelLink({
 });
 
 export const ReturnToOriginLink = memo(function ReturnToOriginLink({ label }) {
+  function scrollToTop() {
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  }
+
   return (
-    <SectionLink href="#hero" className="contact-origin-btn">
+    <button type="button" onClick={scrollToTop} className="contact-origin-btn">
       <span className="origin-brackets" aria-hidden="true">
         <i />
         <i />
@@ -184,6 +190,6 @@ export const ReturnToOriginLink = memo(function ReturnToOriginLink({ label }) {
         <ArrowUp size={14} strokeWidth={2.2} className="origin-arrow" />
       </span>
       <ActionLabel>{label}</ActionLabel>
-    </SectionLink>
+    </button>
   );
 });

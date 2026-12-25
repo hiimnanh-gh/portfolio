@@ -312,7 +312,7 @@
 /* The paper drawings take over below the studio photograph. */
 .studio-body :is(#works, #teaching, #capabilities, #contact) { padding-block: clamp(60px,8vw,144px); }
 
-.studio-body h2 {
+.studio-body :is(#works, #teaching, #capabilities, #contact) h2 {
   font-weight: 600;
   font-size: clamp(40px,6.5vw,112px);
   line-height: 1.1;

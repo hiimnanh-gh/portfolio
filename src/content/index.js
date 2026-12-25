@@ -60,6 +60,8 @@ export {
   getSkillCategoriesView,
   getCapabilityDisciplinesView,
   getTeachingView,
+  getRoboticsView,
   getEmbeddedView,
+  getCreativeView,
   getFooterColophon,
 } from "./selectors/contentSelectors.js";

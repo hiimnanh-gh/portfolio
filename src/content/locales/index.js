@@ -6,6 +6,7 @@ import { robotics as viRobotics } from "./vi/robotics.js";
 import { teaching as viTeaching } from "./vi/teaching.js";
 import { capabilities as viCapabilities } from "./vi/capabilities.js";
 import { contact as viContact } from "./vi/contact.js";
+import { pages as viPages } from "./vi/pages.js";
 
 import { common as enCommon } from "./en/common.js";
 import { navigation as enNavigation } from "./en/navigation.js";
@@ -15,6 +16,7 @@ import { robotics as enRobotics } from "./en/robotics.js";
 import { teaching as enTeaching } from "./en/teaching.js";
 import { capabilities as enCapabilities } from "./en/capabilities.js";
 import { contact as enContact } from "./en/contact.js";
+import { pages as enPages } from "./en/pages.js";
 
 export const LOCALES = {
   vi: {
@@ -26,6 +28,7 @@ export const LOCALES = {
     teaching: viTeaching,
     capabilities: viCapabilities,
     contact: viContact,
+    pages: viPages,
   },
   en: {
     common: enCommon,
@@ -36,6 +39,7 @@ export const LOCALES = {
     teaching: enTeaching,
     capabilities: enCapabilities,
     contact: enContact,
+    pages: enPages,
   },
 };
 

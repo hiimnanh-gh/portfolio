@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 import { ArrowDownRight, ScanLine, Image as Photo } from "lucide-react";
 import ScanText from "@/shared/motion/ScanText";
 import ActionLabel from "@/shared/ui/ActionLabel";
@@ -6,7 +7,7 @@ import SignalField from "./SignalField";
 import DriveSequence from "@/features/motor-3d/DriveSequence";
 import HeroAtmosphere from "./HeroAtmosphere";
 import HeroCalibration from "./HeroCalibration";
-import { SectionLink } from "@/features/navigation/Navbar";
+import { ROUTES } from "@/shared/routes/routePaths";
 import { getInitialHeroPhase, useHeroEntrance } from "./useHeroEntrance";
 import "./hero-cinematic.css";
 
@@ -265,12 +266,12 @@ export default function HeroSection({ homeCopy, profile }) {
             {hero.introPrefix} <em>{hero.introAccent}</em> {hero.introSuffix}
           </p>
           <div ref={actions} className="cover-actions">
-            <SectionLink href="#works" className="project-action">
+            <Link to={ROUTES.development} className="project-action">
               <ActionLabel>{hero.primaryCta}</ActionLabel>
               <ArrowDownRight size={19} aria-hidden="true" />
-            </SectionLink>
-            <SectionLink
-              href="#sensor-lab"
+            </Link>
+            <Link
+              to={ROUTES.robotics}
               className="try-rover"
               onPointerEnter={() => setCtaCue("rover")}
               onPointerLeave={() => setCtaCue(null)}
@@ -294,7 +295,7 @@ export default function HeroSection({ homeCopy, profile }) {
                 <path className="bot-eyes" d="M10 13v2m4-2v2" />
                 <path className="bot-signal" d="M15 4q2 0 2 2M16 .5Q21 1 21 6" />
               </svg>
-            </SectionLink>
+            </Link>
           </div>
         </div>
       </div>

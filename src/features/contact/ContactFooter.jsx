@@ -30,11 +30,13 @@ export default function ContactFooter({
   profile,
   copiedEmail,
   onCopyEmail,
+  headingTag = "h2",
+  showPlotterColophon = true,
 }) {
   const wrapRef = useRef(null);
   const timeRef = useRef(null);
-  const [revealed, setRevealed] = useState(false);
-  const [inView, setInView] = useState(false);
+  const [revealed, setRevealed] = useState(() => headingTag === "h1");
+  const [inView, setInView] = useState(() => headingTag === "h1");
 
   useEffect(() => {
     const node = wrapRef.current;
@@ -72,7 +74,7 @@ export default function ContactFooter({
         if (visible) setRevealed(true);
         syncClock();
       },
-      { threshold: 0.08 }
+      { threshold: 0 }
     );
 
     io.observe(node);
@@ -132,12 +134,21 @@ export default function ContactFooter({
                 <span>{contactCopy.kicker}</span>
               </p>
 
-              <h2 id="contact-heading" className="contact-scan-title" aria-label={contactCopy.heading}>
-                <ScanText text={contactCopy.heading} />
-                <span aria-hidden="true" className="contact-period">
-                  .
-                </span>
-              </h2>
+              {headingTag === "h1" ? (
+                <h1 id="contact-heading" className="contact-scan-title" aria-label={contactCopy.heading}>
+                  <ScanText text={contactCopy.heading} />
+                  <span aria-hidden="true" className="contact-period">
+                    .
+                  </span>
+                </h1>
+              ) : (
+                <h2 id="contact-heading" className="contact-scan-title" aria-label={contactCopy.heading}>
+                  <ScanText text={contactCopy.heading} />
+                  <span aria-hidden="true" className="contact-period">
+                    .
+                  </span>
+                </h2>
+              )}
 
               <p className="contact-lead">{contactCopy.lead}</p>
 
@@ -219,6 +230,8 @@ export default function ContactFooter({
 
       <ChapterFlow chapter={5} />
       <Plotter
+        as={showPlotterColophon ? "footer" : "section"}
+        showColophon={showPlotterColophon}
         copy={contactCopy.plotter}
         backToTopLabel={contactCopy.backToTopLabel}
         note={colophonNote}

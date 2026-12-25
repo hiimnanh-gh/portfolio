@@ -10,6 +10,10 @@ import { ROBOTICS_CONTENT } from "../robotics/robotics.js";
 import { EMBEDDED_CONTENT } from "../embedded/embedded.js";
 import { TEACHING_PROGRAMS } from "../teaching/programs.js";
 import { TEACHING_STATISTICS } from "../teaching/statistics.js";
+import { MUSIC_PROFILE } from "../creative/music.js";
+import { PHOTOGRAPHY_PROFILE } from "../creative/photography.js";
+import { FILMMAKING_PROFILE } from "../creative/filmmaking.js";
+import { LEADERSHIP_AND_INTERESTS } from "../creative/leadership.js";
 import {
   formatDateRange,
   formatTemplate,
@@ -151,6 +155,63 @@ export function getEmbeddedView(lang = "vi") {
     topics: EMBEDDED_CONTENT.topics,
     learningPlan: EMBEDDED_CONTENT.learningPlan[code],
     honestyNote: EMBEDDED_CONTENT.honestyNote[code],
+  };
+}
+
+export function getRoboticsView(lang = "vi") {
+  const code = normalizeLang(lang);
+  return {
+    id: ROBOTICS_CONTENT.id,
+    positioning: ROBOTICS_CONTENT.positioning[code],
+    summary: ROBOTICS_CONTENT.summary[code],
+    confirmedExperience: ROBOTICS_CONTENT.confirmedExperience[code],
+    currentLimitations: ROBOTICS_CONTENT.currentLimitations[code],
+    simulationNote: ROBOTICS_CONTENT.simulationNote[code],
+  };
+}
+
+export function getCreativeView(lang = "vi") {
+  const code = normalizeLang(lang);
+  const { leadership, personalInterests } = LEADERSHIP_AND_INTERESTS;
+  return {
+    music: {
+      id: MUSIC_PROFILE.id,
+      instruments: MUSIC_PROFILE.instruments.map((item) => ({
+        id: item.id,
+        name: item.name[code],
+        sinceYear: item.sinceYear,
+      })),
+      activities: MUSIC_PROFILE.activities[code],
+      favoriteGenres: MUSIC_PROFILE.favoriteGenres,
+      tools: MUSIC_PROFILE.tools,
+      releasedOriginalMusic: MUSIC_PROFILE.releasedOriginalMusic,
+      summary: MUSIC_PROFILE.summary[code],
+    },
+    photography: {
+      id: PHOTOGRAPHY_PROFILE.id,
+      sinceYear: PHOTOGRAPHY_PROFILE.sinceYear,
+      approximateStart: PHOTOGRAPHY_PROFILE.approximateStart,
+      genres: PHOTOGRAPHY_PROFILE.genres[code],
+      tools: PHOTOGRAPHY_PROFILE.tools,
+      summary: PHOTOGRAPHY_PROFILE.summary[code],
+    },
+    filmmaking: {
+      id: FILMMAKING_PROFILE.id,
+      sinceYear: FILMMAKING_PROFILE.sinceYear,
+      context: FILMMAKING_PROFILE.context[code],
+      roles: FILMMAKING_PROFILE.roles[code],
+      tools: FILMMAKING_PROFILE.tools,
+      summary: FILMMAKING_PROFILE.summary[code],
+    },
+    leadership: {
+      id: leadership.id,
+      startDate: leadership.startDate,
+      isCurrent: leadership.isCurrent,
+      periodLabel: formatDateRange(leadership.startDate, null, code),
+      approximateMembers: leadership.approximateMembers,
+      ...leadership.content[code],
+    },
+    personalInterests: personalInterests[code],
   };
 }
 
