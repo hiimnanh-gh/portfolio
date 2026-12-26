@@ -1,6 +1,7 @@
 import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowUpRight } from "lucide-react";
 import { getProjectPath } from "@/shared/routes/routePaths";
+import { useSharedProjectTransition } from "@/shared/motion/useSharedProjectTransition";
 import FeaturedArtwork from "./artwork/LazyFeaturedArtwork";
 
 function getMobileBadge(project, copy) {
@@ -21,6 +22,7 @@ export default function FeaturedProjectRow({
   index,
   selected,
   sectionActive,
+  isDesktopStage = true,
   reducedMotion,
   copy,
   onSelect,
@@ -29,6 +31,14 @@ export default function FeaturedProjectRow({
   const detailPath = getProjectPath(project.slug);
   const previewStack = project.technologies.slice(0, 3).join(" · ");
   const mobileBadge = getMobileBadge(project, copy);
+  const originKey = isDesktopStage
+    ? `home-stage-${project.slug}`
+    : `home-mobile-${project.slug}`;
+  const mobileVtStyle = useSharedProjectTransition(project.slug, {
+    role: "source",
+    originKey: `home-mobile-${project.slug}`,
+    enabled: !isDesktopStage,
+  });
 
   return (
     <article
@@ -40,6 +50,8 @@ export default function FeaturedProjectRow({
     >
       <Link
         to={detailPath}
+        vtOrigin={originKey}
+        vtProject={project.slug}
         className="fp-row-link"
         onPointerEnter={(event) => {
           if (event.pointerType === "mouse") onSelect(index);
@@ -49,7 +61,7 @@ export default function FeaturedProjectRow({
         <span className="fp-row-rail" aria-hidden="true" />
 
         {/* Mobile/Tablet visible preview (hidden on desktop where sticky stage handles preview) */}
-        <div className="fp-mobile-preview" aria-hidden="true">
+        <div className="fp-mobile-preview" style={mobileVtStyle} aria-hidden="true">
           <div className="fp-mobile-chrome tabular-nums-mono">
             <span>{number} / {project.caption.code}</span>
             <span>{mobileBadge}</span>

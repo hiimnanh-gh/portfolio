@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from "react";
 import {
   Outlet,
   ScrollRestoration,
@@ -18,10 +18,13 @@ import {
   LEGACY_HASH_ROUTES,
   LEGACY_HASH_SCROLL_TARGETS,
 } from "@/app/routes/routePaths";
-import PageCurtain from "@/shared/motion/PageCurtain";
+import { canSnapshot } from "@/shared/motion/snapshotSupport";
 import { usePageMotion } from "@/shared/motion/usePageMotion";
 import "./layout.css";
 import "@/shared/motion/page-motion.css";
+import "@/shared/motion/micro-interactions.css";
+
+const PageCurtain = lazy(() => import("@/shared/motion/PageCurtain"));
 
 export default function MainLayout() {
   const { lang, locale } = useLanguage();
@@ -116,7 +119,11 @@ export default function MainLayout() {
       </a>
 
       <Navbar />
-      <PageCurtain curtainRef={curtainRef} pathname={location.pathname} />
+      {!canSnapshot && (
+        <Suspense fallback={null}>
+          <PageCurtain curtainRef={curtainRef} pathname={location.pathname} />
+        </Suspense>
+      )}
 
       {isRouteLoading && (
         <div

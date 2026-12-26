@@ -3,6 +3,7 @@ import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowUpRight, Cpu, GitBranch } from "lucide-react";
 import { getProjectPath, ROUTES } from "@/shared/routes/routePaths";
 import { useAnimationVisibility } from "@/shared/hooks/useAnimationVisibility";
+import { useSharedProjectTransition } from "@/shared/motion/useSharedProjectTransition";
 import EmsCadPreview from "@/features/projects/previews/EmsCadPreview";
 import CinemaPreview from "@/features/projects/previews/CinemaPreview";
 import SmartHomePreview from "@/features/projects/previews/SmartHomePreview";
@@ -61,6 +62,11 @@ export default function ShowcaseProject({
   const align = index % 2 === 1 ? "reversed" : "standard";
   const detailPath = getProjectPath(project.slug);
   const keyStack = project.technologies.slice(0, 5);
+  const showcaseOrigin = `dev-showcase-${project.slug}`;
+  const stageVtStyle = useSharedProjectTransition(project.slug, {
+    role: "source",
+    originKey: showcaseOrigin,
+  });
 
   function setRefs(node) {
     localRef.current = node;
@@ -112,7 +118,12 @@ export default function ShowcaseProject({
         </ul>
 
         <div className="sc-item-actions">
-          <Link to={detailPath} className="sc-action-primary">
+          <Link
+            to={detailPath}
+            vtOrigin={showcaseOrigin}
+            vtProject={project.slug}
+            className="sc-action-primary"
+          >
             <span>{copy.exploreCaseStudy}</span>
             <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
@@ -140,7 +151,7 @@ export default function ShowcaseProject({
         </div>
       </div>
 
-      <div className="sc-item-stage">
+      <div className="sc-item-stage" style={stageVtStyle}>
         {renderInteractivePreview(project, copy, isActive, reducedMotion)}
       </div>
     </article>

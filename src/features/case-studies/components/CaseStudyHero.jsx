@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUpRight, ExternalLink, GitBranch } from "lucide-react";
 import ProjectPrint from "@/features/projects/ProjectPrint";
+import { useSharedProjectTransition } from "@/shared/motion/useSharedProjectTransition";
 
 /**
  * Cinematic Project Case Study Hero.
@@ -19,6 +20,9 @@ export default function CaseStudyHero({
 }) {
   const githubUrl = project.links?.github ?? null;
   const demoUrl = project.links?.demo ?? null;
+  const heroPlateVtStyle = useSharedProjectTransition(project.slug, {
+    role: "destination",
+  });
 
   return (
     <header
@@ -118,6 +122,7 @@ export default function CaseStudyHero({
         {/* Project-Specific Visual Emblem Plate */}
         <div
           className="cs-hero-plate"
+          style={heroPlateVtStyle}
           data-vt-project={project.slug}
           aria-hidden="true"
         >

@@ -1,3 +1,9 @@
+/* ============================================================================
+ * V2.24 — Cinematic Route Transitions & Native View Transitions API
+ * Single coordinated choreography owned by React Router 8's native View
+ * Transitions lifecycle with graceful PageCurtain fallback for unsupported engines.
+ * ============================================================================ */
+
 .route-curtain {
   --curtain-color: var(--exp-creative);
   position: fixed;
@@ -15,13 +21,15 @@
 .route-curtain[data-tone="robotics"] { --curtain-color: var(--exp-robotics); }
 .route-curtain[data-tone="embedded"] { --curtain-color: var(--exp-embedded); }
 .route-curtain[data-tone="teaching"] { --curtain-color: var(--exp-teaching); }
+
 .route-curtain > svg:first-child {
   position: absolute;
   width: 100%;
   height: 100%;
-  opacity: .25;
+  opacity: 0.22;
 }
-.route-curtain::before, .route-curtain::after {
+.route-curtain::before,
+.route-curtain::after {
   content: "";
   position: absolute;
   inset-block: 0;
@@ -31,11 +39,12 @@
 .route-curtain::before { left: 0; }
 .route-curtain::after { right: 0; }
 
-/* Native page snapshots sit above the document. Keep the sticky header
-   independent of the page wipe and let subsequent input reach the live UI. */
+/* Native View Transitions — keep sticky header pinned & interactive input unblocked */
 @media (prefers-reduced-motion: no-preference) {
+  .site-header {
+    view-transition-name: portfolio-header;
+  }
 
-  .site-header { view-transition-name: portfolio-header; }
   ::view-transition,
   ::view-transition-group(*),
   ::view-transition-image-pair(*),
@@ -43,65 +52,321 @@
   ::view-transition-new(*) {
     pointer-events: none;
   }
-  ::view-transition-group(root),
+
+  /* Pinned sticky header never flashes or scales */
   ::view-transition-group(portfolio-header) {
-    animation-duration: var(--duration-slow);
-    animation-timing-function: var(--ease-emphasized);
+    z-index: 50;
+    animation-duration: var(--motion-duration-fast);
   }
-  ::view-transition-old(portfolio-header) { animation: none; opacity: 0; }
-  ::view-transition-new(portfolio-header) { animation: none; }
-  ::view-transition-image-pair(root) { isolation: isolate; }
+  ::view-transition-old(portfolio-header) {
+    animation: none;
+    opacity: 0;
+  }
+  ::view-transition-new(portfolio-header) {
+    animation: none;
+  }
+
+  /* Default root editorial transition */
+  ::view-transition-group(root) {
+    animation-duration: var(--motion-duration-medium);
+    animation-timing-function: var(--motion-ease-enter);
+  }
+  ::view-transition-image-pair(root) {
+    isolation: isolate;
+  }
   ::view-transition-old(root),
   ::view-transition-new(root) {
     mix-blend-mode: normal;
-    animation: page-depart var(--duration-slow) var(--ease-emphasized) both;
   }
-  ::view-transition-new(root) { animation-name: page-unfold; }
+  ::view-transition-old(root) {
+    animation: vt-root-depart var(--motion-duration-medium) var(--motion-ease-standard) both;
+  }
+  ::view-transition-new(root) {
+    animation: vt-root-unfold var(--motion-duration-medium) var(--motion-ease-enter) both;
+  }
+
+  /* --- Five Worlds Route Variants --- */
+
+  /* 01. Development: technical cyan-aligned structured geometric unfold */
+  :root[data-vt-variant="world-development"]::view-transition-old(root) {
+    animation: vt-tech-out var(--motion-duration-medium) var(--motion-ease-standard) both;
+  }
+  :root[data-vt-variant="world-development"]::view-transition-new(root) {
+    animation: vt-tech-aperture var(--motion-duration-slow) var(--motion-ease-enter) both;
+  }
+
+  /* 02. Robotics: mechanical circular precision iris reveal */
+  :root[data-vt-variant="world-robotics"]::view-transition-old(root) {
+    animation: vt-mech-out var(--motion-duration-medium) var(--motion-ease-mechanical) both;
+  }
+  :root[data-vt-variant="world-robotics"]::view-transition-new(root) {
+    animation: vt-mech-iris var(--motion-duration-slow) var(--motion-ease-mechanical) both;
+  }
+
+  /* 03. Embedded & IoT: crisp horizontal signal-line scan wipe */
+  :root[data-vt-variant="world-embedded"]::view-transition-old(root) {
+    animation: vt-fade-out var(--motion-duration-normal) var(--motion-ease-standard) both;
+  }
+  :root[data-vt-variant="world-embedded"]::view-transition-new(root) {
+    animation: vt-signal-scan var(--motion-duration-medium) var(--motion-ease-enter) both;
+  }
+
+  /* 04. Teaching: modular editorial vertical step reveal */
+  :root[data-vt-variant="world-teaching"]::view-transition-old(root) {
+    animation: vt-fade-out var(--motion-duration-normal) var(--motion-ease-standard) both;
+  }
+  :root[data-vt-variant="world-teaching"]::view-transition-new(root) {
+    animation: vt-editorial-rise var(--motion-duration-medium) var(--motion-ease-enter) both;
+  }
+
+  /* 05. Creative Arts: soft cinematic framing curtain */
+  :root[data-vt-variant="world-creative"]::view-transition-old(root) {
+    animation: vt-cinema-out var(--motion-duration-medium) var(--motion-ease-standard) both;
+  }
+  :root[data-vt-variant="world-creative"]::view-transition-new(root) {
+    animation: vt-cinema-frame var(--motion-duration-slow) var(--motion-ease-enter) both;
+  }
+
+  /* --- Project Shared-Element & Continuation Transitions --- */
+  /* Keep root subtle so the morphing project artwork plate leads the eye */
+  :root[data-vt-variant="project-expand"]::view-transition-old(root),
+  :root[data-vt-variant="project-return"]::view-transition-old(root) {
+    animation: vt-fade-out var(--motion-duration-normal) var(--motion-ease-standard) both;
+  }
+  :root[data-vt-variant="project-expand"]::view-transition-new(root),
+  :root[data-vt-variant="project-return"]::view-transition-new(root) {
+    animation: vt-soft-in var(--motion-duration-medium) var(--motion-ease-enter) both;
+  }
+
+  :root[data-vt-variant="project-next"]::view-transition-old(root) {
+    animation: vt-slide-left-out var(--motion-duration-normal) var(--motion-ease-standard) both;
+  }
+  :root[data-vt-variant="project-next"]::view-transition-new(root) {
+    animation: vt-slide-left-in var(--motion-duration-medium) var(--motion-ease-enter) both;
+  }
+
+  /* --- About, Contact & Home Return --- */
+  :root[data-vt-variant="about-editorial"]::view-transition-old(root) {
+    animation: vt-fade-out var(--motion-duration-normal) var(--motion-ease-standard) both;
+  }
+  :root[data-vt-variant="about-editorial"]::view-transition-new(root) {
+    animation: vt-editorial-rise var(--motion-duration-medium) var(--motion-ease-enter) both;
+  }
+
+  :root[data-vt-variant="contact-paper"]::view-transition-old(root) {
+    animation: vt-fade-out var(--motion-duration-normal) var(--motion-ease-standard) both;
+  }
+  :root[data-vt-variant="contact-paper"]::view-transition-new(root) {
+    animation: vt-paper-enter var(--motion-duration-medium) var(--motion-ease-enter) both;
+  }
+
+  :root[data-vt-variant="home-return"]::view-transition-old(root) {
+    animation: vt-home-depart var(--motion-duration-normal) var(--motion-ease-standard) both;
+  }
+  :root[data-vt-variant="home-return"]::view-transition-new(root) {
+    animation: vt-home-settle var(--motion-duration-medium) var(--motion-ease-enter) both;
+  }
+
+  /* --- Neutral Browser History POP (never assumes Back vs Forward direction) --- */
+  :root[data-vt-variant="history-neutral"]::view-transition-old(root),
+  :root:has(.layout-shell[data-history="POP"])::view-transition-old(root) {
+    animation: vt-fade-out var(--motion-duration-normal) var(--motion-ease-standard) both;
+  }
+  :root[data-vt-variant="history-neutral"]::view-transition-new(root),
   :root:has(.layout-shell[data-history="POP"])::view-transition-new(root) {
-    animation-name: page-return;
+    animation: vt-soft-in var(--motion-duration-normal) var(--motion-ease-enter) both;
   }
 
-  @keyframes page-depart {
-    to { transform: scale(.984); opacity: .65; }
-  }
-  @keyframes page-unfold {
-    from { clip-path: polygon(0 0,0 0,-10% 100%,0 100%); }
-    to { clip-path: polygon(0 0,110% 0,100% 100%,0 100%); }
-  }
-  @keyframes page-return {
-    from { clip-path: polygon(110% 0,100% 0,100% 100%,100% 100%); }
-    to { clip-path: polygon(0 0,100% 0,100% 100%,-10% 100%); }
+  /* --- Shared Project Artwork Morphing (zero unnatural aspect distortion) --- */
+  ::view-transition-group(project-art-ems-cad),
+  ::view-transition-group(project-art-cinema-management),
+  ::view-transition-group(project-art-smart-home),
+  ::view-transition-group(project-art-devtools-suite),
+  ::view-transition-group(project-art-hms),
+  ::view-transition-group(project-art-bsms),
+  ::view-transition-group(project-art-sims),
+  ::view-transition-group(project-art-jenkins-dotnet),
+  ::view-transition-group(project-art-portfolio) {
+    z-index: 40;
+    animation-duration: var(--motion-duration-shared);
+    animation-timing-function: var(--motion-ease-enter);
+    overflow: clip;
+    border-radius: var(--radius-lg);
   }
 
-  /* Press feedback uses individual transforms to preserve bespoke rotations. */
-  :where(.world-actions, .world-controls, .person-links, .hanoi-print, .home-presets,
-    .room-picker, .loop-actions, .loop-options, .art-toolbar, .desk-channels,
-    .letter-end, .letter-topics, .footer-switch, .footer-email, .route-feedback-actions)
-    :is(a,button):not(:disabled) {
-    transition: scale var(--duration-fast) var(--ease-enter),
-      background-color var(--duration-fast), color var(--duration-fast),
-      border-color var(--duration-fast);
+  ::view-transition-old(project-art-ems-cad),
+  ::view-transition-new(project-art-ems-cad),
+  ::view-transition-old(project-art-cinema-management),
+  ::view-transition-new(project-art-cinema-management),
+  ::view-transition-old(project-art-smart-home),
+  ::view-transition-new(project-art-smart-home),
+  ::view-transition-old(project-art-devtools-suite),
+  ::view-transition-new(project-art-devtools-suite),
+  ::view-transition-old(project-art-hms),
+  ::view-transition-new(project-art-hms),
+  ::view-transition-old(project-art-bsms),
+  ::view-transition-new(project-art-bsms),
+  ::view-transition-old(project-art-sims),
+  ::view-transition-new(project-art-sims),
+  ::view-transition-old(project-art-jenkins-dotnet),
+  ::view-transition-new(project-art-jenkins-dotnet),
+  ::view-transition-old(project-art-portfolio),
+  ::view-transition-new(project-art-portfolio) {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    object-position: center;
   }
-  :where(.world-actions, .world-controls, .person-links, .hanoi-print, .home-presets,
-    .room-picker, .loop-actions, .loop-options, .art-toolbar, .desk-channels,
-    .letter-end, .letter-topics, .footer-switch, .footer-email, .route-feedback-actions)
-    :is(a,button):not(:disabled):active { scale: .96; }
 
-  :is(.world-actions, .world-caption, .home-section-title, .home-note, .class-next,
-    .home-details, .arm-context, .project-layout-bar, .site-footer-links) a svg,
-  .site-footer-top-btn svg { transition: translate var(--duration-normal) var(--ease-enter); }
-  :is(.world-actions, .world-caption, .home-section-title, .home-note, .class-next,
-    .home-details, .arm-context, .site-footer-links) a:is(:hover,:focus-visible) svg:last-child {
-    translate: 3px -2px;
+  /* --- Keyframe Primitives (GPU-composited transform, opacity & bounded clip-path) --- */
+  @keyframes vt-root-depart {
+    to {
+      transform: scale(0.988);
+      opacity: 0.55;
+    }
   }
-  .project-back-link:is(:hover,:focus-visible) svg { translate: -4px 0; }
-  .site-footer-top-btn:is(:hover,:focus-visible) svg { translate: 0 -3px; }
-  .site-footer-link:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .3em; }
+  @keyframes vt-root-unfold {
+    from {
+      opacity: 0.7;
+      transform: translate3d(0, var(--motion-distance-small), 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+  @keyframes vt-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes vt-soft-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes vt-tech-out {
+    to {
+      opacity: 0.35;
+      transform: scale(0.985);
+    }
+  }
+  @keyframes vt-tech-aperture {
+    from {
+      clip-path: inset(0 0 0 18%);
+      opacity: 0.55;
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+    }
+  }
+  @keyframes vt-mech-out {
+    to {
+      opacity: 0.3;
+      transform: scale(0.982);
+    }
+  }
+  @keyframes vt-mech-iris {
+    from {
+      clip-path: circle(24% at 62% 44%);
+      opacity: 0.6;
+    }
+    to {
+      clip-path: circle(130% at 62% 44%);
+      opacity: 1;
+    }
+  }
+  @keyframes vt-signal-scan {
+    from {
+      clip-path: inset(0 100% 0 0);
+      opacity: 0.72;
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+    }
+  }
+  @keyframes vt-editorial-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, var(--motion-distance-medium), 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+  @keyframes vt-cinema-out {
+    to {
+      opacity: 0.25;
+      transform: scale(0.99);
+    }
+  }
+  @keyframes vt-cinema-frame {
+    from {
+      clip-path: inset(6% 0 6% 0);
+      opacity: 0.45;
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+    }
+  }
+  @keyframes vt-slide-left-out {
+    to {
+      opacity: 0;
+      transform: translate3d(calc(var(--motion-distance-medium) * -1), 0, 0);
+    }
+  }
+  @keyframes vt-slide-left-in {
+    from {
+      opacity: 0;
+      transform: translate3d(var(--motion-distance-medium), 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+  @keyframes vt-paper-enter {
+    from {
+      opacity: 0;
+      transform: translate3d(0, var(--motion-distance-medium), 0) scale(0.992);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+  @keyframes vt-home-depart {
+    to {
+      opacity: 0;
+      transform: scale(0.982);
+    }
+  }
+  @keyframes vt-home-settle {
+    from {
+      opacity: 0;
+      transform: scale(1.012);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation: none !important;
   }
-  ::view-transition-old(*) { display: none; }
+  ::view-transition-old(*) {
+    display: none;
+  }
 }

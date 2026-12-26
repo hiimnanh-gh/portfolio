@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useAnimationVisibility } from "@/shared/hooks/useAnimationVisibility";
-import { useMotionPreference } from "@/shared/hooks/useMotionPreference";
+import { useAdaptiveMotion } from "@/shared/motion/useAdaptiveMotion";
 import { useTheme } from "@/shared/contexts/themeContext";
 
 const { sin, cos, PI } = Math;
@@ -146,7 +146,7 @@ export default function WorldArtwork({ world, paused, onStep }) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const { isActive } = useAnimationVisibility(containerRef);
-  const reduced = useMotionPreference();
+  const { reducedMotion: reduced, simplified } = useAdaptiveMotion();
   const { resolvedTheme } = useTheme();
   const onStepRef = useRef(onStep);
   useEffect(() => {
@@ -158,6 +158,7 @@ export default function WorldArtwork({ world, paused, onStep }) {
     theme: resolvedTheme,
     paused,
     reduced,
+    simplified,
     active: false,
     compact: false,
     size: 0,
@@ -237,11 +238,12 @@ export default function WorldArtwork({ world, paused, onStep }) {
     scheduleRef.current?.();
   }, [world, resolvedTheme]);
 
-  // Sync paused / reduced / active states cleanly without resetting explicit pause
+  // Sync paused / reduced / simplified / active states cleanly without resetting explicit pause
   useEffect(() => {
     const s = simRef.current;
     s.paused = paused;
     s.reduced = reduced;
+    s.simplified = simplified;
     s.active = isActive;
     if (reduced && s.toMesh && s.liveBuffer) {
       s.liveBuffer.set(s.toMesh);
@@ -263,7 +265,7 @@ export default function WorldArtwork({ world, paused, onStep }) {
       s.rafId = 0;
       s.lastNow = 0;
     }
-  }, [paused, reduced, isActive]);
+  }, [paused, reduced, simplified, isActive]);
 
   // Main persistent canvas lifecycle
   useEffect(() => {
@@ -281,9 +283,9 @@ export default function WorldArtwork({ world, paused, onStep }) {
       const height = canvas.clientHeight;
       const cssSide = Math.min(width, height);
       if (!cssSide) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, cssSide < 420 ? 1.6 : 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, cssSide < 420 || s.simplified ? 1.5 : 2);
       const size = Math.min(1120, Math.max(120, Math.round(cssSide * dpr)));
-      const nextCompact = cssSide < 420;
+      const nextCompact = cssSide < 420 || s.simplified;
 
       if (s.size === size && s.compact === nextCompact && s.liveBuffer) return;
 

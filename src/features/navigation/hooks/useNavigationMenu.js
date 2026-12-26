@@ -20,6 +20,14 @@ export function useNavigationMenu() {
   const sentinelRef = useRef(null);
   const exploreTriggerRef = useRef(null);
   const mobileTriggerRef = useRef(null);
+  const focusRafRef = useRef(0);
+
+  useEffect(
+    () => () => {
+      if (focusRafRef.current) cancelAnimationFrame(focusRafRef.current);
+    },
+    []
+  );
 
   const activePanel =
     panelState.routeKey === routeKey ? panelState.panel : null;
@@ -47,7 +55,11 @@ export function useNavigationMenu() {
         exploreTriggerRef.current?.focus({ preventScroll: true });
       } else if (restoreFocusTo === "mobile") {
         // Wait until the mobile overlay releases the background.
-        requestAnimationFrame(() => mobileTriggerRef.current?.focus({ preventScroll: true }));
+        if (focusRafRef.current) cancelAnimationFrame(focusRafRef.current);
+        focusRafRef.current = requestAnimationFrame(() => {
+          focusRafRef.current = 0;
+          mobileTriggerRef.current?.focus({ preventScroll: true });
+        });
       }
     },
     [routeKey]
@@ -128,7 +140,11 @@ export function useNavigationMenu() {
       if (matches !== mobileOpen) return;
       setPanelState({ routeKey, panel: null });
       const trigger = matches ? exploreTriggerRef : mobileTriggerRef;
-      requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+      if (focusRafRef.current) cancelAnimationFrame(focusRafRef.current);
+      focusRafRef.current = requestAnimationFrame(() => {
+        focusRafRef.current = 0;
+        trigger.current?.focus({ preventScroll: true });
+      });
     }
     mq.addEventListener("change", handleChange);
     return () => mq.removeEventListener("change", handleChange);

@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowUpRight } from "lucide-react";
 import { EXPLORE_NAV_ITEMS } from "@/shared/routes/navigation";
-import ExplorePreview from "./ExplorePreview";
 import "../styles/explore-menu.css";
+
+const ExplorePreview = lazy(() => import("./ExplorePreview"));
 
 export default function ExploreMenu({
   open,
@@ -95,6 +96,8 @@ export default function ExploreMenu({
                       itemRefs.current[idx] = node;
                     }}
                     to={item.to}
+                    vtWorld={item.key}
+                    vtOrigin={`explore-${item.key}`}
                     aria-current={isCurrent ? "page" : undefined}
                     data-discipline-row={item.discipline}
                     data-previewed={isPreviewed ? "true" : "false"}
@@ -129,11 +132,13 @@ export default function ExploreMenu({
             })}
           </ul>
 
-          <ExplorePreview
-            activeKey={activePreviewItem.key}
-            discipline={activePreviewItem.discipline}
-            disciplineCopy={navCopy.disciplines[activePreviewItem.key]}
-          />
+          <Suspense fallback={<div className="explore-preview" aria-hidden="true" />}>
+            <ExplorePreview
+              activeKey={activePreviewItem.key}
+              discipline={activePreviewItem.discipline}
+              disciplineCopy={navCopy.disciplines[activePreviewItem.key]}
+            />
+          </Suspense>
         </div>
       </div>
     </div>

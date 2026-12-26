@@ -103,6 +103,7 @@ export default function MobileNavigation({
         <div className="mobile-nav-head">
           <Link
             to={ROUTES.home}
+            vtOrigin="brand-home"
             className="mobile-nav-brand"
             aria-label={navCopy.brandHomeAria}
             onClick={onBrandClick}
@@ -169,6 +170,8 @@ export default function MobileNavigation({
                 >
                   <Link
                     to={item.to}
+                    vtWorld={item.key}
+                    vtOrigin={`mobile-${item.key}`}
                     aria-current={isCurrent ? "page" : undefined}
                     data-discipline-row={item.discipline}
                     className="mobile-nav-link mobile-nav-link--discipline"

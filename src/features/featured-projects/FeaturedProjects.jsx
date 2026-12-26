@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowRight } from "lucide-react";
 import { getFeaturedProjects, localizeProject } from "@/content";
@@ -8,6 +8,24 @@ import { useMotionPreference } from "@/shared/hooks/useMotionPreference";
 import FeaturedProjectRow from "./FeaturedProjectRow";
 import ProjectPreviewStage from "./ProjectPreviewStage";
 import "./styles/featured-projects.css";
+
+const DESKTOP_STAGE_MQ = "(min-width: 1024px)";
+
+function subscribeDesktopStage(notify) {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return () => {};
+  }
+  const mq = window.matchMedia(DESKTOP_STAGE_MQ);
+  mq.addEventListener("change", notify);
+  return () => mq.removeEventListener("change", notify);
+}
+
+function getDesktopStageSnapshot() {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return true;
+  }
+  return window.matchMedia(DESKTOP_STAGE_MQ).matches;
+}
 
 /**
  * Interactive Homepage Featured Project Showcase.
@@ -21,6 +39,11 @@ export default function FeaturedProjects({ lang, homeCopy, featuredCopy }) {
     rootMargin: "120px 0px",
   });
   const reduced = useMotionPreference();
+  const isDesktopStage = useSyncExternalStore(
+    subscribeDesktopStage,
+    getDesktopStageSnapshot,
+    () => true
+  );
 
   const projects = useMemo(
     () => getFeaturedProjects().map((entry) => localizeProject(entry, lang)),
@@ -86,6 +109,7 @@ export default function FeaturedProjects({ lang, homeCopy, featuredCopy }) {
                 index={idx}
                 selected={idx === safeActive}
                 sectionActive={isActive}
+                isDesktopStage={isDesktopStage}
                 reducedMotion={reduced}
                 copy={featuredCopy}
                 onSelect={handleSelect}
@@ -99,6 +123,7 @@ export default function FeaturedProjects({ lang, homeCopy, featuredCopy }) {
           activeIndex={safeActive}
           previousIndex={selection.previous}
           stageActive={isActive}
+          isDesktopStage={isDesktopStage}
           reducedMotion={reduced}
           copy={featuredCopy}
         />

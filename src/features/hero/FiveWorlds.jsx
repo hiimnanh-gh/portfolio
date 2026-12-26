@@ -6,6 +6,10 @@ import { EXPLORE_NAV_ITEMS } from "@/shared/routes/navigation";
 import { useLanguage } from "@/shared/contexts/languageContext";
 import { useMotionPreference } from "@/shared/hooks/useMotionPreference";
 import { useScrollMotion } from "@/shared/hooks/useScrollMotion";
+import {
+  hasCompletedHomeIntro,
+  markHomeIntroCompleted,
+} from "@/shared/motion/transitionConfig";
 import HeroName from "./HeroName";
 import HeroActions from "./HeroActions";
 import WorldArtwork from "./WorldArtwork";
@@ -17,7 +21,8 @@ export default function FiveWorlds() {
   const nav = locale.navigation;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [introPlayed, setIntroPlayed] = useState(false);
+  const [returningHome] = useState(() => hasCompletedHomeIntro());
+  const [introPlayed, setIntroPlayed] = useState(() => hasCompletedHomeIntro());
   const reduced = useMotionPreference();
   const sectionRef = useRef(null);
 
@@ -31,13 +36,19 @@ export default function FiveWorlds() {
     [items.length]
   );
 
-  // Trigger the signature entrance once on homepage mount (never replays on
-  // language, theme, world hover, resize or tab visibility changes).
+  // Trigger the signature entrance once per session on initial homepage mount
+  // (returning home via NA logo settles cleanly without replaying the full entrance).
   useEffect(() => {
-    if (reduced) return undefined;
-    const id = requestAnimationFrame(() => setIntroPlayed(true));
+    if (reduced || returningHome) {
+      markHomeIntroCompleted();
+      return undefined;
+    }
+    const id = requestAnimationFrame(() => {
+      setIntroPlayed(true);
+      markHomeIntroCompleted();
+    });
     return () => cancelAnimationFrame(id);
-  }, [reduced]);
+  }, [reduced, returningHome]);
 
   // Subtle imperative scroll choreography: ease Hero artwork prominence as the
   // visitor scrolls toward Featured Projects (zero React rerenders, disabled on reduced motion).
@@ -63,7 +74,7 @@ export default function FiveWorlds() {
       className="worlds"
       aria-labelledby="hero-heading"
       data-world={item.key}
-      data-intro={reduced ? "settled" : introPlayed ? "play" : "ready"}
+      data-intro={reduced || returningHome ? "settled" : introPlayed ? "play" : "ready"}
     >
       <div className="world-stage">
         <div className="world-copy">
@@ -104,7 +115,12 @@ export default function FiveWorlds() {
           <WorldArtwork world={item.key} paused={paused} onStep={step} />
 
           <div className="world-caption">
-            <Link to={item.to} className="world-caption-link">
+            <Link
+              to={item.to}
+              vtWorld={item.key}
+              vtOrigin={`world-caption-${item.key}`}
+              className="world-caption-link"
+            >
               <span aria-live="polite" aria-atomic="true">
                 {item.index} / {nav.disciplines[item.key].shortLabel}
               </span>
@@ -150,6 +166,8 @@ export default function FiveWorlds() {
           <Link
             key={key}
             to={to}
+            vtWorld={key}
+            vtOrigin={`world-index-${key}`}
             data-selected={i === index ? "true" : "false"}
             onPointerEnter={(e) => {
               if (e.pointerType === "mouse") setIndex(i);

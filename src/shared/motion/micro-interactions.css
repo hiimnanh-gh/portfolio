@@ -1,0 +1,160 @@
+/* ============================================================================
+ * V2.24 — Standardized Global Micro-Interactions & Vietnamese Typography Safety
+ * Unified press feedback, directional arrow response, underline progression,
+ * fine-pointer hover gating (zero sticky touch hover) & diacritic clearance.
+ * ============================================================================ */
+
+/* Vietnamese diacritic clearance on editorial headings (prevents clipping on Đ, Ă, Ệ, Ữ) */
+:where(h1, h2, h3, .cs-hero-title, .dev-hero-title, .fp-heading, .arc-heading) {
+  padding-block: 0.04em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Immediate tactile press feedback using individual `scale` to preserve bespoke transforms */
+  :where(
+    .world-actions,
+    .world-controls,
+    .person-links,
+    .hanoi-print,
+    .home-presets,
+    .room-picker,
+    .loop-actions,
+    .loop-options,
+    .art-toolbar,
+    .desk-channels,
+    .letter-end,
+    .letter-topics,
+    .footer-switch,
+    .footer-email,
+    .route-feedback-actions,
+    .dev-hero-actions,
+    .dev-ending-actions,
+    .cs-hero-actions,
+    .cs-exp-controls,
+    .arc-filters
+  ) :is(a, button):not(:disabled) {
+    transition:
+      scale var(--motion-duration-instant) var(--motion-ease-enter),
+      background-color var(--motion-duration-fast) var(--motion-ease-standard),
+      color var(--motion-duration-fast) var(--motion-ease-standard),
+      border-color var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+
+  :where(
+    .world-actions,
+    .world-controls,
+    .person-links,
+    .hanoi-print,
+    .home-presets,
+    .room-picker,
+    .loop-actions,
+    .loop-options,
+    .art-toolbar,
+    .desk-channels,
+    .letter-end,
+    .letter-topics,
+    .footer-switch,
+    .footer-email,
+    .route-feedback-actions,
+    .dev-hero-actions,
+    .dev-ending-actions,
+    .cs-hero-actions,
+    .cs-exp-controls,
+    .arc-filters
+  ) :is(a, button):not(:disabled):active {
+    scale: 0.97;
+  }
+
+  /* Directional arrow motion — fine-pointer & keyboard focus only (never sticky on touch) */
+  :is(
+    .world-actions,
+    .world-caption,
+    .home-section-title,
+    .home-note,
+    .class-next,
+    .home-details,
+    .arm-context,
+    .project-layout-bar,
+    .site-footer-links,
+    .fp-all-link,
+    .fp-stage-link,
+    .sc-item-actions,
+    .dev-ending-actions
+  ) a svg,
+  .site-footer-top-btn svg,
+  .fp-all-link svg,
+  .fp-stage-link svg {
+    transition: translate var(--motion-duration-normal) var(--motion-ease-enter);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :is(
+      .world-actions,
+      .world-caption,
+      .home-section-title,
+      .home-note,
+      .class-next,
+      .home-details,
+      .arm-context,
+      .site-footer-links,
+      .sc-item-actions,
+      .dev-ending-actions
+    ) a:hover svg:last-child,
+    .fp-all-link:hover svg,
+    .fp-stage-link:hover svg {
+      translate: 3px -2px;
+    }
+
+    .project-back-link:hover svg {
+      translate: -4px 0;
+    }
+
+    .site-footer-top-btn:hover svg {
+      translate: 0 -3px;
+    }
+
+    .site-footer-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.3em;
+    }
+  }
+
+  /* Keyboard focus mirrors hover directional cues cleanly */
+  :is(
+    .world-actions,
+    .world-caption,
+    .home-section-title,
+    .home-note,
+    .class-next,
+    .home-details,
+    .arm-context,
+    .site-footer-links,
+    .sc-item-actions,
+    .dev-ending-actions
+  ) a:focus-visible svg:last-child,
+  .fp-all-link:focus-visible svg,
+  .fp-stage-link:focus-visible svg {
+    translate: 3px -2px;
+  }
+
+  .project-back-link:focus-visible svg {
+    translate: -4px 0;
+  }
+
+  .site-footer-top-btn:focus-visible svg {
+    translate: 0 -3px;
+  }
+
+  .site-footer-link:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+}
+
+/* Reduced motion resets all micro-interaction travel cleanly */
+@media (prefers-reduced-motion: reduce) {
+  a svg,
+  button svg {
+    transition: none !important;
+  }
+}

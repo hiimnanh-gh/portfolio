@@ -7,9 +7,70 @@ import {
   getLocalizedProjects,
 } from "@/content";
 import { getProjectPath } from "@/shared/routes/routePaths";
+import { useSharedProjectTransition } from "@/shared/motion/useSharedProjectTransition";
 import ProjectPrint from "@/features/projects/ProjectPrint";
 import ArchiveFilters from "./ArchiveFilters";
 import "./archive.css";
+
+function ArchiveGridCard({ project, indexLabel, sharedCopy }) {
+  const detailPath = getProjectPath(project.slug);
+  const archiveOrigin = `dev-archive-${project.slug}`;
+  const plateVtStyle = useSharedProjectTransition(project.slug, {
+    role: "source",
+    originKey: archiveOrigin,
+  });
+
+  return (
+    <article
+      className="arc-card"
+      data-project-id={project.id}
+      data-featured={project.featured ? "true" : "false"}
+    >
+      <div className="arc-card-plate" style={plateVtStyle} aria-hidden="true">
+        <div className="arc-card-plate-top tabular-nums-mono">
+          <span>
+            {indexLabel} / {project.caption.code}
+          </span>
+          <span>{project.caption.tag}</span>
+        </div>
+        <div className="arc-card-svg">
+          <ProjectPrint id={project.id} variant={project.visualVariant} />
+        </div>
+      </div>
+
+      <div className="arc-card-body">
+        <div className="arc-card-meta tabular-nums-mono">
+          <span className="arc-tier-badge" data-featured={project.featured ? "true" : "false"}>
+            {project.featured ? sharedCopy.featuredBadge : sharedCopy.archiveBadge}
+          </span>
+          <span>{project.roleLabel}</span>
+          <span aria-hidden="true">·</span>
+          <span>{project.year}</span>
+        </div>
+
+        <h3 className="arc-card-title">
+          <Link
+            to={detailPath}
+            vtOrigin={archiveOrigin}
+            vtProject={project.slug}
+            className="arc-card-link"
+          >
+            <span>{project.title}</span>
+            <ArrowUpRight size={17} aria-hidden="true" className="arc-card-arrow" />
+          </Link>
+        </h3>
+
+        <p className="arc-card-summary">{project.summary}</p>
+
+        <ul className="arc-card-stack tabular-nums-mono" aria-label={sharedCopy.drawer.stack}>
+          {project.technologies.slice(0, 4).map((tech) => (
+            <li key={tech}>{tech}</li>
+          ))}
+        </ul>
+      </div>
+    </article>
+  );
+}
 
 /**
  * Chapter 02 — Engineering Project Archive (`#archive`).
@@ -141,56 +202,14 @@ export default function ProjectArchive({
         </div>
       ) : viewMode === "grid" ? (
         <div className="arc-grid">
-          {displayedProjects.map((project) => {
-            const indexLabel = orderIndexMap.get(project.id) ?? "00";
-            const detailPath = getProjectPath(project.slug);
-            return (
-              <article
-                key={project.id}
-                className="arc-card"
-                data-project-id={project.id}
-                data-featured={project.featured ? "true" : "false"}
-              >
-                <div className="arc-card-plate" aria-hidden="true">
-                  <div className="arc-card-plate-top tabular-nums-mono">
-                    <span>
-                      {indexLabel} / {project.caption.code}
-                    </span>
-                    <span>{project.caption.tag}</span>
-                  </div>
-                  <div className="arc-card-svg">
-                    <ProjectPrint id={project.id} variant={project.visualVariant} />
-                  </div>
-                </div>
-
-                <div className="arc-card-body">
-                  <div className="arc-card-meta tabular-nums-mono">
-                    <span className="arc-tier-badge" data-featured={project.featured ? "true" : "false"}>
-                      {project.featured ? sharedCopy.featuredBadge : sharedCopy.archiveBadge}
-                    </span>
-                    <span>{project.roleLabel}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{project.year}</span>
-                  </div>
-
-                  <h3 className="arc-card-title">
-                    <Link to={detailPath} className="arc-card-link">
-                      <span>{project.title}</span>
-                      <ArrowUpRight size={17} aria-hidden="true" className="arc-card-arrow" />
-                    </Link>
-                  </h3>
-
-                  <p className="arc-card-summary">{project.summary}</p>
-
-                  <ul className="arc-card-stack tabular-nums-mono" aria-label={sharedCopy.drawer.stack}>
-                    {project.technologies.slice(0, 4).map((tech) => (
-                      <li key={tech}>{tech}</li>
-                    ))}
-                  </ul>
-                </div>
-              </article>
-            );
-          })}
+          {displayedProjects.map((project) => (
+            <ArchiveGridCard
+              key={project.id}
+              project={project}
+              indexLabel={orderIndexMap.get(project.id) ?? "00"}
+              sharedCopy={sharedCopy}
+            />
+          ))}
         </div>
       ) : (
         <div className="arc-list" role="list">

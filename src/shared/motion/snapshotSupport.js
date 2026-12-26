@@ -1,13 +1,12 @@
-// Snapshot layers include the scrollbar gutter in Chromium. Use an in-layout
-// curtain when scrollbars consume space, even if the initial route is short.
+/**
+ * Detects native View Transitions API availability cleanly.
+ * Combined with `html { scrollbar-gutter: stable; }` in document.css,
+ * Chromium/Edge/Safari maintain zero horizontal gutter shift during
+ * root and shared-element snapshots even on classic desktop scrollbars.
+ */
 function supportsSnapshots() {
-  if (typeof document === "undefined" || !document.startViewTransition) return false;
-  const probe = document.createElement("div");
-  probe.style.cssText = "position:fixed;visibility:hidden;overflow:scroll;width:80px;height:80px";
-  document.body.append(probe);
-  const overlay = probe.clientWidth === probe.offsetWidth;
-  probe.remove();
-  return overlay;
+  if (typeof document === "undefined") return false;
+  return typeof document.startViewTransition === "function";
 }
 
 export const canSnapshot = supportsSnapshots();

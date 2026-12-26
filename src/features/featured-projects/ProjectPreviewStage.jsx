@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowUpRight } from "lucide-react";
 import { getProjectPath } from "@/shared/routes/routePaths";
+import { useSharedProjectTransition } from "@/shared/motion/useSharedProjectTransition";
 import FeaturedArtwork from "./artwork/LazyFeaturedArtwork";
 
 const FINE_POINTER_QUERY =
@@ -26,11 +27,18 @@ export default function ProjectPreviewStage({
   activeIndex,
   previousIndex,
   stageActive,
+  isDesktopStage = true,
   reducedMotion,
   copy,
 }) {
   const frameRef = useRef(null);
   const activeProject = projects[activeIndex] ?? projects[0];
+  const stageOriginKey = activeProject ? `home-stage-${activeProject.slug}` : null;
+  const stageVtStyle = useSharedProjectTransition(activeProject?.slug, {
+    role: "source",
+    originKey: stageOriginKey,
+    enabled: Boolean(activeProject) && isDesktopStage,
+  });
 
   // Restrained fine-pointer 3D tilt & internal SVG layer parallax (zero React setState)
   useEffect(() => {
@@ -120,6 +128,7 @@ export default function ProjectPreviewStage({
         <div
           ref={frameRef}
           className="fp-stage-frame"
+          style={stageVtStyle}
           data-accent={activeProject.visualVariant}
         >
           <div className="fp-stage-chrome" aria-hidden="true">
@@ -164,6 +173,8 @@ export default function ProjectPreviewStage({
           <p className="fp-stage-summary">{activeProject.summary}</p>
           <Link
             to={getProjectPath(activeProject.slug)}
+            vtOrigin={stageOriginKey}
+            vtProject={activeProject.slug}
             className="fp-stage-link"
           >
             <span>{copy.openProjectLabel}</span>

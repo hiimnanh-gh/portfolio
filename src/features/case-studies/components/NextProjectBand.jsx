@@ -5,6 +5,7 @@ import {
   PROJECT_CATALOGUE_STATE,
   ROUTES,
 } from "@/app/routes/routePaths";
+import { useSharedProjectTransition } from "@/shared/motion/useSharedProjectTransition";
 import ProjectPrint from "@/features/projects/ProjectPrint";
 
 /**
@@ -21,11 +22,20 @@ export default function NextProjectBand({
   commonCopy,
   paginationAria,
 }) {
+  const nextOrigin = nextProject ? `case-next-${nextProject.slug}` : null;
+  const nextPlateVtStyle = useSharedProjectTransition(nextProject?.slug, {
+    role: "source",
+    originKey: nextOrigin,
+    enabled: Boolean(nextProject),
+  });
+
   return (
     <nav className="cs-next-nav" aria-label={paginationAria}>
       {nextProject && (
         <Link
           to={getProjectPath(nextProject.slug)}
+          vtOrigin={nextOrigin}
+          vtProject={nextProject.slug}
           className="cs-next-hero"
           data-accent={nextProject.visualVariant}
         >
@@ -51,6 +61,7 @@ export default function NextProjectBand({
 
           <div
             className="cs-next-preview"
+            style={nextPlateVtStyle}
             data-vt-project={nextProject.slug}
             aria-hidden="true"
           >

@@ -58,6 +58,8 @@ export default function ThemeProvider({ children }) {
   const triggerRestrainedTransition = useCallback(() => {
     if (typeof window === "undefined" || typeof document === "undefined") return;
     if (window.matchMedia?.(REDUCED_MOTION_QUERY).matches) return;
+    // Never overlap theme transitions with an active route View Transition
+    if (document.documentElement.dataset.vtVariant) return;
     document.documentElement.dataset.themeTransition = "true";
     clearTimeout(transitionTimerRef.current);
     transitionTimerRef.current = window.setTimeout(() => {

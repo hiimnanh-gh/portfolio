@@ -73,6 +73,10 @@ export default function ReadingProgress({ pathname }) {
       }
     }
 
+    // Clear previous route ratio immediately before painting the incoming route
+    bar.style.transform = "scaleX(0)";
+    bar.dataset.active = "false";
+
     sync();
     document.addEventListener("visibilitychange", sync);
     reducedMq.addEventListener("change", sync);

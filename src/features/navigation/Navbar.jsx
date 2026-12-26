@@ -92,6 +92,7 @@ export default function Navbar() {
         <div className="site-header-inner">
           <Link
             to={ROUTES.home}
+            vtOrigin="brand-home"
             className="nav-brand-link"
             onClick={handleBrandClick}
             aria-current={isHome ? "page" : undefined}
