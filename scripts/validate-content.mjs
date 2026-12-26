@@ -408,7 +408,7 @@ validateNonEmptyLocaleStrings(LOCALES.vi, "locales/vi");
 validateNonEmptyLocaleStrings(LOCALES.en, "locales/en");
 
 // 7. Validate Local Public Asset References
-const requiredPublicAssets = ["arm-studio.webp", "favicon.svg", "robots.txt", "sitemap.xml"];
+const requiredPublicAssets = ["arm-studio.webp", "favicon.svg", "robots.txt", "sitemap.xml", "share-v2.png"];
 for (const asset of requiredPublicAssets) {
   if (!fs.existsSync(path.join(PUBLIC_DIR, asset))) {
     fail("public/", asset, "Required public asset missing");

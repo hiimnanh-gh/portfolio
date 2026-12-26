@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite";
+import { portfolioSeo } from "./scripts/portfolio-seo.mjs";
 import react from "@vitejs/plugin-react";
 
 /**
@@ -67,11 +68,12 @@ function previewVitals() {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), excludePendingPdfAssets(), previewVitals()],
+export default defineConfig(({ isPreview }) => ({
+  appType: isPreview ? "mpa" : "spa",
+  plugins: [react(), excludePendingPdfAssets(), previewVitals(), portfolioSeo()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
-});
+}));

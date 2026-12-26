@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://nguyenanh-dev.vercel.app/</loc>
-  </url>
+  <url><loc>https://nguyenanh-dev.vercel.app/</loc></url>
+  <url><loc>https://nguyenanh-dev.vercel.app/about</loc></url>
+  <url><loc>https://nguyenanh-dev.vercel.app/development</loc></url>
+  <url><loc>https://nguyenanh-dev.vercel.app/robotics</loc></url>
+  <url><loc>https://nguyenanh-dev.vercel.app/embedded</loc></url>
+  <url><loc>https://nguyenanh-dev.vercel.app/teaching</loc></url>
+  <url><loc>https://nguyenanh-dev.vercel.app/creative</loc></url>
+  <url><loc>https://nguyenanh-dev.vercel.app/contact</loc></url>
+  <url><loc>https://nguyenanh-dev.vercel.app/projects/ems-cad</loc></url>
+  <url><loc>https://nguyenanh-dev.vercel.app/projects/cinema-management</loc></url>
+  <url><loc>https://nguyenanh-dev.vercel.app/projects/smart-home</loc></url>
+  <url><loc>https://nguyenanh-dev.vercel.app/projects/devtools-suite</loc></url>
+  <url><loc>https://nguyenanh-dev.vercel.app/projects/hms</loc></url>
+  <url><loc>https://nguyenanh-dev.vercel.app/projects/portfolio</loc></url>
+  <url><loc>https://nguyenanh-dev.vercel.app/projects/bsms</loc></url>
+  <url><loc>https://nguyenanh-dev.vercel.app/projects/jenkins-dotnet</loc></url>
+  <url><loc>https://nguyenanh-dev.vercel.app/projects/sims</loc></url>
 </urlset>

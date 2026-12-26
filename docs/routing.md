@@ -1,6 +1,6 @@
 # Routing, Layouts & Providers Guide (Batch V2.03)
 
-This document describes the client-side routing architecture, shared layouts, application providers, scroll restoration, WebGL route cleanup and Vercel SPA rewrite configuration for Đào Nguyên Anh's multipage portfolio.
+This document describes the client-side routing architecture, shared layouts, application providers, scroll restoration, WebGL route cleanup and Vercel static HTML configuration for Đào Nguyên Anh's multipage portfolio.
 
 ---
 
@@ -67,7 +67,7 @@ src/main.jsx
 ### `MainLayout` (`src/app/layouts/MainLayout.jsx`)
 - Renders one skip-to-content link (`#main-content`), one persistent `<Navbar />`, one `<main id="main-content" tabIndex={-1}>`, and one lightweight `<SiteFooter />`.
 - Never mounts the heavy XY Cable `Plotter` globally.
-- Synchronizes localized document `<title>`, `<meta name="description">`, `<link rel="canonical">`, and `<html lang>` on route or language changes while guaranteeing strictly one description and one canonical tag.
+- Synchronizes localized document `<title>`, `<meta name="description">`, `<link rel="canonical">`, and `<html lang>` on route or language changes while guaranteeing strictly one description and one canonical tag for public URLs. Error pages omit the canonical tag.
 - Moves focus to `<main id="main-content">` (`preventScroll: true`) only when `location.pathname` changes (never on initial load, language/theme toggle, or `?category=` updates).
 - Renders a subtle non-blocking loading bar during lazy chunk fetches (`navigation.state === "loading"`).
 
@@ -131,33 +131,15 @@ Context definitions and hooks live in `src/shared/contexts/` so feature modules 
 
 ---
 
-## 10. Vercel SPA Rewrites
+## 10. Static HTML and Vercel
 
-`vercel.json` configures a safe extension-excluding SPA rewrite for Vite:
+The Vite plugin in `scripts/portfolio-seo.mjs` writes a separate HTML file for each static route and public project. Vercel uses `cleanUrls` and `trailingSlash: false`. Keep the output directory set to `dist` and avoid a catch-all rewrite. The build includes a noindex `404.html`. Check the deployed HTTP status for an unknown URL and a missing asset before promoting a release.
 
-```json
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    {
-      "source": "/((?!assets/|.*\\.[a-zA-Z0-9]+$).*)",
-      "destination": "/index.html"
-    }
-  ]
-}
-```
+The HTML contains Vietnamese metadata, Open Graph, Twitter cards, JSON-LD and a short no-script summary with links. React renders interactive content on the client. Changing languages updates the same canonical URL. The share image is `public/share-v2.png`.
 
-- Deep links (`/about`, `/development`, `/robotics`, `/embedded`, `/teaching`, `/creative`, `/contact`, `/projects/:slug`, unknown extensionless routes) serve `/index.html` so React Router renders the matched page or client-side 404 UI.
-- Static assets (`/assets/*`, `/favicon.svg`, `/robots.txt`, `/sitemap.xml`, `/arm-studio.webp`) bypass the rewrite and retain their native MIME types.
-- Missing static files with extensions (including excluded `/Nguyen_Anh_CV.pdf`) are **not** rewritten to `/index.html` and return HTTP 404.
+## 11. Verification
 
----
-
-## 11. Known Limitations & Future Batches
-
-- Client-side `NotFoundPage` renders a localized 404 interface for unknown extensionless routes, while static SPA hosting serves `/index.html` with HTTP 200; server-side HTTP 404 status or prerendering belongs to a later SEO/deployment batch (V2.18).
-- Document metadata updates dynamically in the browser; per-route static Open Graph tags and prerendering belong to Batch V2.18.
-- `ThemeProvider` exposes infrastructure (`data-theme`, `portfolio_theme`, `useTheme`) without full visual dark/light palette tokens yet (deferred to Batch V2.04/V2.05).
+Run `npm run build` then `npm run validate:seo`. The generated sitemap uses the public project selector and static routes. When those paths change, refresh the development copy with `Copy-Item dist/sitemap.xml public/sitemap.xml`. Use `npm run preview` to check direct links and 404 responses locally.
 
 ## 12. Interface sounds (V2.15)
 

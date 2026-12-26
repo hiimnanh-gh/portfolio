@@ -8,7 +8,7 @@ This document defines the modular, multipage frontend architecture for Đào Ngu
 4. Teaching and Technology Education (`/teaching`)
 5. Creative Arts, Music and Filmmaking (`/creative`)
 
-For detailed routing, layout, provider, scroll restoration and Vercel SPA rewrite specifications, see [docs/routing.md](./routing.md). For bilingual data schema and privacy rules, see [docs/content-guidelines.md](./content-guidelines.md). For the NA Design System token architecture, fluid typography, discipline accents and Dark/Light themes, see [docs/design-system.md](./design-system.md). For the NA monogram geometry, favicon and interactive brand identity rules, see [docs/brand-identity.md](./brand-identity.md).
+For detailed routing, layout, provider, scroll restoration and Vercel static routing specifications, see [docs/routing.md](./routing.md). For bilingual data schema and privacy rules, see [docs/content-guidelines.md](./content-guidelines.md). For the NA Design System token architecture, fluid typography, discipline accents and Dark/Light themes, see [docs/design-system.md](./design-system.md). For the NA monogram geometry, favicon and interactive brand identity rules, see [docs/brand-identity.md](./brand-identity.md).
 
 ---
 
@@ -28,7 +28,7 @@ Rules:
 ## 2. Top-Level Directory Structure
 
 ```text
-vercel.json                    # Extension-excluding Vite SPA rewrite rules
+vercel.json                    # Extensionless static HTML routes for Vercel
 src/
   main.jsx                     # Minimal React root mount + global stylesheet imports
   app/
@@ -99,7 +99,7 @@ scripts/
   validate-design-tokens.mjs   # Native Node.js token parity, contrast & anti-FOUC validator
 ```
 
-Static runtime assets (`arm-studio.webp`, `favicon.svg`, `robots.txt`, `sitemap.xml`) remain in `public/`. Static PDF assets in `public/` are excluded from V2 `dist/` output and local preview servers via `vite.config.js` until the dedicated V2 CV system is introduced.
+Static runtime assets (`arm-studio.webp`, `favicon.svg`, `share-v2.png`, `robots.txt`, `sitemap.xml`) remain in `public/`. Static PDF assets in `public/` are excluded from V2 `dist/` output and local preview servers via `vite.config.js` until the dedicated V2 CV system is introduced.
 
 ---
 

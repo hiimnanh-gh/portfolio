@@ -1,12 +1,13 @@
 import { matchPath } from "react-router";
 import {
+  CONTACT,
   IDENTITY,
   getLocale,
   getProjectBySlug,
   localizeProject,
   normalizeLang,
-} from "@/content";
-import { ROUTES } from "./routePaths";
+} from "../../content/index.js";
+import { ROUTES } from "../../shared/routes/routePaths.js";
 
 const SITE_ORIGIN = IDENTITY.siteUrl.replace(/\/+$/, "");
 
@@ -124,50 +125,78 @@ export function resolveRouteMetadata({ pathname, lang = "vi" }) {
   };
 }
 
-export function applyDocumentMetadata({
-  title,
-  description,
-  canonicalUrl,
-  discipline = "brand",
-  lang,
-}) {
+export function pageTags({ title, description, canonicalUrl, isNotFound, lang }) {
+  const code = normalizeLang(lang);
+  const image = SITE_ORIGIN + "/share-v2.png";
+  const alt = IDENTITY.fullName + " — " + IDENTITY.titles.combined[code];
+  const meta = { robots: isNotFound ? "noindex, follow" : "index, follow", description };
+  if (isNotFound) return { meta };
+
+  Object.assign(meta, {
+    "og:type": "website",
+    "og:site_name": IDENTITY.displayName,
+    "og:url": canonicalUrl,
+    "og:locale": code === "vi" ? "vi_VN" : "en_US",
+    "og:title": title,
+    "og:description": description,
+    "og:image": image,
+    "og:image:type": "image/png",
+    "og:image:width": "1200",
+    "og:image:height": "630",
+    "og:image:alt": alt,
+    "twitter:card": "summary_large_image",
+    "twitter:title": title,
+    "twitter:description": description,
+    "twitter:image": image,
+    "twitter:image:alt": alt,
+  });
+
+  const path = new URL(canonicalUrl).pathname;
+  const person = {
+    "@type": "Person", "@id": IDENTITY.siteUrl + "#person",
+    name: IDENTITY.fullName, alternateName: [IDENTITY.displayName, IDENTITY.nickname],
+    url: IDENTITY.siteUrl, sameAs: [CONTACT.githubUrl, CONTACT.facebookUrl],
+    jobTitle: [IDENTITY.titles.primary, IDENTITY.titles.secondary[code]],
+    address: { "@type": "PostalAddress", addressLocality: IDENTITY.city[code], addressCountry: IDENTITY.countryCode },
+  };
+  const site = {
+    "@type": "WebSite", "@id": IDENTITY.siteUrl + "#site",
+    name: IDENTITY.displayName, url: IDENTITY.siteUrl,
+    inLanguage: IDENTITY.supportedLanguages, author: { "@id": person["@id"] },
+  };
+  const page = {
+    "@type": path === ROUTES.about ? "ProfilePage" : path === ROUTES.contact ? "ContactPage" : "WebPage",
+    "@id": canonicalUrl + "#page", url: canonicalUrl,
+    name: title, description, inLanguage: code, image,
+    isPartOf: { "@id": site["@id"] }, author: { "@id": person["@id"] },
+  };
+  if (path === ROUTES.about || path === ROUTES.home) page.mainEntity = { "@id": person["@id"] };
+  if (path.startsWith("/projects/")) {
+    page.mainEntity = { "@type": "CreativeWork", name: title, description, url: canonicalUrl };
+  }
+  const schema = { "@context": "https://schema.org", "@graph": [person, site, page] };
+  return { meta, canonicalUrl, schema };
+}
+
+export function applyDocumentMetadata(data) {
   if (typeof document === "undefined") return;
+  const { meta, canonicalUrl, schema } = pageTags(data);
+  document.title = data.title;
+  document.documentElement.lang = normalizeLang(data.lang);
+  document.documentElement.dataset.discipline = data.discipline || "brand";
 
-  if (title) {
-    document.title = title;
+  // Only replace tags owned by the portfolio. Preserve theme, viewport and asset hints.
+  document.head.querySelectorAll("[data-seo]").forEach(node => node.remove());
+  function append(tag, attributes, text) {
+    const node = document.createElement(tag);
+    node.dataset.seo = "";
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    if (text) node.textContent = text;
+    document.head.appendChild(node);
   }
-  if (lang) {
-    document.documentElement.lang = normalizeLang(lang);
+  for (const [key, content] of Object.entries(meta)) {
+    append("meta", { [key.startsWith("og:") ? "property" : "name"]: key, content });
   }
-  document.documentElement.dataset.discipline = discipline || "brand";
-
-  // Ensure strictly one <meta name="description"> tag exists.
-  const descNodes = Array.from(
-    document.head.querySelectorAll('meta[name="description"]')
-  );
-  let descNode = descNodes[0];
-  if (!descNode) {
-    descNode = document.createElement("meta");
-    descNode.setAttribute("name", "description");
-    document.head.appendChild(descNode);
-  }
-  descNode.setAttribute("content", description ?? "");
-  for (let i = 1; i < descNodes.length; i += 1) {
-    descNodes[i].remove();
-  }
-
-  // Ensure strictly one <link rel="canonical"> tag exists.
-  const canonicalNodes = Array.from(
-    document.head.querySelectorAll('link[rel="canonical"]')
-  );
-  let canonicalNode = canonicalNodes[0];
-  if (!canonicalNode) {
-    canonicalNode = document.createElement("link");
-    canonicalNode.setAttribute("rel", "canonical");
-    document.head.appendChild(canonicalNode);
-  }
-  canonicalNode.setAttribute("href", canonicalUrl ?? `${SITE_ORIGIN}/`);
-  for (let i = 1; i < canonicalNodes.length; i += 1) {
-    canonicalNodes[i].remove();
-  }
+  if (canonicalUrl) append("link", { rel: "canonical", href: canonicalUrl });
+  if (schema) append("script", { type: "application/ld+json" }, JSON.stringify(schema));
 }

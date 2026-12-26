@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "validate:content": "node scripts/validate-content.mjs",
+    "validate:seo": "node scripts/validate-seo.mjs",
     "validate:design": "node scripts/validate-design-tokens.mjs"
   },
   "dependencies": {
