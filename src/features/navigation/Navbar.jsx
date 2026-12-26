@@ -9,7 +9,6 @@ import { getActiveExploreKey } from "@/shared/routes/navigation";
 import { ROUTES, isExplorePath } from "@/shared/routes/routePaths";
 import { useNavigationMenu } from "./hooks/useNavigationMenu";
 import DesktopNavigation from "./components/DesktopNavigation";
-import ExploreMenu from "./components/ExploreMenu";
 import MobileNavigation from "./components/MobileNavigation";
 import SoundSwitch from "./components/SoundSwitch";
 import LanguageSwitch from "./components/LanguageSwitch";
@@ -107,6 +106,9 @@ export default function Navbar() {
           </Link>
 
           <DesktopNavigation
+            activeDisciplineKey={activeDisciplineKey}
+            firstItemRef={exploreFirstItemRef}
+            onClose={closeAll}
             navCopy={navCopy}
             exploreActive={exploreActive}
             exploreOpen={exploreOpen}
@@ -149,7 +151,7 @@ export default function Navbar() {
               type="button"
               className="nav-mobile-trigger"
               aria-expanded={mobileOpen}
-              aria-controls="mobile-navigation"
+              aria-controls={mobileOpen ? "mobile-navigation" : undefined}
               aria-label={
                 mobileOpen ? navCopy.menuCloseAria : navCopy.menuOpenAria
               }
@@ -163,15 +165,6 @@ export default function Navbar() {
             </button>
           </div>
         </div>
-
-        <ExploreMenu
-          open={exploreOpen}
-          activeDisciplineKey={activeDisciplineKey}
-          navCopy={navCopy}
-          onClose={closeAll}
-          onNavigate={() => closeAll()}
-          firstItemRef={exploreFirstItemRef}
-        />
 
         <ReadingProgress pathname={location.pathname} />
       </header>

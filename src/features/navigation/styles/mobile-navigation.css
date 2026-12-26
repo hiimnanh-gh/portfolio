@@ -20,6 +20,7 @@
   flex-direction: column;
   height: 100%;
   padding-top: env(safe-area-inset-top, 0px);
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -77,6 +78,8 @@
 .mobile-nav-body {
   flex: 1 1 auto;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 12px;
   -webkit-overflow-scrolling: touch;
   padding: 18px var(--page-gutter) 24px;
 }
@@ -212,6 +215,32 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px 14px;
+}
+
+/* On short screens allow all destinations and settings to share one scroll area. */
+@media (max-height: 480px) {
+  .mobile-nav-surface {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: calc(var(--header-height) + 12px) 12px;
+  }
+
+  .mobile-nav-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  .mobile-nav-body {
+    flex: none;
+    overflow: visible;
+    padding-block: 6px 12px;
+  }
+
+  .mobile-nav-link {
+    min-height: 44px;
+    padding-block: 8px;
+  }
 }
 
 @media (max-width: 360px) {

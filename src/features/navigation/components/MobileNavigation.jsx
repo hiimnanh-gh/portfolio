@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { Link, NavLink } from "@/shared/motion/MotionLinks";
 import { ArrowUpRight, X } from "lucide-react";
 import BrandLogo from "@/shared/brand/BrandLogo";
@@ -25,7 +25,7 @@ export default function MobileNavigation({
 
   // Lock background scroll, mark background landmarks inert, trap focus inside modal,
   // and always restore cleanly on close, route change, breakpoint change or unmount.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open || typeof document === "undefined") return undefined;
 
     const prevOverflow = document.body.style.overflow;
@@ -38,18 +38,17 @@ export default function MobileNavigation({
       document.body.style.paddingRight = `${scrollbarWidth}px`;
     }
 
-    const backgroundNodes = [
-      document.getElementById("main-content"),
-      document.querySelector("footer.site-footer"),
-    ].filter(Boolean);
+    // Include the skip link and header. Preserve any existing inert state.
+    const dialog = dialogRef.current;
+    const backgroundNodes = Array.from(dialog.parentElement.children).filter(
+      node => node !== dialog && !node.inert
+    );
 
     for (const node of backgroundNodes) {
       node.inert = true;
     }
 
-    const focusFrame = requestAnimationFrame(() => {
-      closeBtnRef.current?.focus({ preventScroll: true });
-    });
+    closeBtnRef.current?.focus({ preventScroll: true });
 
     function handleKeyDown(event) {
       if (event.key === "Escape") {
@@ -79,7 +78,6 @@ export default function MobileNavigation({
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      cancelAnimationFrame(focusFrame);
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = prevOverflow;
       document.body.style.paddingRight = prevPaddingRight;

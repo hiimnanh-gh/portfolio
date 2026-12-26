@@ -1,9 +1,13 @@
+import ExploreMenu from "./ExploreMenu";
 import { ChevronDown } from "lucide-react";
 import { ROUTES } from "@/shared/routes/routePaths";
 import NavigationLink, { NavItemContent } from "./NavigationLink";
 
 export default function DesktopNavigation({
   navCopy,
+  activeDisciplineKey,
+  firstItemRef,
+  onClose,
   exploreActive,
   exploreOpen,
   exploreTriggerRef,
@@ -23,14 +27,21 @@ export default function DesktopNavigation({
           />
         </li>
 
-        <li className="nav-explore-slot">
+        <li
+          className="nav-explore-slot"
+          onBlur={(event) => {
+            if (exploreOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+              onClose();
+            }
+          }}
+        >
           <button
             ref={exploreTriggerRef}
             type="button"
             className="nav-link nav-explore-btn"
             data-active={exploreActive ? "true" : "false"}
             aria-expanded={exploreOpen}
-            aria-controls="explore-panel"
+            aria-controls={exploreOpen ? "explore-panel" : undefined}
             onClick={onToggleExplore}
             onKeyDown={onExploreTriggerKeyDown}
           >
@@ -46,6 +57,14 @@ export default function DesktopNavigation({
               }
             />
           </button>
+          <ExploreMenu
+            open={exploreOpen}
+            activeDisciplineKey={activeDisciplineKey}
+            navCopy={navCopy}
+            onClose={onClose}
+            onNavigate={onNavigate}
+            firstItemRef={firstItemRef}
+          />
         </li>
 
         <li>

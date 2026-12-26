@@ -126,8 +126,7 @@ export default function ThemeSwitch({
           type="button"
           className="theme-menu-trigger"
           aria-expanded={open}
-          aria-haspopup="true"
-          aria-controls={menuId}
+          aria-controls={open ? menuId : undefined}
           aria-label={ariaLabel}
           title={ariaLabel}
           onClick={() => setOpen((prev) => !prev)}

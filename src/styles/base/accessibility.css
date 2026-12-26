@@ -8,6 +8,11 @@
     outline-offset: 3px;
   }
 
+  /* Keep keyboard focus clear of the sticky header when tabbing backwards. */
+  :is(main, footer) :focus-visible {
+    scroll-margin-block: calc(var(--header-height) + 12px) 12px;
+  }
+
   [id] {
     scroll-margin-top: var(--page-top-offset);
   }

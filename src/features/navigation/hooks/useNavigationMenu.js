@@ -46,7 +46,8 @@ export function useNavigationMenu() {
       if (restoreFocusTo === "explore") {
         exploreTriggerRef.current?.focus({ preventScroll: true });
       } else if (restoreFocusTo === "mobile") {
-        mobileTriggerRef.current?.focus({ preventScroll: true });
+        // Wait until the mobile overlay releases the background.
+        requestAnimationFrame(() => mobileTriggerRef.current?.focus({ preventScroll: true }));
       }
     },
     [routeKey]
@@ -94,7 +95,8 @@ export function useNavigationMenu() {
     if (!exploreOpen && !themeOpen) return undefined;
 
     function handlePointerDown(event) {
-      if (headerRef.current && !headerRef.current.contains(event.target)) {
+      const panel = exploreOpen ? ".nav-explore-slot" : ".theme-menu";
+      if (!event.target.closest(panel)) {
         setPanelState({ routeKey, panel: null });
       }
     }
@@ -118,18 +120,19 @@ export function useNavigationMenu() {
     };
   }, [exploreOpen, themeOpen, routeKey, closeAll]);
 
-  // Close mobile menu cleanly if viewport expands into desktop layout.
+  // Never leave an open panel attached to a trigger hidden by the breakpoint.
   useEffect(() => {
-    if (!mobileOpen || typeof window === "undefined") return undefined;
+    if (!mobileOpen && !exploreOpen) return;
     const mq = window.matchMedia("(min-width: 900px)");
-    const handleChange = (event) => {
-      if (event.matches) {
-        setPanelState({ routeKey, panel: null });
-      }
-    };
+    function handleChange({ matches }) {
+      if (matches !== mobileOpen) return;
+      setPanelState({ routeKey, panel: null });
+      const trigger = matches ? exploreTriggerRef : mobileTriggerRef;
+      requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+    }
     mq.addEventListener("change", handleChange);
     return () => mq.removeEventListener("change", handleChange);
-  }, [mobileOpen, routeKey]);
+  }, [mobileOpen, exploreOpen, routeKey]);
 
   return {
     headerRef,

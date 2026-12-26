@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowUpRight } from "lucide-react";
 import { EXPLORE_NAV_ITEMS } from "@/shared/routes/navigation";
@@ -23,7 +23,7 @@ export default function ExploreMenu({
     EXPLORE_NAV_ITEMS[0];
 
   // Keep external ref synchronized for ArrowDown-from-trigger keyboard entry.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (firstItemRef) {
       firstItemRef.current = itemRefs.current[0] ?? null;
     }
