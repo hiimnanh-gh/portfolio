@@ -105,10 +105,7 @@ export default function MobileNavigation({
             to={ROUTES.home}
             className="mobile-nav-brand"
             aria-label={navCopy.brandHomeAria}
-            onClick={() => {
-              onBrandClick();
-              onNavigate();
-            }}
+            onClick={onBrandClick}
           >
             <BrandLogo variant="compact" showWordmark={false} />
             <span className="mobile-nav-brand-name">{profile.displayName}</span>
@@ -136,9 +133,6 @@ export default function MobileNavigation({
                 className="mobile-nav-link"
                 onClick={onNavigate}
               >
-                <span className="mobile-nav-index tabular-nums-mono" aria-hidden="true">
-                  00
-                </span>
                 <span className="mobile-nav-label">{navCopy.home}</span>
                 <ArrowUpRight size={17} aria-hidden="true" className="mobile-nav-arrow" />
               </NavLink>
@@ -149,9 +143,6 @@ export default function MobileNavigation({
                 className="mobile-nav-link"
                 onClick={onNavigate}
               >
-                <span className="mobile-nav-index tabular-nums-mono" aria-hidden="true">
-                  00
-                </span>
                 <span className="mobile-nav-label">{navCopy.about}</span>
                 <ArrowUpRight size={17} aria-hidden="true" className="mobile-nav-arrow" />
               </NavLink>
@@ -207,9 +198,6 @@ export default function MobileNavigation({
               className="mobile-nav-link mobile-nav-link--compact"
               onClick={onNavigate}
             >
-              <span className="mobile-nav-index tabular-nums-mono" aria-hidden="true">
-                →
-              </span>
               <span className="mobile-nav-label">{navCopy.contact}</span>
               <ArrowUpRight size={17} aria-hidden="true" className="mobile-nav-arrow" />
             </NavLink>
@@ -221,9 +209,6 @@ export default function MobileNavigation({
               aria-label={navCopy.githubAria}
               className="mobile-nav-link mobile-nav-link--compact"
             >
-              <span className="mobile-nav-index tabular-nums-mono" aria-hidden="true">
-                ↗
-              </span>
               <span className="mobile-nav-label">GitHub</span>
               <ArrowUpRight size={17} aria-hidden="true" className="mobile-nav-arrow" />
             </a>

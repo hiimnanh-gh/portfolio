@@ -7,19 +7,31 @@ export const ACADEMIC_EDUCATION = [
     content: {
       vi: {
         institution: "Đại học CMC",
-        title: "Chuyên ngành Kỹ thuật Phần mềm",
+        title: "Công nghệ thông tin và truyền thông",
+        specialization: "Kỹ thuật phần mềm",
         statusBadge: "Đã hoàn thành · Chờ cấp bằng",
         summary:
-          "Đã hoàn thành chương trình đào tạo bậc cử nhân, chuyên ngành Kỹ thuật Phần mềm. Đang chờ cấp bằng.",
-        tags: ["Kỹ thuật Phần mềm", "Phát triển Web", "Cấu trúc dữ liệu & Giải thuật"],
+          "Đã hoàn thành chương trình đào tạo cử nhân ngành Công nghệ thông tin và truyền thông, chuyên ngành Kỹ thuật phần mềm. Hiện đang chờ cấp bằng.",
+        tags: [
+          "Công nghệ thông tin & Truyền thông",
+          "Kỹ thuật phần mềm",
+          "Phát triển Web",
+          "Cấu trúc dữ liệu & Giải thuật",
+        ],
       },
       en: {
         institution: "CMC University",
-        title: "Software Engineering",
-        statusBadge: "Completed · Degree pending",
+        title: "Information and Communication Technology",
+        specialization: "Software Engineering",
+        statusBadge: "Program completed · Degree pending",
         summary:
-          "Completed undergraduate studies in Software Engineering. Degree pending issuance.",
-        tags: ["Software Engineering", "Web Development", "Data Structures & Algorithms"],
+          "Completed the bachelor's program in Information and Communication Technology, specializing in Software Engineering. Official degree issuance is pending.",
+        tags: [
+          "Information & Communication Technology",
+          "Software Engineering",
+          "Web Development",
+          "Data Structures & Algorithms",
+        ],
       },
     },
   },

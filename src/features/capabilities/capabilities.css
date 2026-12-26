@@ -392,7 +392,7 @@
 .particle-controls {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .pctrl-btn {
@@ -415,6 +415,11 @@
   background: rgba(255, 104, 37, 0.14);
 }
 
+.pctrl-btn:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
 .pctrl-btn[aria-pressed="true"] {
   border-color: var(--orange);
   color: #fff4db;
@@ -427,12 +432,12 @@
 
 .pctrl-ring {
   position: absolute;
-  inset: -4px;
-  border: 1.8px solid var(--orange);
+  inset: 2px;
+  border: 1.5px solid var(--orange);
   border-block-color: transparent;
   border-radius: 50%;
   opacity: 0;
-  transform: rotate(-70deg) scale(1.14);
+  transform: rotate(-70deg) scale(0.86);
   pointer-events: none;
   transition: opacity 200ms, transform 420ms var(--ease-enter);
 }
@@ -501,7 +506,7 @@
 #capabilities .cap-row {
   position: relative;
   border-top: 1px solid var(--color-border-strong);
-  padding: clamp(16px, 1.8vw, 28px) 12px clamp(14px, 1.5vw, 22px) 16px;
+  padding: clamp(16px, 1.8vw, 26px) 12px clamp(12px, 1.4vw, 18px) 16px;
   transition: background-color 240ms var(--ease-snappy), border-color 240ms var(--ease-snappy);
 }
 
@@ -532,7 +537,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -1px;
+  bottom: 0;
   width: 100%;
   height: 6px;
   fill: none;
@@ -554,8 +559,8 @@
   margin: 0;
   font-size: clamp(20px, 2vw, 31px);
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.045em;
+  line-height: 1.24;
+  letter-spacing: -0.04em;
 }
 
 #capabilities .cap-row-trigger {
@@ -629,14 +634,15 @@
 #capabilities .cap-title-roll {
   display: grid;
   overflow: hidden;
-  padding-block: 0.06em;
-  margin-block: -0.06em;
+  padding-block: 0.1em;
+  margin-block: -0.1em;
 }
 
 #capabilities .cap-title-base,
 #capabilities .cap-title-clone {
   grid-area: 1 / 1;
-  line-height: 1.24;
+  line-height: 1.28;
+  overflow-wrap: break-word;
   transition: transform 420ms var(--ease-enter);
 }
 
@@ -653,7 +659,7 @@
   transform: translateY(0%);
 }
 
-/* Arrow Slot */
+/* Arrow Slot — rotate the inner icon rather than the circular box so its AABB never overflows */
 #capabilities .cap-arrow-slot {
   flex: none;
   width: 34px;
@@ -664,14 +670,21 @@
   place-items: center;
   color: var(--ink-muted);
   overflow: hidden;
-  transition: transform 320ms var(--ease-enter), color 220ms, border-color 220ms, background-color 220ms;
+  transition: color 220ms, border-color 220ms, background-color 220ms;
+}
+
+#capabilities .cap-arrow-slot svg {
+  transition: rotate 320ms var(--ease-enter);
 }
 
 #capabilities .cap-row[data-selected="true"] .cap-arrow-slot {
   border-color: rgba(255, 104, 37, 0.55);
   background: rgba(255, 104, 37, 0.12);
   color: var(--accent-signal);
-  transform: rotate(-45deg);
+}
+
+#capabilities .cap-row[data-selected="true"] .cap-arrow-slot svg {
+  rotate: -45deg;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -679,9 +692,9 @@
     animation: cap-arrow-launch 420ms var(--ease-enter);
   }
   @keyframes cap-arrow-launch {
-    40% { transform: translate(7px, -7px); opacity: 0; }
-    41% { transform: translate(-7px, 7px); opacity: 0; }
-    100% { transform: translate(0, 0); opacity: 1; }
+    40% { translate: 7px -7px; opacity: 0; }
+    41% { translate: -7px 7px; opacity: 0; }
+    100% { translate: 0 0; opacity: 1; }
   }
 }
 
@@ -692,7 +705,7 @@
   align-items: center;
   column-gap: 14px;
   row-gap: 0;
-  margin: 2px 0 -8px 48px;
+  margin: 4px 0 0 48px;
   padding: 0;
   list-style: none;
 }
@@ -749,6 +762,25 @@
   transform: scale(1.45);
 }
 
+/* --- 5B. SKILLS CATALOGUE SUBSECTION --- */
+#capabilities .cap-matrix-block {
+  margin-top: clamp(40px, 5vw, 60px);
+  border-top: 1px solid var(--border-hairline);
+  padding-top: clamp(28px, 3.6vw, 44px);
+}
+
+#capabilities .cap-matrix-heading {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(12px, 1.05vw, 13.5px);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--ink-muted);
+}
+
 /* --- 6. RESPONSIVE LAYOUT (320px .. 1920px, ZERO OVERFLOW) --- */
 @media (max-width: 959px) {
   #capabilities .cap-scope {
@@ -785,11 +817,14 @@
     display: none;
   }
   #capabilities .cap-row {
-    padding: 14px 6px 12px 10px;
+    padding: 14px 8px 12px 12px;
+  }
+  #capabilities .cap-row-trigger {
+    gap: 10px;
   }
   #capabilities .cap-tech-list {
-    margin-left: 0;
-    column-gap: 10px;
+    margin: 4px 0 0 0;
+    column-gap: 12px;
   }
   #capabilities .cap-tech-btn {
     font-size: 12px;
@@ -809,6 +844,7 @@
   }
   #capabilities .cap-row-heading {
     font-size: 18px;
+    letter-spacing: -0.03em;
   }
 }
 

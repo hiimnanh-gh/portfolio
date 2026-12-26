@@ -2,7 +2,7 @@ import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { AVAILABILITY, getCertificationsView, getCreativeView, getEducationView, getExperienceView } from "@/content";
 import { useLanguage } from "@/shared/contexts/languageContext";
-import { ROUTES } from "@/app/routes/routePaths";
+import { ROUTES, PROJECT_CATALOGUE_STATE } from "@/app/routes/routePaths";
 import { lazy, Suspense, useState } from "react";
 import HanoiPostcard from "@/features/personal-journey/HanoiPostcard";
 import Journey from "@/features/personal-journey/Journey";
@@ -26,7 +26,7 @@ export default function AboutPage() {
           <p className="person-title">{profile.primaryTitle} · {profile.secondaryTitle}</p>
           <p className="person-intro">{copy.intro}</p>
           <div className="person-links">
-            <Link to={ROUTES.development}>{copy.projectsCta}<ArrowUpRight size={17}/></Link>
+            <Link to={ROUTES.development} state={PROJECT_CATALOGUE_STATE}>{copy.projectsCta}<ArrowUpRight size={17}/></Link>
             <Link to={ROUTES.contact}>{copy.contactCta}<ArrowUpRight size={17}/></Link>
           </div>
         </header>

@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowUpRight, Camera, Code2, GraduationCap, Guitar, Piano, School } from "lucide-react";
 import { getEducationView, getExperienceView, getProjectBySlug, localizeProject } from "@/content";
-import { getProjectPath, ROUTES } from "@/app/routes/routePaths";
+import { getProjectPath, PROJECT_CATALOGUE_STATE, ROUTES } from "@/app/routes/routePaths";
 
 export default function Journey({ copy, creative, lang }) {
   const { music, photography } = creative;
@@ -13,7 +13,7 @@ export default function Journey({ copy, creative, lang }) {
     { id: "piano", year: music.instruments.find(item => item.id === "piano").sinceYear, icon: Piano, to: ROUTES.creative },
     { id: "photo", year: photography.sinceYear, icon: Camera, to: ROUTES.creative },
     { id: "guitar", year: music.instruments.find(item => item.id === "acoustic-guitar").sinceYear, icon: Guitar, to: ROUTES.creative },
-    { id: "campus", year: degree.startDate, icon: School, to: ROUTES.development },
+    { id: "campus", year: degree.startDate, icon: School, to: ROUTES.development, state: PROJECT_CATALOGUE_STATE },
     { id: "intern", year: internship.startDate.slice(0, 4), icon: Code2, to: ROUTES.development, note: internship.evaluationLabel },
     { id: "degree", year: capstone.year, icon: GraduationCap, to: getProjectPath(capstone.slug), note: degree.statusBadge },
   ];
@@ -62,7 +62,7 @@ export default function Journey({ copy, creative, lang }) {
             <h3>{story.title}</h3>
             <p>{story.body}</p>
             {current.note && <strong>{current.note}</strong>}
-            <Link to={current.to}>{story.link}<ArrowUpRight size={17}/></Link>
+            <Link to={current.to} state={current.state}>{story.link}<ArrowUpRight size={17}/></Link>
           </div>
         </div>
       </div>

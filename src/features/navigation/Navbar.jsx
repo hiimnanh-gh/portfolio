@@ -176,14 +176,7 @@ export default function Navbar() {
         profile={profile}
         onClose={closeAll}
         onNavigate={() => closeAll()}
-        onBrandClick={() => {
-          if (isHome) {
-            const reduced =
-              typeof window !== "undefined" &&
-              window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-            window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-          }
-        }}
+        onBrandClick={handleBrandClick}
       />
     </>
   );

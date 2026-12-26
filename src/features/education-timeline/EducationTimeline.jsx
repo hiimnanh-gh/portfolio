@@ -167,6 +167,11 @@ export default function EducationTimeline({
               </div>
 
               <h4 className="edu-university-title">{educationItem.title}</h4>
+              {educationItem.specialization && (
+                <p className="edu-university-spec tabular-nums-mono">
+                  {educationItem.specialization}
+                </p>
+              )}
 
               <p className="edu-university-desc">{educationItem.summary}</p>
 

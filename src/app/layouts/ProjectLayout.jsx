@@ -1,7 +1,11 @@
 import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useLanguage } from "@/shared/contexts/languageContext";
-import { ROUTES, getProjectPath } from "@/app/routes/routePaths";
+import {
+  ROUTES,
+  PROJECT_CATALOGUE_STATE,
+  getProjectPath,
+} from "@/app/routes/routePaths";
 
 export default function ProjectLayout({
   children,
@@ -16,7 +20,7 @@ export default function ProjectLayout({
   return (
     <div className="studio-body project-layout">
       <div className="project-layout-bar">
-        <Link to={ROUTES.development} className="project-back-link">
+        <Link to={ROUTES.development} state={PROJECT_CATALOGUE_STATE} className="project-back-link">
           <ArrowLeft size={16} aria-hidden="true" />
           <span>{common.backToProjects}</span>
         </Link>

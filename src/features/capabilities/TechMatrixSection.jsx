@@ -51,9 +51,10 @@ export default function TechMatrixSection({
   return (
     <RevealSection
       id="capabilities"
+      tabIndex={-1}
       showRule={false}
       ariaLabelledBy="capabilities-heading"
-      className="scroll-mt-[var(--header-height)] py-12 sm:py-16 lg:py-20"
+      className="scroll-mt-[var(--header-height)] py-12 sm:py-16 lg:py-20 focus:outline-none"
     >
       {/* Capabilities — Cinematic Heading + Interactive 3D Particle Sculpture */}
       <div className="cap-section-inner">
@@ -87,11 +88,11 @@ export default function TechMatrixSection({
         />
 
         {/* Qualitative 6-Category Skill Matrix (no percentage bars) */}
-        <div className="mt-12 border-t border-hairline pt-10">
-          <h3 className="tabular-nums-mono text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted">
+        <div className="cap-matrix-block">
+          <h3 className="cap-matrix-heading tabular-nums-mono">
             {copy.skillMatrixHeading}
           </h3>
-          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {skillCategories.map((category) => (
               <div
                 key={category.id}

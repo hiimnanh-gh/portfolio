@@ -2,7 +2,7 @@ import { Link } from "@/shared/motion/MotionLinks";
 import { useLocation } from "react-router";
 import { ArrowRight, Home } from "lucide-react";
 import { useLanguage } from "@/shared/contexts/languageContext";
-import { ROUTES } from "@/app/routes/routePaths";
+import { ROUTES, PROJECT_CATALOGUE_STATE } from "@/app/routes/routePaths";
 
 export default function NotFoundPage() {
   const { locale } = useLanguage();
@@ -35,7 +35,7 @@ export default function NotFoundPage() {
             <span>{common.returnHome}</span>
           </Link>
 
-          <Link to={ROUTES.development} className="btn-secondary min-h-[44px]">
+          <Link to={ROUTES.development} state={PROJECT_CATALOGUE_STATE} className="btn-secondary min-h-[44px]">
             <span>{common.exploreProjects}</span>
             <ArrowRight size={16} aria-hidden="true" />
           </Link>

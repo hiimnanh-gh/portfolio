@@ -24,7 +24,7 @@ export default function DevelopmentPage() {
     } else {
       nextParams.set("category", normalized);
     }
-    setSearchParams(nextParams, { replace: true });
+    setSearchParams(nextParams, { replace: true, preventScrollReset: true });
   }
 
   return (

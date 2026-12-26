@@ -36,7 +36,11 @@
 @media (prefers-reduced-motion: no-preference) {
 
   .site-header { view-transition-name: portfolio-header; }
-  ::view-transition {
+  ::view-transition,
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     pointer-events: none;
   }
   ::view-transition-group(root),

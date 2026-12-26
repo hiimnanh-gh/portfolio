@@ -6,6 +6,7 @@ export default function RevealSection({
   className = "",
   showRule = true,
   ariaLabelledBy,
+  tabIndex,
   children,
 }) {
   const { ref, isVisible } = useRevealOnce({ threshold: 0, rootMargin: "160px 0px" });
@@ -14,6 +15,7 @@ export default function RevealSection({
     <Tag
       ref={ref}
       id={id}
+      tabIndex={tabIndex}
       className={className}
       aria-labelledby={ariaLabelledBy}
       data-reveal-section="true"

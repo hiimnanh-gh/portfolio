@@ -70,6 +70,20 @@ export default function SiteFooter() {
     window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
   }
 
+  function handleFooterBrandClick(event) {
+    if (
+      pathname === ROUTES.home &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey &&
+      event.button === 0
+    ) {
+      event.preventDefault();
+      handleBackToTop();
+    }
+  }
+
   return (
     <footer className="site-footer" aria-label={nav.footerNavAria}>
       <div className="site-footer-inner">
@@ -80,6 +94,7 @@ export default function SiteFooter() {
               to={ROUTES.home}
               className="site-footer-logo"
               aria-label={nav.brandHomeAria}
+              onClick={handleFooterBrandClick}
             >
               <BrandLogo
                 variant="footer"

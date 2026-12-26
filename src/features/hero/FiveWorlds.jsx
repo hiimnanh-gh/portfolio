@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
 import { EXPLORE_NAV_ITEMS } from "@/shared/routes/navigation";
-import { ROUTES } from "@/shared/routes/routePaths";
+import { ROUTES, PROJECT_CATALOGUE_STATE } from "@/shared/routes/routePaths";
 import { useLanguage } from "@/shared/contexts/languageContext";
 import { useMotionPreference } from "@/shared/hooks/useMotionPreference";
 import ScanText from "@/shared/motion/ScanText";
@@ -32,7 +32,7 @@ export default function FiveWorlds() {
           <p className="world-role">{hero.roleSubtitle}</p>
           <p className="world-intro">{worlds.intro} <em>{worlds.emphasis}</em></p>
           <div className="world-actions">
-            <Link to={ROUTES.development}>{hero.primaryCta}<ArrowUpRight /></Link>
+            <Link to={ROUTES.development} state={PROJECT_CATALOGUE_STATE}>{hero.primaryCta}<ArrowUpRight /></Link>
             <Link to={ROUTES.contact}>{nav.contact}<ArrowRight /></Link>
           </div>
         </div>

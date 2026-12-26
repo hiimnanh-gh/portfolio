@@ -21,6 +21,15 @@ export const LEGACY_HASH_ROUTES = {
   "#sensor-lab": ROUTES.robotics,
 };
 
+export const LEGACY_HASH_SCROLL_TARGETS = Object.freeze({
+  "#works": "works",
+  "#capabilities": "capabilities",
+});
+
+export const PROJECT_CATALOGUE_STATE = Object.freeze({
+  scrollTarget: "works",
+});
+
 export const EXPLORE_ROUTE_PATHS = [
   ROUTES.development,
   ROUTES.robotics,

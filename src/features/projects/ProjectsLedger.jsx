@@ -512,9 +512,10 @@ export default function ProjectsLedger({
   return (
     <RevealSection
       id="works"
+      tabIndex={-1}
       showRule={false}
       ariaLabelledBy="works-title"
-      className="scroll-mt-[var(--header-height)] py-12 sm:py-16 lg:py-20"
+      className="scroll-mt-[var(--header-height)] py-12 sm:py-16 lg:py-20 focus:outline-none"
     >
       <ProjectHeading
         id="works-title"

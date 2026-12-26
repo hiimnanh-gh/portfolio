@@ -418,6 +418,15 @@
   text-wrap: balance;
 }
 
+#credentials .edu-university-spec {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-link);
+}
+
 #credentials .edu-university-desc {
   margin: 14px 0 0;
   max-width: 52ch;

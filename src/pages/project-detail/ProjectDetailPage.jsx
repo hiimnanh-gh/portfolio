@@ -11,7 +11,7 @@ import {
   localizeProject,
 } from "@/content";
 import { useLanguage } from "@/shared/contexts/languageContext";
-import { ROUTES } from "@/app/routes/routePaths";
+import { ROUTES, PROJECT_CATALOGUE_STATE } from "@/app/routes/routePaths";
 
 export default function ProjectDetailPage() {
   const { slug } = useParams();
@@ -45,7 +45,7 @@ export default function ProjectDetailPage() {
             </p>
           )}
           <div className="route-feedback-actions">
-            <Link to={ROUTES.development} className="btn-primary min-h-[44px]">
+            <Link to={ROUTES.development} state={PROJECT_CATALOGUE_STATE} className="btn-primary min-h-[44px]">
               <span>{commonCopy.exploreProjects}</span>
               <ArrowRight size={16} aria-hidden="true" />
             </Link>

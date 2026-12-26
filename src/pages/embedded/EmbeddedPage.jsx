@@ -4,7 +4,7 @@ import { ArrowRight, Info } from "lucide-react";
 import ElectronicsLab from "@/features/electronics/ElectronicsLab";
 import { getEmbeddedView, getProjectBySlug, localizeProject } from "@/content";
 import { useLanguage } from "@/shared/contexts/languageContext";
-import { ROUTES } from "@/app/routes/routePaths";
+import { ROUTES, PROJECT_CATALOGUE_STATE } from "@/app/routes/routePaths";
 
 export default function EmbeddedPage() {
   const { lang, locale } = useLanguage();
@@ -73,7 +73,7 @@ export default function EmbeddedPage() {
         </section>
       </div>
 
-      <Link to={ROUTES.development} className="btn-secondary mt-6 min-h-[44px]">{pageCopy.viewAllProjectsCta}<ArrowRight size={16} /></Link>
+      <Link to={ROUTES.development} state={PROJECT_CATALOGUE_STATE} className="btn-secondary mt-6 min-h-[44px]">{pageCopy.viewAllProjectsCta}<ArrowRight size={16} /></Link>
     </div>
   );
 }

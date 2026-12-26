@@ -83,7 +83,7 @@ export const pages = {
       },
       campus: {
         title: "University and film sets",
-        body: "I began studying Information and Communications Technology at CMC University, specializing in Software Engineering. That same year, I joined student film crews, working on camera support and lighting.",
+        body: "I began studying Information and Communication Technology at CMC University, specializing in Software Engineering. That same year, I joined student film crews, working on camera support and lighting.",
         link: "Explore software projects"
       },
       intern: {
