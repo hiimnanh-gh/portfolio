@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "validate:content": "node scripts/validate-content.mjs",
+    "check:release": "npm run lint && npm run validate:content && npm run validate:design && npm run build && npm run validate:seo && node scripts/check-preview.mjs",
     "validate:seo": "node scripts/validate-seo.mjs",
     "validate:design": "node scripts/validate-design-tokens.mjs"
   },

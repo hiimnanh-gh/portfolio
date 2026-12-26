@@ -305,6 +305,26 @@
   color: var(--accent-signal);
 }
 
+.demo-viewport { height: 420px; }
+@media (min-width: 640px) {
+  .demo-viewport { height: 500px; }
+}
+.demo-frame:modal .demo-viewport {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+.demo-frame:modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: calc(100% - 2rem);
+  height: calc(100% - 2rem);
+  max-height: none;
+  overscroll-behavior: contain;
+}
+
 .project-layout-content {
   margin-top: clamp(24px, 3vw, 40px);
   max-width: 1120px;

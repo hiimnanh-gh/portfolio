@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { ExternalLink, Maximize2, Minimize2, Play } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ExternalLink, Maximize2, Minimize2, Play, X } from "lucide-react";
 
 function getDisplayHost(url) {
   try {
@@ -19,6 +19,10 @@ export default function LiveDemoEmbed({
   const [isLoaded, setIsLoaded] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const toggleBtnRef = useRef(null);
+  const demoRef = useRef(null);
+  const startRef = useRef(null);
+  const closeRef = useRef(null);
+  const restoreStart = useRef(false);
 
   useEffect(() => {
     if (!onRegisterFullscreenExit) return undefined;
@@ -30,21 +34,32 @@ export default function LiveDemoEmbed({
     return undefined;
   }, [isFullscreen, onRegisterFullscreenExit]);
 
-  useEffect(() => {
-    if (!isFullscreen) return undefined;
-
-    function handleKeyDown(event) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        setIsFullscreen(false);
-        toggleBtnRef.current?.focus({ preventScroll: true });
-      }
+  // Promote the same iframe to the browser top layer without reloading the app.
+  useLayoutEffect(() => {
+    if (!hasStarted) {
+      if (restoreStart.current) startRef.current?.focus({ preventScroll: true });
+      return;
     }
-
-    window.addEventListener("keydown", handleKeyDown, true);
-    return () => window.removeEventListener("keydown", handleKeyDown, true);
-  }, [isFullscreen]);
+    const dialog = demoRef.current;
+    const shell = dialog.parentElement;
+    const previousOverflow = document.body.style.overflow;
+    if (isFullscreen) {
+      shell.style.height = dialog.offsetHeight + "px";
+      dialog.removeAttribute("open");
+      dialog.showModal();
+      document.body.style.overflow = "hidden";
+    } else {
+      dialog.setAttribute("open", "");
+    }
+    toggleBtnRef.current.focus({ preventScroll: true });
+    return () => {
+      if (isFullscreen) {
+        dialog.close();
+        document.body.style.overflow = previousOverflow;
+        shell.style.height = "";
+      }
+    };
+  }, [hasStarted, isFullscreen]);
 
   const displayTitle = copy?.title || title;
   const hostLabel = getDisplayHost(url);
@@ -65,6 +80,7 @@ export default function LiveDemoEmbed({
         <div className="mt-5 flex flex-wrap items-center gap-3 text-sm">
           <button
             type="button"
+            ref={startRef}
             className="btn-primary min-h-[44px]"
             onClick={() => {
               setIsLoaded(false);
@@ -89,21 +105,18 @@ export default function LiveDemoEmbed({
   }
 
   return (
-    <>
-      {isFullscreen && (
-        <div
-          aria-hidden="true"
-          className="fixed inset-0 z-[var(--z-overlay)] bg-[var(--color-overlay)]"
-          onClick={() => setIsFullscreen(false)}
-        />
-      )}
-
-      <div
-        className={
-          isFullscreen
-            ? "fixed inset-3 z-[var(--z-modal)] flex flex-col overflow-hidden rounded-studio-md border border-strong bg-surface-elevated shadow-na-overlay sm:inset-6"
-            : "relative flex flex-col overflow-hidden rounded-studio-sm border border-hairline bg-sheet"
-        }
+    <div>
+      <dialog
+        ref={demoRef}
+        aria-label={displayTitle}
+        onCancel={event => {
+          event.preventDefault();
+          setIsFullscreen(false);
+        }}
+        onClick={event => {
+          if (isFullscreen && event.target === event.currentTarget) setIsFullscreen(false);
+        }}
+        className="demo-frame relative m-0 flex w-full max-w-none flex-col overflow-hidden rounded-studio-sm border border-hairline bg-sheet p-0 text-inherit backdrop:bg-[var(--color-overlay)]"
       >
         {/* Minimal Instrument Bar — zero macOS dots */}
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-hairline bg-recessed/75 px-3 py-1.5">
@@ -111,11 +124,20 @@ export default function LiveDemoEmbed({
             {hostLabel}
           </span>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex min-w-0 items-center gap-1.5">
             <button
               ref={toggleBtnRef}
+              onKeyDown={event => {
+                // Keep reverse wrap on the toolbar. The cross-origin app handles
+                // its own keys once the visitor tabs forward into the iframe.
+                if (isFullscreen && event.key === "Tab" && event.shiftKey) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  closeRef.current.focus({ preventScroll: true });
+                }
+              }}
               type="button"
-              onClick={() => setIsFullscreen((prev) => !prev)}
+              onClick={() => setIsFullscreen(prev => !prev)}
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-studio-sm border border-hairline bg-sheet px-2.5 text-xs font-medium text-ink-primary transition-colors hover:bg-recessed"
             >
               {isFullscreen ? (
@@ -136,17 +158,25 @@ export default function LiveDemoEmbed({
             >
               <ExternalLink size={15} aria-hidden="true" />
             </a>
+            <button
+              type="button"
+              ref={closeRef}
+              aria-label={copy.closeLabel}
+              title={copy.closeLabel}
+              className="grid size-11 place-items-center rounded-studio-sm border border-hairline bg-sheet hover:bg-recessed"
+              onClick={() => {
+                restoreStart.current = true;
+                setIsFullscreen(false);
+                setHasStarted(false);
+              }}
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
           </div>
         </div>
 
         {/* Single persistent iframe container — never remounts when toggling fullscreen */}
-        <div
-          className={
-            isFullscreen
-              ? "relative min-h-0 w-full flex-1 bg-sheet"
-              : "relative h-[420px] w-full bg-sheet sm:h-[500px]"
-          }
-        >
+        <div className="demo-viewport relative w-full bg-sheet">
           {!isLoaded && (
             <div
               role="status"
@@ -167,7 +197,7 @@ export default function LiveDemoEmbed({
             className="block h-full w-full border-0 bg-sheet"
           />
         </div>
-      </div>
-    </>
+      </dialog>
+    </div>
   );
 }

@@ -19,7 +19,7 @@ export const devToolsProject = {
   systemTechnologies: [],
   links: {
     github: "https://github.com/hiimnanh-gh/devtools-suite",
-    demo: "https://devtools-suite-lac.vercel.app",
+    demo: "https://nguyenanh-devtools.vercel.app",
   },
   content: {
     vi: {

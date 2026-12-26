@@ -31,6 +31,7 @@ Bilingual (Vietnamese / English) personal portfolio of **Đào Nguyên Anh (Nguy
 ## Development Scripts
 
 ```bash
+npm run check:release     # Lint, validate, build and test production HTTP responses locally
 npm run dev               # Start local Vite dev server
 npm run validate:content  # Validate canonical bilingual content & local assets
 npm run lint              # Run ESLint across the repository

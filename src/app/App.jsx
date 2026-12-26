@@ -5,7 +5,7 @@ import { router } from "./router";
 
 function wrapDialogFocus(event) {
   if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
-  const dialog = event.target.closest("dialog[open]");
+  const dialog = event.target.closest("dialog:modal");
   if (!dialog) return;
 
   const controls = dialog.querySelectorAll("button:enabled, a[href], iframe");
