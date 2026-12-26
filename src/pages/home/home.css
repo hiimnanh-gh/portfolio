@@ -1,26 +1,124 @@
-.home-editorial {padding-block: var(--section-space);}
-.home-section-title, .home-note {
-  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
-  gap:1rem; padding-bottom:2rem;
+.home-editorial {
+  padding-block: clamp(1.5rem, 3vw, 2.75rem) clamp(3.5rem, 7vw, 6rem);
 }
-.home-editorial h2 {font-size:clamp(2rem,4.2vw,4.75rem); line-height:1.16; letter-spacing:-.052em; font-weight:600;}
-.home-section-title a,.home-note a {display:flex;gap:.6rem;align-items:center;min-height:44px;color:var(--color-link);}
-.home-work {
-  display:grid; grid-template-columns:auto 1fr minmax(0,23%) auto;
-  align-items:center;gap:3vw; padding:clamp(1.5rem,3vw,3.25rem) 0;
-  border-top:1px solid var(--color-border);
+
+.home-note {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  align-items: end;
+  gap: clamp(1.75rem, 4vw, 4.5rem);
+  margin-top: clamp(4rem, 8vw, 7rem);
+  padding-top: clamp(2.75rem, 5.5vw, 4.75rem);
+  border-top: 1px solid var(--color-border);
 }
-.home-work span {font: 500 .8rem/1.65 var(--font-mono);color:var(--color-text-muted);}
-.home-work h3 {font-size:clamp(1.25rem,2vw,2.2rem);line-height:1.28; letter-spacing:-.035em;font-weight:500;}
-.home-work:is(:hover,:focus-visible), .home-section-title a:hover,.home-note a:hover {color:var(--color-brand);}
-.home-note {border-top:1px solid var(--color-border);padding:var(--section-space) 0 0;}
-.home-note h2 {font:italic 500 clamp(2rem,4vw,4rem)/1.16 var(--font-serif);max-width:23ch;}
-@media (max-width:760px){
-  .home-work {grid-template-columns:auto 1fr auto; gap:.5rem 1rem;}
-  .home-work span:last-of-type {grid-area:2/2;}
+
+.home-note-lead {
+  display: grid;
+  gap: 0.9rem;
 }
-@media (prefers-reduced-motion:no-preference){
-  .home-work h3,.home-work svg {transition:transform .34s var(--ease-enter);}
-  .home-work:is(:hover,:focus-visible) h3 {transform:translateX(.5rem);}
-  .home-work:is(:hover,:focus-visible) svg {transform:translateY(-.25rem);}
+
+.home-note-kicker {
+  font: 500 0.76rem / 1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-brand);
+}
+
+.home-note h2 {
+  margin: 0;
+  font: italic 500 clamp(1.85rem, 3.8vw, 3.65rem) / 1.16 var(--font-serif);
+  letter-spacing: -0.025em;
+  max-width: 22ch;
+  color: var(--color-text);
+}
+
+.home-note-aside {
+  display: grid;
+  gap: 1.4rem;
+  align-self: end;
+}
+
+.home-note-body {
+  margin: 0;
+  max-width: 42ch;
+  font-size: clamp(0.95rem, 1.05vw, 1.04rem);
+  line-height: 1.65;
+  color: var(--color-text-muted);
+}
+
+.home-note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.5rem;
+}
+
+.home-note-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--color-link);
+  text-decoration: none;
+  position: relative;
+}
+
+.home-note-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.45rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0.28);
+  transform-origin: left center;
+  opacity: 0.45;
+}
+
+.home-note-link--secondary {
+  color: var(--color-text-muted);
+}
+
+.home-note-link:is(:hover, :focus-visible) {
+  color: var(--color-brand);
+}
+
+@media (max-width: 860px) {
+  .home-note {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-note-link {
+    transition: color 0.22s var(--ease-enter);
+  }
+
+  .home-note-link::after {
+    transition:
+      transform 0.34s var(--ease-enter),
+      opacity 0.24s var(--ease-enter);
+  }
+
+  .home-note-link svg {
+    transition: transform 0.28s var(--ease-enter);
+  }
+
+  .home-note-link:is(:hover, :focus-visible)::after {
+    transform: scaleX(1);
+    opacity: 0.95;
+  }
+
+  .home-note-link--primary:is(:hover, :focus-visible) svg {
+    transform: translate(0.18rem, -0.18rem);
+  }
+
+  .home-note-link--secondary:is(:hover, :focus-visible) svg {
+    transform: translateX(0.25rem);
+  }
 }

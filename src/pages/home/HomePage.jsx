@@ -1,42 +1,47 @@
 import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import FiveWorlds from "@/features/hero/FiveWorlds";
-import { getFeaturedProjects, localizeProject } from "@/content";
+import FeaturedProjects from "@/features/featured-projects/FeaturedProjects";
 import { useLanguage } from "@/shared/contexts/languageContext";
-import {
-  ROUTES,
-  PROJECT_CATALOGUE_STATE,
-  getProjectPath,
-} from "@/app/routes/routePaths";
+import { ROUTES } from "@/shared/routes/routePaths";
 import "./home.css";
 
 export default function HomePage() {
   const { lang, locale } = useLanguage();
   const copy = locale.pages.home;
+  const featuredCopy = locale.home.featured;
+
   return (
     <>
       <FiveWorlds />
       <div className="studio-body home-editorial">
-        <section aria-labelledby="home-featured-heading">
-          <div className="home-section-title">
-            <h2 id="home-featured-heading">{copy.featuredHeading}</h2>
-            <Link to={ROUTES.development} state={PROJECT_CATALOGUE_STATE}>{copy.viewAllProjects} <ArrowRight size={18} /></Link>
+        <FeaturedProjects
+          lang={lang}
+          homeCopy={copy}
+          featuredCopy={featuredCopy}
+        />
+
+        <section className="home-note" aria-labelledby="home-note-heading">
+          <div className="home-note-lead">
+            <span className="home-note-kicker tabular-nums-mono">
+              {featuredCopy.noteKicker}
+            </span>
+            <h2 id="home-note-heading">{locale.home.worlds.note}</h2>
           </div>
-          {getFeaturedProjects().map((entry, i) => {
-            const project = localizeProject(entry, lang);
-            return (
-              <Link key={project.id} className="home-work" to={getProjectPath(project.slug)}>
-                <span>{String(i+1).padStart(2, "0")}</span>
-                <h3>{project.title}</h3>
-                <span>{project.technologies.slice(0, 3).join(" · ")}</span>
-                <ArrowUpRight />
+
+          <div className="home-note-aside">
+            <p className="home-note-body">{featuredCopy.noteBody}</p>
+            <div className="home-note-actions">
+              <Link to={ROUTES.about} className="home-note-link home-note-link--primary">
+                <span>{copy.aboutCardCta}</span>
+                <ArrowUpRight size={19} aria-hidden="true" />
               </Link>
-            );
-          })}
-        </section>
-        <section className="home-note">
-          <h2>{locale.home.worlds.note}</h2>
-          <Link to={ROUTES.about}>{copy.aboutCardCta} <ArrowUpRight size={20} /></Link>
+              <Link to={ROUTES.contact} className="home-note-link home-note-link--secondary">
+                <span>{featuredCopy.contactCta}</span>
+                <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
         </section>
       </div>
     </>

@@ -1,15 +1,29 @@
 export const home = {
   worlds: {
-    "intro": "Từ giao diện web đến mạch nhúng, tôi thích tìm hiểu cách mọi thứ",
-    "emphasis": "hoạt động cùng nhau.",
-    "prev": "Lĩnh vực trước",
-    "next": "Lĩnh vực tiếp theo",
-    "pause": "Tạm dừng chuyển động",
-    "play": "Tiếp tục chuyển động",
-    "note": "Ngoài giờ viết code, tôi dạy lập trình, chơi nhạc và làm phim."
+    intro:
+      "Từ giao diện web đến mạch nhúng, tôi xây dựng cách phần mềm và máy móc",
+    emphasis: "hoạt động cùng nhau.",
+    prev: "Lĩnh vực trước",
+    next: "Lĩnh vực tiếp theo",
+    pause: "Tạm dừng chuyển động",
+    play: "Tiếp tục chuyển động",
+    counterTemplate: "{current} / {total}",
+    descriptions: {
+      development:
+        "Hệ thống web full-stack, kiến trúc giao diện & tương tác mượt.",
+      robotics:
+        "Cơ cấu truyền động, cảm biến khoảng cách & chuyển động vật lý.",
+      embedded:
+        "Vi điều khiển ESP32, cảm biến môi trường & giao tiếp thời gian thực.",
+      teaching:
+        "Dạy tư duy lập trình bằng mô phỏng trực quan và thực hành.",
+      creative:
+        "Âm nhạc, dựng phim và cảm quan nhịp điệu cho sản phẩm số.",
+    },
+    note: "Ngoài giờ viết code, tôi dạy lập trình, chơi nhạc và làm phim.",
   },
   hero: {
-    roleSubtitle: "Lập trình viên Full-stack · Giảng viên công nghệ",
+    roleSubtitle: "Full-stack Developer · Giảng viên lập trình",
     introPrefix: "Tôi phát triển phần mềm, giảng dạy công nghệ và",
     introAccent: "khám phá",
     introSuffix: "sự kết nối giữa lập trình, máy móc và nghệ thuật.",
@@ -19,6 +33,18 @@ export const home = {
       toBlueprint: "Bản vẽ",
       toPhoto: "Ảnh gốc",
     },
+  },
+  featured: {
+    kicker: "Tuyển chọn",
+    previewAria: "Khung xem trước dự án tiêu biểu",
+    illustrationTag: "Minh họa kỹ thuật",
+    prototypeTag: "Nguyên mẫu mô phỏng",
+    clientSideTag: "Ứng dụng client-side",
+    openProjectLabel: "Xem hồ sơ dự án",
+    noteKicker: "Góc nhìn & liên hệ",
+    noteBody:
+      "Kết hợp kỹ thuật phần mềm, thiết bị vật lý, giảng dạy lập trình và nhịp điệu sáng tạo trong từng sản phẩm.",
+    contactCta: "Bắt đầu trao đổi",
   },
   motor: {
     inspectParts: "Chọn bộ phận động cơ",

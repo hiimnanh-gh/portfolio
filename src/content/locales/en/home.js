@@ -1,15 +1,29 @@
 export const home = {
   worlds: {
-    "intro": "From web interfaces to embedded circuits, I like to explore how things",
-    "emphasis": "work together.",
-    "prev": "Previous discipline",
-    "next": "Next discipline",
-    "pause": "Pause motion",
-    "play": "Resume motion",
-    "note": "Beyond code, I teach programming, play music and work on films."
+    intro:
+      "From web interfaces to embedded hardware, I build how software and machines",
+    emphasis: "work together.",
+    prev: "Previous discipline",
+    next: "Next discipline",
+    pause: "Pause motion",
+    play: "Resume motion",
+    counterTemplate: "{current} / {total}",
+    descriptions: {
+      development:
+        "Full-stack web systems, UI architecture & fluid interaction.",
+      robotics:
+        "Actuated linkages, proximity sensing & physical motion.",
+      embedded:
+        "ESP32 microcontrollers, telemetry & real-time protocols.",
+      teaching:
+        "Teaching programming logic through visual, hands-on labs.",
+      creative:
+        "Music, filmmaking & editorial rhythm in digital work.",
+    },
+    note: "Beyond code, I teach programming, play music and work on films.",
   },
   hero: {
-    roleSubtitle: "Full-stack Developer & Technology Educator",
+    roleSubtitle: "Full-stack Developer · Programming Instructor",
     introPrefix: "I build software, teach technology and",
     introAccent: "explore",
     introSuffix: "the connections between code, machines and creativity.",
@@ -19,6 +33,18 @@ export const home = {
       toBlueprint: "Blueprint",
       toPhoto: "Photo",
     },
+  },
+  featured: {
+    kicker: "Selected work",
+    previewAria: "Featured project preview stage",
+    illustrationTag: "Technical illustration",
+    prototypeTag: "Simulated prototype",
+    clientSideTag: "Client-side web app",
+    openProjectLabel: "Open case study",
+    noteKicker: "Practice & contact",
+    noteBody:
+      "Bringing together software engineering, physical systems, programming education and creative rhythm in every build.",
+    contactCta: "Start a conversation",
   },
   motor: {
     inspectParts: "Select motor component",

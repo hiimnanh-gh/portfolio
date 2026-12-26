@@ -20,7 +20,7 @@ export const AVAILABILITY = {
     overseasOpportunities: true,
   },
   statusLabel: {
-    vi: "Đang tìm cơ hội Frontend hoặc Full-stack",
-    en: "Open to Frontend & Full-stack roles",
+    vi: "Sẵn sàng cho cơ hội Frontend & Full-stack",
+    en: "Open to Frontend & Full-stack opportunities",
   },
 };
