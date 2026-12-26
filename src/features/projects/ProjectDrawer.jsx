@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
-import { Link } from "react-router";
+import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowUpRight, Info, Lock, X } from "lucide-react";
 import LiveDemoEmbed from "./LiveDemoEmbed";
 import { getProjectPath } from "@/shared/routes/routePaths";

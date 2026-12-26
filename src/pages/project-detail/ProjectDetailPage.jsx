@@ -1,4 +1,5 @@
-import { Link, useParams } from "react-router";
+import { Link } from "@/shared/motion/MotionLinks";
+import { useParams } from "react-router";
 import { ArrowRight, ArrowUpRight, Home, Info, Lock } from "lucide-react";
 import ProjectLayout from "@/app/layouts/ProjectLayout";
 import ProjectPrint from "@/features/projects/ProjectPrint";

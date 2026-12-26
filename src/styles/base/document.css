@@ -5,7 +5,8 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    scroll-behavior: smooth;
+    /* Restore route scroll positions instantly. In-page controls opt into smooth scrolling. */
+    scroll-behavior: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
   }

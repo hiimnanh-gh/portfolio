@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "react-router";
+import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowUpRight } from "lucide-react";
 import ActionLabel from "@/shared/ui/ActionLabel";
 import ProjectPrint from "./ProjectPrint";

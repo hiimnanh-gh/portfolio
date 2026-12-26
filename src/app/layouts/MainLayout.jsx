@@ -5,6 +5,7 @@ import {
   useLocation,
   useNavigate,
   useNavigation,
+  useNavigationType,
 } from "react-router";
 import Navbar from "@/features/navigation/Navbar";
 import SiteFooter from "./SiteFooter";
@@ -14,13 +15,20 @@ import {
   resolveRouteMetadata,
 } from "@/app/routes/routeMetadata";
 import { LEGACY_HASH_ROUTES } from "@/app/routes/routePaths";
+import PageCurtain from "@/shared/motion/PageCurtain";
+import { usePageMotion } from "@/shared/motion/usePageMotion";
 import "./layout.css";
+import "@/shared/motion/page-motion.css";
 
 export default function MainLayout() {
   const { lang, locale } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const navigation = useNavigation();
+  const historyAction = useNavigationType();
+  const shellRef = useRef(null);
+  const curtainRef = useRef(null);
+  usePageMotion(shellRef, curtainRef, location.pathname, historyAction);
   const mainRef = useRef(null);
   const previousPathnameRef = useRef(location.pathname);
 
@@ -60,12 +68,13 @@ export default function MainLayout() {
   const isRouteLoading = navigation.state === "loading";
 
   return (
-    <div className="layout-shell">
+    <div className="layout-shell" ref={shellRef} data-history={historyAction}>
       <a href="#main-content" className="skip-link">
         {locale.navigation.skipToContent}
       </a>
 
       <Navbar />
+      <PageCurtain curtainRef={curtainRef} pathname={location.pathname} />
 
       {isRouteLoading && (
         <div

@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { AVAILABILITY, getCertificationsView, getCreativeView, getEducationView, getExperienceView } from "@/content";
 import { useLanguage } from "@/shared/contexts/languageContext";

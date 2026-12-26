@@ -1,4 +1,4 @@
-import { NavLink } from "react-router";
+import { NavLink } from "@/shared/motion/MotionLinks";
 
 /**
  * Shared visual signature for desktop primary navigation links and disclosure triggers.

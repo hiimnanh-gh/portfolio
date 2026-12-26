@@ -1,4 +1,5 @@
 import { RouterProvider } from "react-router";
+import { MotionProvider } from "@/shared/motion/MotionLinks";
 import AppProviders from "./providers/AppProviders";
 import { router } from "./router";
 
@@ -24,7 +25,9 @@ export default function App() {
         className="min-h-screen bg-bg font-sans text-primary"
         onKeyDown={wrapDialogFocus}
       >
-        <RouterProvider router={router} />
+        <MotionProvider>
+          <RouterProvider router={router} />
+        </MotionProvider>
       </div>
     </AppProviders>
   );

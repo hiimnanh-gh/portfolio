@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowRight, ArrowUpRight, Lightbulb, Monitor, Tv, Lamp, Fan, Moon, Sun, ScanLine } from "lucide-react";
 import { getProjectPath } from "@/shared/routes/routePaths";
 import { formatTemplate } from "@/content";

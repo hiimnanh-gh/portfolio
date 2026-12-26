@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowRight, Info } from "lucide-react";
 import ArmLab from "@/features/robot-simulation/ArmLab";
 import MotorShowcase from "@/features/motor-3d/MotorShowcase";

@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useLanguage } from "@/shared/contexts/languageContext";
 import { ROUTES, getProjectPath } from "@/app/routes/routePaths";

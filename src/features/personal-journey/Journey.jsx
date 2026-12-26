@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowUpRight, Camera, Code2, GraduationCap, Guitar, Piano, School } from "lucide-react";
 import { getEducationView, getExperienceView, getProjectBySlug, localizeProject } from "@/content";
 import { getProjectPath, ROUTES } from "@/app/routes/routePaths";

@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import FiveWorlds from "@/features/hero/FiveWorlds";
 import { getFeaturedProjects, localizeProject } from "@/content";

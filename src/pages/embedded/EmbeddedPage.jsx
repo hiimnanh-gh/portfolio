@@ -1,5 +1,5 @@
 import SmartHomeLab from "@/features/electronics/SmartHomeLab";
-import { Link } from "react-router";
+import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowRight, Info } from "lucide-react";
 import ElectronicsLab from "@/features/electronics/ElectronicsLab";
 import { getEmbeddedView, getProjectBySlug, localizeProject } from "@/content";

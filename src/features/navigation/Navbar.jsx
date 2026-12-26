@@ -1,5 +1,6 @@
 import { useRef } from "react";
-import { Link, useLocation } from "react-router";
+import { Link } from "@/shared/motion/MotionLinks";
+import { useLocation } from "react-router";
 import { ArrowUpRight } from "lucide-react";
 import BrandLogo from "@/shared/brand/BrandLogo";
 import ThemeSwitch from "@/shared/ui/ThemeSwitch/ThemeSwitch";

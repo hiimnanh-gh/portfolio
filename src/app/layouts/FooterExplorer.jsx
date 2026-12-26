@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowUpRight, Bot, CircuitBoard, CodeXml, GraduationCap, Music2, ChevronLeft, ChevronRight } from "lucide-react";
 import { EXPLORE_NAV_ITEMS, getActiveExploreKey } from "@/shared/routes/navigation";
 

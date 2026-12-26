@@ -1,0 +1,103 @@
+.route-curtain {
+  --curtain-color: var(--exp-creative);
+  position: fixed;
+  inset: var(--header-bar-height) 0 0;
+  z-index: calc(var(--z-navigation) - 1);
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: var(--color-bg);
+  color: var(--curtain-color);
+  opacity: 0;
+  overflow: clip;
+}
+.route-curtain[data-tone="development"] { --curtain-color: var(--exp-coding); }
+.route-curtain[data-tone="robotics"] { --curtain-color: var(--exp-robotics); }
+.route-curtain[data-tone="embedded"] { --curtain-color: var(--exp-embedded); }
+.route-curtain[data-tone="teaching"] { --curtain-color: var(--exp-teaching); }
+.route-curtain > svg:first-child {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  opacity: .25;
+}
+.route-curtain::before, .route-curtain::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 3px;
+  background: currentColor;
+}
+.route-curtain::before { left: 0; }
+.route-curtain::after { right: 0; }
+
+/* Native page snapshots sit above the document. Keep the sticky header
+   independent of the page wipe and let subsequent input reach the live UI. */
+@media (prefers-reduced-motion: no-preference) {
+
+  .site-header { view-transition-name: portfolio-header; }
+  ::view-transition {
+    pointer-events: none;
+  }
+  ::view-transition-group(root),
+  ::view-transition-group(portfolio-header) {
+    animation-duration: var(--duration-slow);
+    animation-timing-function: var(--ease-emphasized);
+  }
+  ::view-transition-old(portfolio-header) { animation: none; opacity: 0; }
+  ::view-transition-new(portfolio-header) { animation: none; }
+  ::view-transition-image-pair(root) { isolation: isolate; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: page-depart var(--duration-slow) var(--ease-emphasized) both;
+  }
+  ::view-transition-new(root) { animation-name: page-unfold; }
+  :root:has(.layout-shell[data-history="POP"])::view-transition-new(root) {
+    animation-name: page-return;
+  }
+
+  @keyframes page-depart {
+    to { transform: scale(.984); opacity: .65; }
+  }
+  @keyframes page-unfold {
+    from { clip-path: polygon(0 0,0 0,-10% 100%,0 100%); }
+    to { clip-path: polygon(0 0,110% 0,100% 100%,0 100%); }
+  }
+  @keyframes page-return {
+    from { clip-path: polygon(110% 0,100% 0,100% 100%,100% 100%); }
+    to { clip-path: polygon(0 0,100% 0,100% 100%,-10% 100%); }
+  }
+
+  /* Press feedback uses individual transforms to preserve bespoke rotations. */
+  :where(.world-actions, .world-controls, .person-links, .hanoi-print, .home-presets,
+    .room-picker, .loop-actions, .loop-options, .art-toolbar, .desk-channels,
+    .letter-end, .letter-topics, .footer-switch, .footer-email, .route-feedback-actions)
+    :is(a,button):not(:disabled) {
+    transition: scale var(--duration-fast) var(--ease-enter),
+      background-color var(--duration-fast), color var(--duration-fast),
+      border-color var(--duration-fast);
+  }
+  :where(.world-actions, .world-controls, .person-links, .hanoi-print, .home-presets,
+    .room-picker, .loop-actions, .loop-options, .art-toolbar, .desk-channels,
+    .letter-end, .letter-topics, .footer-switch, .footer-email, .route-feedback-actions)
+    :is(a,button):not(:disabled):active { scale: .96; }
+
+  :is(.world-actions, .world-caption, .home-section-title, .home-note, .class-next,
+    .home-details, .arm-context, .project-layout-bar, .site-footer-links) a svg,
+  .site-footer-top-btn svg { transition: translate var(--duration-normal) var(--ease-enter); }
+  :is(.world-actions, .world-caption, .home-section-title, .home-note, .class-next,
+    .home-details, .arm-context, .site-footer-links) a:is(:hover,:focus-visible) svg:last-child {
+    translate: 3px -2px;
+  }
+  .project-back-link:is(:hover,:focus-visible) svg { translate: -4px 0; }
+  .site-footer-top-btn:is(:hover,:focus-visible) svg { translate: 0 -3px; }
+  .site-footer-link:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .3em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none !important;
+  }
+  ::view-transition-old(*) { display: none; }
+}

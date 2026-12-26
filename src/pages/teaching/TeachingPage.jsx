@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowRight, Plus } from "lucide-react";
 import LoopStudio from "@/features/teaching-roadmap/LoopStudio";
 import TeachingLabSection from "@/features/teaching-roadmap/TeachingLabSection";

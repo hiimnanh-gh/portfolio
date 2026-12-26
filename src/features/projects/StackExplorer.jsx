@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowUpRight, CodeXml, Database, Server } from "lucide-react";
 import { getProjectById, localizeProject } from "@/content";
 import { getProjectPath } from "@/shared/routes/routePaths";

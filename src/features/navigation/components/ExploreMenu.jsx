@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link } from "@/shared/motion/MotionLinks";
 import { ArrowUpRight } from "lucide-react";
 import { EXPLORE_NAV_ITEMS } from "@/shared/routes/navigation";
 import ExplorePreview from "./ExplorePreview";
