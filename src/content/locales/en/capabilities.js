@@ -2,8 +2,14 @@ export const capabilities = {
   kicker: "Engineering in motion · 3D Index",
   heading: "Capabilities",
   lead: "Focused on frontend-driven full-stack software development with backend and database fundamentals, alongside technology teaching and ongoing exploration of Embedded Systems, IoT & Robotics.",
-  skillMatrixHeading: "Skills by experience focus",
+  skillMatrixHeading: "Full 6-category technology inventory by experience focus",
+  showInventoryBtn: "View all 6 skill categories",
+  hideInventoryBtn: "Collapse inventory",
   disciplineGroupAria: "Capability discipline groups",
+  context: {
+    highlightedPrefix: "Highlighted technology",
+    selectHint: "Hover or select any technology above to highlight",
+  },
   sculpture: {
     figureLabels: [
       "FIG. 01 / FRONTEND & INTERACTIVE 3D",

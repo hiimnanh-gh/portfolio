@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import SkillScope from "./SkillScope";
 import RevealSection from "@/shared/motion/RevealSection";
 import ScanText from "@/shared/motion/ScanText";
@@ -15,11 +16,10 @@ function splitHeading(text) {
   return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
 }
 
-export default function TechMatrixSection({
-  lang,
-  copy,
-}) {
+export default function TechMatrixSection({ lang, copy }) {
   const headerRef = useRef(null);
+  const inventoryId = useId();
+  const [inventoryOpen, setInventoryOpen] = useState(false);
   const [revealed, setRevealed] = useState(() => {
     if (typeof IntersectionObserver !== "function") return true;
     return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
@@ -56,7 +56,6 @@ export default function TechMatrixSection({
       ariaLabelledBy="capabilities-heading"
       className="scroll-mt-[var(--header-height)] py-12 sm:py-16 lg:py-20 focus:outline-none"
     >
-      {/* Capabilities — Cinematic Heading + Interactive 3D Particle Sculpture */}
       <div className="cap-section-inner">
         <div
           ref={headerRef}
@@ -83,49 +82,76 @@ export default function TechMatrixSection({
 
         <SkillScope
           groups={disciplines}
+          skillCategories={skillCategories}
           sculptureCopy={copy.sculpture}
           disciplineGroupAria={copy.disciplineGroupAria}
+          contextCopy={copy.context}
         />
 
-        {/* Qualitative 6-Category Skill Matrix (no percentage bars) */}
+        {/* Progressive-Disclosure Full 6-Category Verified Technology Inventory */}
         <div className="cap-matrix-block">
-          <h3 className="cap-matrix-heading tabular-nums-mono">
-            {copy.skillMatrixHeading}
-          </h3>
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {skillCategories.map((category) => (
-              <div
-                key={category.id}
-                className="rounded-studio-md border border-hairline bg-sheet p-5"
-              >
-                <h4 className="flex items-baseline justify-between gap-2 text-base font-semibold text-ink-primary">
-                  <span>{category.title}</span>
-                  <span className="tabular-nums-mono text-xs text-ink-muted">
-                    {String(category.order).padStart(2, "0")}
-                  </span>
-                </h4>
-                <div className="mt-3.5 space-y-3">
-                  {category.tiers.map((tier) => (
-                    <div key={tier.level}>
-                      <p className="tabular-nums-mono text-[11px] font-medium uppercase tracking-[0.04em] text-ink-muted">
-                        {tier.label}
-                      </p>
-                      <ul className="mt-1.5 flex flex-wrap gap-1.5">
-                        {tier.items.map((skill) => (
-                          <li
-                            key={skill}
-                            className="tabular-nums-mono rounded-studio-sm border border-hairline bg-recessed/70 px-2 py-0.5 text-xs text-ink-secondary"
-                          >
-                            {skill}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
+          <div className="cap-matrix-bar">
+            <h3 className="cap-matrix-heading tabular-nums-mono">
+              {copy.skillMatrixHeading}
+            </h3>
+
+            <button
+              type="button"
+              className="cap-inventory-toggle tabular-nums-mono"
+              aria-expanded={inventoryOpen}
+              aria-controls={inventoryId}
+              onClick={() => setInventoryOpen((prev) => !prev)}
+            >
+              <span>
+                {inventoryOpen ? copy.hideInventoryBtn : copy.showInventoryBtn}
+              </span>
+              {inventoryOpen ? (
+                <ChevronUp size={15} aria-hidden="true" />
+              ) : (
+                <ChevronDown size={15} aria-hidden="true" />
+              )}
+            </button>
           </div>
+
+          {inventoryOpen && (
+            <div
+              id={inventoryId}
+              className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+            >
+              {skillCategories.map((category) => (
+                <div
+                  key={category.id}
+                  className="rounded-studio-md border border-hairline bg-sheet p-5"
+                >
+                  <h4 className="flex items-baseline justify-between gap-2 text-base font-semibold text-ink-primary">
+                    <span>{category.title}</span>
+                    <span className="tabular-nums-mono text-xs text-ink-muted">
+                      {String(category.order).padStart(2, "0")}
+                    </span>
+                  </h4>
+                  <div className="mt-3.5 space-y-3">
+                    {category.tiers.map((tier) => (
+                      <div key={tier.level}>
+                        <p className="tabular-nums-mono text-[11px] font-medium uppercase tracking-[0.04em] text-ink-muted">
+                          {tier.label}
+                        </p>
+                        <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                          {tier.items.map((skill) => (
+                            <li
+                              key={skill}
+                              className="tabular-nums-mono rounded-studio-sm border border-hairline bg-recessed/70 px-2 py-0.5 text-xs text-ink-secondary"
+                            >
+                              {skill}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </RevealSection>

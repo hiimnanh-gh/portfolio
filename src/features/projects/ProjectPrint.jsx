@@ -337,7 +337,7 @@ function ArchiveSchematic({ variant }) {
     <g>
       <path
         d="M92 160 H508"
-        stroke="#ff6825"
+        stroke="#35e5f5"
         strokeOpacity="0.45"
         strokeWidth="2"
         strokeDasharray="6 5"
@@ -351,16 +351,16 @@ function ArchiveSchematic({ variant }) {
               width="86"
               height="88"
               rx="8"
-              fill={isAccent ? "#142f40" : "#0d1f2b"}
-              stroke={isAccent ? "#ff6825" : "#6c93ab"}
+              fill={isAccent ? "#102838" : "#0c1b26"}
+              stroke={isAccent ? "#35e5f5" : "#4b6f86"}
               strokeWidth="1.8"
             />
-            <circle cx="43" cy="30" r="9" fill={isAccent ? "#ff6825" : "#254a61"} />
+            <circle cx="43" cy="30" r="8.5" fill={i === 1 ? "#ff3564" : isAccent ? "#35e5f5" : "#254a61"} />
             <text
               x="43"
               y="66"
               textAnchor="middle"
-              fill="#fff4db"
+              fill="#f1f5fa"
               fontSize="11"
               fontWeight="600"
               fontFamily="JetBrains Mono, ui-monospace, monospace"

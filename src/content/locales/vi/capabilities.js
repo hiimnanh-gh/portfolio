@@ -2,8 +2,14 @@ export const capabilities = {
   kicker: "Năng lực kỹ thuật · Tương tác 3D",
   heading: "Năng lực",
   lead: "Tập trung vào phát triển Full-stack thiên về Frontend cùng nền tảng Backend/Cơ sở dữ liệu, song hành với giảng dạy công nghệ và hành trình tìm hiểu Hệ nhúng, IoT & Robotics.",
-  skillMatrixHeading: "Danh mục kỹ năng theo mức độ thực hành",
+  skillMatrixHeading: "Danh mục 6 nhóm công nghệ theo mức độ thực hành",
+  showInventoryBtn: "Xem toàn bộ 6 nhóm công nghệ",
+  hideInventoryBtn: "Thu gọn danh mục",
   disciplineGroupAria: "Nhóm lĩnh vực chuyên môn",
+  context: {
+    highlightedPrefix: "Đang chọn công nghệ",
+    selectHint: "Chọn một công nghệ phía trên để làm nổi bật",
+  },
   sculpture: {
     figureLabels: [
       "FIG. 01 / FRONTEND & GIAO DIỆN 3D",

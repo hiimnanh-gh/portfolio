@@ -3,7 +3,12 @@
  * Scoped strictly to #capabilities. Zero edits required in studio.css.
  * ============================================================================ */
 
-/* --- 1. CINEMATIC HEADING (ScanText on Warm Drafting Vellum #F4F1EA) --- */
+/* --- 1. CINEMATIC HEADING (V2 Cyan/Rose Aligned) --- */
+#capabilities {
+  --orange: var(--color-brand);
+  --accent-signal: var(--color-link);
+}
+
 #capabilities .cap-heading-block {
   margin-bottom: clamp(28px, 3.6vw, 52px);
 }
@@ -74,9 +79,9 @@
   position: relative;
   margin: 0;
   padding-left: 16px;
-  border-left: 2px solid rgba(255, 104, 37, 0.58);
+  border-left: 2px solid color-mix(in srgb, var(--color-link) 62%, transparent);
   max-width: 52em;
-  font-size: clamp(16px, 1.48vw, 23px);
+  font-size: clamp(16px, 1.48vw, 21px);
   line-height: 1.62;
   color: var(--ink-secondary);
 }
@@ -762,11 +767,126 @@
   transform: scale(1.45);
 }
 
-/* --- 5B. SKILLS CATALOGUE SUBSECTION --- */
+/* --- 5B. CONTEXTUAL SKILL READOUT & PROGRESSIVE INVENTORY --- */
+#capabilities .cap-scope-wrap {
+  display: grid;
+  gap: 1.5rem;
+}
+
+#capabilities .cap-context-strip {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.05rem 1.2rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  border-left: 2.5px solid var(--color-link);
+  background: var(--color-surface);
+}
+
+#capabilities .cap-context-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+#capabilities .cap-context-kicker {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-link);
+}
+
+#capabilities .cap-context-active-tech,
+#capabilities .cap-context-hint {
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+}
+
+#capabilities .cap-context-active-tech strong {
+  color: var(--color-brand);
+  font-weight: 600;
+}
+
+#capabilities .cap-context-tiers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.85rem 1.5rem;
+}
+
+#capabilities .cap-context-cat {
+  display: grid;
+  gap: 0.35rem;
+}
+
+#capabilities .cap-context-cat-title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+#capabilities .cap-context-tier-rows {
+  display: grid;
+  gap: 0.25rem;
+}
+
+#capabilities .cap-context-tier-row {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+#capabilities .cap-context-tier-label {
+  font-size: 0.73rem;
+  color: var(--color-text-muted);
+  margin-right: 0.4rem;
+}
+
 #capabilities .cap-matrix-block {
-  margin-top: clamp(40px, 5vw, 60px);
+  margin-top: clamp(30px, 4vw, 48px);
   border-top: 1px solid var(--border-hairline);
-  padding-top: clamp(28px, 3.6vw, 44px);
+  padding-top: clamp(22px, 3vw, 34px);
+}
+
+#capabilities .cap-matrix-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+}
+
+#capabilities .cap-inventory-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#capabilities .cap-inventory-toggle:is(:hover, :focus-visible),
+#capabilities .cap-inventory-toggle[aria-expanded="true"] {
+  border-color: var(--color-link);
+  color: var(--color-link);
+  background: color-mix(in srgb, var(--color-link) 10%, var(--color-surface));
+}
+
+#capabilities .cap-inventory-toggle:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
 }
 
 #capabilities .cap-matrix-heading {

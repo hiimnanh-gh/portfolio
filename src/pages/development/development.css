@@ -1,0 +1,125 @@
+/* ============================================================================
+ * Batch V2.22 — Development Page Composition & Ending CTA
+ * ============================================================================ */
+
+.dev-page {
+  padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.dev-ending {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: end;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  padding-top: clamp(3rem, 6vw, 5.25rem);
+}
+
+.dev-ending-lead {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.dev-ending-kicker {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-link);
+}
+
+.dev-ending-title {
+  margin: 0;
+  font: italic 500 clamp(1.9rem, 3.8vw, 3.5rem) / 1.14 var(--font-serif);
+  letter-spacing: -0.025em;
+  max-width: 18ch;
+  color: var(--color-text);
+}
+
+.dev-ending-aside {
+  display: grid;
+  gap: 1.3rem;
+}
+
+.dev-ending-body {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(0.95rem, 1.05vw, 1.04rem);
+  line-height: 1.62;
+  color: var(--color-text-secondary);
+}
+
+.dev-ending-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.dev-ending-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0 1.25rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dev-ending-btn--primary {
+  background: var(--color-brand);
+  border: 1px solid var(--color-brand);
+  color: var(--color-bg);
+}
+
+[data-theme="light"] .dev-ending-btn--primary {
+  color: #ffffff;
+}
+
+.dev-ending-btn--primary:is(:hover, :focus-visible) {
+  background: var(--color-link);
+  border-color: var(--color-link);
+  color: #090b10;
+}
+
+.dev-ending-btn--secondary {
+  border: 1px solid var(--color-border-strong);
+  background: transparent;
+  color: var(--color-text);
+}
+
+.dev-ending-btn--secondary:is(:hover, :focus-visible) {
+  border-color: var(--color-link);
+  color: var(--color-link);
+}
+
+.dev-ending-btn:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+@media (max-width: 860px) {
+  .dev-ending {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dev-ending-btn,
+  .dev-ending-btn svg {
+    transition:
+      color 180ms var(--ease-snappy),
+      border-color 180ms var(--ease-snappy),
+      background-color 180ms var(--ease-snappy),
+      transform 220ms var(--ease-enter);
+  }
+
+  .dev-ending-btn--primary:is(:hover, :focus-visible) svg {
+    transform: translateX(3px);
+  }
+}

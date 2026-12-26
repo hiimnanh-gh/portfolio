@@ -1,0 +1,295 @@
+/* ============================================================================
+ * Batch V2.22 — Chapter 04: Interactive Personal Engineering Process
+ * ============================================================================ */
+
+.proc-section {
+  padding-block: clamp(3rem, 6vw, 5.25rem);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.proc-header {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 44rem;
+}
+
+.proc-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.proc-kicker-code {
+  color: var(--color-link);
+  font-weight: 600;
+}
+
+.proc-kicker-rule {
+  width: 1.8rem;
+  height: 1.5px;
+  background: var(--color-brand);
+}
+
+.proc-heading {
+  margin: 0;
+  font: 700 clamp(1.9rem, 3.8vw, 3.3rem) / 1.12 var(--font-sans);
+  letter-spacing: -0.045em;
+  color: var(--color-text);
+}
+
+.proc-subtitle {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.05vw, 1.04rem);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.proc-diagram {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: clamp(2rem, 3.5vw, 2.75rem);
+}
+
+/* Connected Horizontal Node Rail (Desktop) */
+.proc-rail {
+  --proc-progress: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.proc-rail-track {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 19px;
+  height: 2px;
+  background: var(--color-border-strong);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.proc-rail-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-link), var(--color-brand));
+  transform-origin: left center;
+  transform: scaleX(var(--proc-progress));
+}
+
+.proc-node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 74px;
+  padding: 0.4rem 0.5rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  text-align: center;
+  cursor: pointer;
+}
+
+.proc-node-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-border-strong);
+  background: var(--color-bg);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.proc-node-dot i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-border-strong);
+}
+
+.proc-node[data-reached="true"] .proc-node-dot {
+  border-color: var(--color-link);
+}
+
+.proc-node[data-reached="true"] .proc-node-dot i {
+  background: var(--color-link);
+}
+
+.proc-node[data-selected="true"] {
+  border-color: color-mix(in srgb, var(--color-link) 50%, var(--color-border));
+  background: color-mix(in srgb, var(--color-link) 8%, var(--color-surface));
+  color: var(--color-text);
+}
+
+.proc-node[data-selected="true"] .proc-node-dot {
+  border-color: var(--color-brand);
+}
+
+.proc-node[data-selected="true"] .proc-node-dot i {
+  background: var(--color-brand);
+}
+
+.proc-node:hover {
+  color: var(--color-text);
+}
+
+.proc-node:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+.proc-node-meta {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.proc-node-num {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+
+.proc-node[data-selected="true"] .proc-node-num {
+  color: var(--color-link);
+  font-weight: 600;
+}
+
+.proc-node-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Detail Panel */
+.proc-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: start;
+  gap: 1.5rem 2.75rem;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-link);
+  background: var(--color-surface);
+}
+
+.proc-panel-head {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.proc-panel-code {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-link);
+}
+
+.proc-panel-title {
+  margin: 0;
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--color-text);
+}
+
+.proc-panel-desc {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.62;
+  color: var(--color-text-secondary);
+}
+
+.proc-panel-points {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proc-panel-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.proc-panel-points svg {
+  flex: none;
+  margin-top: 0.18rem;
+  color: var(--color-brand);
+}
+
+@media (max-width: 860px) {
+  .proc-rail {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+
+  .proc-rail-track {
+    display: none;
+  }
+
+  .proc-node {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    min-height: 48px;
+    padding: 0.55rem 0.75rem;
+    border-color: var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .proc-node-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  .proc-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .proc-rail-fill {
+    transition: transform 360ms var(--ease-enter);
+  }
+
+  .proc-node,
+  .proc-node-dot,
+  .proc-node-dot i {
+    transition:
+      color 180ms var(--ease-snappy),
+      border-color 180ms var(--ease-snappy),
+      background-color 180ms var(--ease-snappy);
+  }
+
+  .proc-panel {
+    animation: proc-panel-in 260ms var(--ease-enter) both;
+  }
+}
+
+@keyframes proc-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
