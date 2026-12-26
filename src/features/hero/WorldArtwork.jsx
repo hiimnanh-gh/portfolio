@@ -36,18 +36,26 @@ function point(key, t, s) {
   return [radius*cos(2*t), radius*sin(2*t), .42*sin(a) + .13*u];
 }
 
-function sculpture(key, dark, compact) {
+function sculpture(key, compact) {
   const count = compact ? 54 : 82;
   const steps = compact ? 192 : 288;
   const strands = [];
   for (let i = 0; i < count; i++) {
     const s = i / (count - 1);
-    const points = [];
+    const points = new Float32Array((steps + 1) * 3);
     for (let j = 0; j <= steps; j++) {
-      points.push(...point(key, tau*j/steps, s));
+      const [x, y, z] = point(key, tau*j/steps, s);
+      points[3*j] = x;
+      points[3*j + 1] = y;
+      points[3*j + 2] = z;
     }
-    strands.push(new Float32Array(points));
+    strands.push(points);
   }
+  return strands;
+}
+
+function renderer(key, dark, compact, strands) {
+  const count = strands.length;
   const colors = {
     development: dark ? ["#33f3fa","#408dfa","#ff336d"] : ["#007988","#3757c1","#e21c54"],
     robotics: dark ? ["#ffdc77","#ff792f","#ff3358"] : ["#ac5000","#df5815","#ac1839"],
@@ -101,24 +109,35 @@ export default function WorldArtwork({ world, paused }) {
   const reduced = useMotionPreference();
   const { resolvedTheme } = useTheme();
   const phase = useRef(0);
+  // Retain only the current mesh across pause, visibility, theme and size changes.
+  const mesh = useRef(null);
 
   useEffect(() => {
+    if (!isActive) return;
     const canvas = ref.current.querySelector("canvas");
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    let frame, last, render;
+    let frame, last, render, compact;
     let x = 0, y = 0, tx = 0, ty = 0;
     function resize() {
       const width = canvas.clientWidth;
       const size = Math.min(1250, Math.round(width * Math.min(devicePixelRatio, 2)));
-      if (render && canvas.width === size) return;
-      canvas.width = canvas.height = size;
-      render = sculpture(world, resolvedTheme === "dark", width < 450);
+      if (!size) return;
+      const nextCompact = width < 450;
+      if (render && canvas.width === size && compact === nextCompact) return;
+      if (canvas.width !== size || canvas.height !== size) canvas.width = canvas.height = size;
+      if (!render || compact !== nextCompact) {
+        compact = nextCompact;
+        if (mesh.current?.world !== world || mesh.current.compact !== compact) {
+          mesh.current = { world, compact, strands: sculpture(world, compact) };
+        }
+        render = renderer(world, resolvedTheme === "dark", compact, mesh.current.strands);
+      }
       render(ctx, size, phase.current, x, y);
     }
     function tick(now) {
-      if (!last || now - last >= 32) {
-        phase.current += Math.min(64, now - (last ?? now)) * .00068;
+      if (render && now - last >= 32) {
+        phase.current += Math.min(64, now - last) * .00068;
         last = now;
         x += (tx - x) * .12;
         y += (ty - y) * .12;
@@ -135,7 +154,8 @@ export default function WorldArtwork({ world, paused }) {
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
-    if (isActive && !paused && !reduced) {
+    if (!paused && !reduced) {
+      last = performance.now();
       frame = requestAnimationFrame(tick);
       canvas.addEventListener("pointermove",move);
       canvas.addEventListener("pointerleave",reset);

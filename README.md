@@ -36,6 +36,8 @@ npm run validate:content  # Validate canonical bilingual content & local assets
 npm run lint              # Run ESLint across the repository
 npm run build             # Build production bundle to dist/
 npm run preview           # Preview the production bundle locally
+# Open /?vitals=1 on the preview server for local console diagnostics.
+# LCP and CLS are provisional. Event timings describe individual interactions, not field INP.
 ```
 
 ---

@@ -9,6 +9,7 @@ import HeroAtmosphere from "./HeroAtmosphere";
 import HeroCalibration from "./HeroCalibration";
 import { ROUTES } from "@/shared/routes/routePaths";
 import { getInitialHeroPhase, useHeroEntrance } from "./useHeroEntrance";
+import "./legacy-cover.css";
 import "./hero-cinematic.css";
 
 // On-demand edge pass on the local photograph supplies both the inspection lens

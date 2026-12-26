@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import SkillScope from "./SkillScope";
-import EducationSection from "@/features/education-timeline/EducationSection";
 import RevealSection from "@/shared/motion/RevealSection";
 import ScanText from "@/shared/motion/ScanText";
 import {
   getCapabilityDisciplinesView,
-  getCertificationsView,
-  getEducationView,
-  getExperienceView,
   getSkillCategoriesView,
 } from "@/content";
 import "./capabilities.css";
@@ -22,11 +18,10 @@ function splitHeading(text) {
 export default function TechMatrixSection({
   lang,
   copy,
-  includeEducation = true,
 }) {
   const headerRef = useRef(null);
   const [revealed, setRevealed] = useState(() => {
-    if (typeof window === "undefined") return true;
+    if (typeof IntersectionObserver !== "function") return true;
     return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   });
 
@@ -34,17 +29,6 @@ export default function TechMatrixSection({
     if (revealed) return undefined;
     const node = headerRef.current;
     if (!node) return undefined;
-
-    function checkNear() {
-      const rect = node.getBoundingClientRect();
-      if (rect.top <= window.innerHeight + 120 && rect.bottom >= -120) {
-        setRevealed(true);
-        return true;
-      }
-      return false;
-    }
-
-    if (checkNear()) return undefined;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -57,24 +41,11 @@ export default function TechMatrixSection({
     );
     observer.observe(node);
 
-    function onScroll() {
-      if (checkNear()) {
-        window.removeEventListener("scroll", onScroll);
-        observer.disconnect();
-      }
-    }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", onScroll);
-    };
+    return () => observer.disconnect();
   }, [revealed]);
 
   const disciplines = getCapabilityDisciplinesView(lang);
   const skillCategories = getSkillCategoriesView(lang);
-  const experiences = getExperienceView(lang);
-  const education = getEducationView(lang);
-  const certifications = getCertificationsView(lang);
   const [groupA, groupB] = splitHeading(copy.heading);
 
   return (
@@ -156,16 +127,6 @@ export default function TechMatrixSection({
           </div>
         </div>
       </div>
-
-      {/* Experience, Education & Credentials Archive (mounted on /about in multipage mode) */}
-      {includeEducation && (
-        <EducationSection
-          experiences={experiences}
-          education={education}
-          certifications={certifications}
-          copy={copy.archive}
-        />
-      )}
     </RevealSection>
   );
 }

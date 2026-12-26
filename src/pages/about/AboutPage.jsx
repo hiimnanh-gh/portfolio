@@ -3,14 +3,17 @@ import { ArrowUpRight, Plus } from "lucide-react";
 import { AVAILABILITY, getCertificationsView, getCreativeView, getEducationView, getExperienceView } from "@/content";
 import { useLanguage } from "@/shared/contexts/languageContext";
 import { ROUTES } from "@/app/routes/routePaths";
-import EducationSection from "@/features/education-timeline/EducationSection";
+import { lazy, Suspense, useState } from "react";
 import HanoiPostcard from "@/features/personal-journey/HanoiPostcard";
 import Journey from "@/features/personal-journey/Journey";
 import "./about.css";
 
+const EducationSection = lazy(() => import("@/features/education-timeline/EducationSection"));
+
 export default function AboutPage() {
   const { lang, locale, profile } = useLanguage();
   const copy = locale.pages.about;
+  const [archiveLoaded, setArchiveLoaded] = useState(false);
   const creative = getCreativeView(lang);
   const { leadership } = creative;
 
@@ -30,10 +33,16 @@ export default function AboutPage() {
         <HanoiPostcard city={profile.city} copy={copy.postcard} />
       </div>
       <Journey copy={copy.journey} creative={creative} lang={lang} />
-      <details className="person-archive">
+      <details className="person-archive" onToggle={event => {
+        if (event.currentTarget.open) setArchiveLoaded(true);
+      }}>
         <summary>{locale.capabilities.archive.kicker}<Plus aria-hidden="true" /></summary>
-        <EducationSection experiences={getExperienceView(lang)} education={getEducationView(lang)}
-          certifications={getCertificationsView(lang)} copy={locale.capabilities.archive} />
+        {archiveLoaded && (
+          <Suspense fallback={<p role="status">{locale.common.loadingPage}</p>}>
+            <EducationSection experiences={getExperienceView(lang)} education={getEducationView(lang)}
+              certifications={getCertificationsView(lang)} copy={locale.capabilities.archive} />
+          </Suspense>
+        )}
       </details>
       <section className="person-section" aria-labelledby="about-leadership-heading">
         <div>

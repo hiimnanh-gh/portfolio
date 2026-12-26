@@ -41,7 +41,6 @@ export default function DevelopmentPage() {
       <TechMatrixSection
         lang={lang}
         copy={locale.capabilities}
-        includeEducation={false}
       />
     </div>
   );

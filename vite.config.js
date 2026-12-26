@@ -49,8 +49,26 @@ function excludePendingPdfAssets() {
   };
 }
 
+// Local diagnostics use the actual production assets, without shipping a tracker.
+function previewVitals() {
+  return {
+    name: "preview-vitals",
+    configurePreviewServer(server) {
+      const { root, build } = server.config;
+      server.middlewares.use((req, res, next) => {
+        if (req.method !== "GET" || req.url !== "/?vitals=1") return next();
+        const html = fs.readFileSync(path.resolve(root, build.outDir, "index.html"), "utf8");
+        const probe = fs.readFileSync(path.resolve(root, "scripts/preview-vitals.js"), "utf8");
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        res.setHeader("Cache-Control", "no-store");
+        res.end(html.replace("</head>", () => "<script>" + probe + "</script></head>"));
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), excludePendingPdfAssets()],
+  plugins: [react(), excludePendingPdfAssets(), previewVitals()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

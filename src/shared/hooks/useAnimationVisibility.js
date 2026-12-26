@@ -8,16 +8,16 @@ export function useAnimationVisibility(
   ref,
   { threshold = 0, rootMargin = "0px" } = {}
 ) {
-  const [inViewport, setInViewport] = useState(false);
+  const [inViewport, setInViewport] = useState(() => typeof IntersectionObserver !== "function");
   const [tabVisible, setTabVisible] = useState(
     () => typeof document === "undefined" || !document.hidden
   );
 
   useEffect(() => {
     const node = ref.current;
-    if (!node || typeof IntersectionObserver !== "function") return undefined;
+    if (!node) return undefined;
 
-    const io = new IntersectionObserver(
+    const io = typeof IntersectionObserver === "function" && new IntersectionObserver(
       ([entry]) => {
         setInViewport(Boolean(entry?.isIntersecting));
       },
@@ -28,10 +28,10 @@ export function useAnimationVisibility(
       setTabVisible(!document.hidden);
     };
 
-    io.observe(node);
+    if (io) io.observe(node);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      io.disconnect();
+      if (io) io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [ref, threshold, rootMargin]);
