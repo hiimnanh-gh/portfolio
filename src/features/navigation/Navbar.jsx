@@ -11,6 +11,7 @@ import { useNavigationMenu } from "./hooks/useNavigationMenu";
 import DesktopNavigation from "./components/DesktopNavigation";
 import ExploreMenu from "./components/ExploreMenu";
 import MobileNavigation from "./components/MobileNavigation";
+import SoundSwitch from "./components/SoundSwitch";
 import LanguageSwitch from "./components/LanguageSwitch";
 import ReadingProgress from "./components/ReadingProgress";
 import "./styles/navigation.css";
@@ -117,6 +118,7 @@ export default function Navbar() {
 
           <div className="nav-tools">
             <LanguageSwitch />
+            <SoundSwitch />
 
             <ThemeSwitch
               variant="menu"

@@ -86,7 +86,7 @@ Context definitions and hooks live in `src/shared/contexts/` so feature modules 
 | --- | --- | --- | --- | --- |
 | `LanguageProvider` | `useLanguage()` | `portfolio_lang` | `"vi"` | Bilingual VI/EN state (`normalizeLang`, `getLocale`, `getProfileView`), updates `<html lang>`, preserves active route and query params |
 | `ThemeProvider` | `useTheme()` | `portfolio_theme` | `"system"` | Tracks `"dark" \| "light" \| "system"`, observes `prefers-color-scheme` with cleanup, sets `<html data-theme>` and `data-theme-preference` |
-| `AudioProvider` | `useAudio()` | `portfolio_audio` | `"false"` | Prepares future sound preference state; disabled by default, zero `AudioContext` creation, zero audio assets or playback |
+| `AudioProvider` | `useAudio()` | `portfolio_audio` | `"false"` | Optional interface cues. Web Audio starts only on a user gesture. The Creative piano has separate controls. |
 | `ToastProvider` | `useToastActions()`, `useCopiedEmail()`, `useToastContext()` | None | `""` | Single global `<Toast />` region, `copyEmail()` helper, timer cleanup, split action/state contexts to prevent app-wide re-renders |
 
 ---
@@ -158,4 +158,7 @@ Context definitions and hooks live in `src/shared/contexts/` so feature modules 
 - Client-side `NotFoundPage` renders a localized 404 interface for unknown extensionless routes, while static SPA hosting serves `/index.html` with HTTP 200; server-side HTTP 404 status or prerendering belongs to a later SEO/deployment batch (V2.18).
 - Document metadata updates dynamically in the browser; per-route static Open Graph tags and prerendering belong to Batch V2.18.
 - `ThemeProvider` exposes infrastructure (`data-theme`, `portfolio_theme`, `useTheme`) without full visual dark/light palette tokens yet (deferred to Batch V2.04/V2.05).
-- `AudioProvider` exposes preference infrastructure (`portfolio_audio`, `useAudio`) without sound playback or toggle UI yet (deferred to Batch V2.15).
+
+## 12. Interface sounds (V2.15)
+
+The navbar waveform toggles short synthesized cues for internal navigation, disclosures and selections. Restoring the preference never plays audio. Hiding the document or muting closes the context. Mark independent instruments with `data-ui-silent` to exclude them.

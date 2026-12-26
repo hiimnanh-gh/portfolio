@@ -1,14 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  AUDIO_STORAGE_KEY,
-  AudioPreferenceContext,
-} from "@/shared/contexts/audioContext";
+import { AUDIO_STORAGE_KEY, AudioPreferenceContext } from "@/shared/contexts/audioContext";
+import { createInterfaceAudio, getInteractionCue } from "@/shared/contexts/interfaceAudio";
 
-/**
- * Audio preference infrastructure prepared for future optional sound design.
- * Audio stays disabled by default, never initializes AudioContext on mount,
- * and never triggers background playback or asset downloads.
- */
 function readInitialAudioPreference() {
   try {
     return window.localStorage.getItem(AUDIO_STORAGE_KEY) === "true";
@@ -19,39 +12,52 @@ function readInitialAudioPreference() {
 
 export default function AudioProvider({ children }) {
   const [soundEnabled, setSoundEnabled] = useState(readInitialAudioPreference);
+  const [failed, setFailed] = useState(false);
+  const [audio] = useState(() => createInterfaceAudio(() => {
+    setFailed(true);
+    setSoundEnabled(false);
+  }));
 
   const enableSound = useCallback(() => {
+    setFailed(false);
     setSoundEnabled(true);
-  }, []);
+    audio.play("enable");
+  }, [audio]);
 
   const disableSound = useCallback(() => {
+    audio.stop();
     setSoundEnabled(false);
-  }, []);
-
-  const toggleSound = useCallback(() => {
-    setSoundEnabled((prev) => !prev);
-  }, []);
+  }, [audio]);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(
-        AUDIO_STORAGE_KEY,
-        soundEnabled ? "true" : "false"
-      );
+      window.localStorage.setItem(AUDIO_STORAGE_KEY, String(soundEnabled));
     } catch {
-      // Ignore storage write restrictions.
+      // Private browsing may restrict storage.
     }
-  }, [soundEnabled]);
+    if (!soundEnabled) return;
 
-  const value = useMemo(
-    () => ({
-      soundEnabled,
-      enableSound,
-      disableSound,
-      toggleSound,
-    }),
-    [soundEnabled, enableSound, disableSound, toggleSound]
-  );
+    function handleClick(event) {
+      const cue = getInteractionCue(event);
+      if (cue) audio.play(cue);
+    }
+    function handleVisibility() {
+      if (document.hidden) audio.stop();
+    }
+
+    document.addEventListener("click", handleClick, true);
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      document.removeEventListener("click", handleClick, true);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      audio.stop();
+    };
+  }, [audio, soundEnabled]);
+
+  const value = useMemo(() => ({
+    soundEnabled, failed, enableSound, disableSound,
+    toggleSound: soundEnabled ? disableSound : enableSound,
+  }), [soundEnabled, failed, enableSound, disableSound]);
 
   return (
     <AudioPreferenceContext.Provider value={value}>

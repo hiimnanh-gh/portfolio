@@ -1,0 +1,39 @@
+.sound-switch {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--navbar-text);
+  border-radius: var(--radius-sm);
+  transition: color var(--duration-fast), background-color var(--duration-fast);
+}
+
+.sound-switch:is(:hover, :focus-visible) {
+  background-color: var(--color-surface-recessed);
+}
+.sound-switch:focus-visible {
+  outline: 2px solid var(--color-focus);
+}
+.sound-switch[aria-pressed="true"] {
+  color: var(--color-brand);
+}
+.sound-switch path {
+  transform-origin: center;
+}
+.sound-switch[aria-pressed="false"] path {
+  transform: scaleY(.24);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sound-switch path {
+    transition: transform 210ms var(--ease-enter);
+  }
+  .sound-switch[aria-pressed="false"]:hover path {
+    transform: scaleY(.45);
+  }
+  .sound-switch[aria-pressed="true"] path {
+    animation: sound-pulse 460ms var(--ease-enter) 2;
+  }
+  @keyframes sound-pulse {
+    50% { transform: scaleY(.32); }
+  }
+}

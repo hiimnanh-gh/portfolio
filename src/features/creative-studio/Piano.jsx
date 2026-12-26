@@ -64,7 +64,7 @@ export default function Piano({ copy }) {
   }
 
   return (
-    <section className="art-piano" aria-label={copy.piano}>
+    <section className="art-piano" data-ui-silent aria-label={copy.piano}>
       <div className="art-display">
         <output>{notes[key]} · {pitch(key).toFixed(2)} Hz</output>
         <button type="button" aria-pressed={sound} onClick={sound ? mute : enable}>
