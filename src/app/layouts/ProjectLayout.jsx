@@ -1,16 +1,18 @@
 import { Link } from "@/shared/motion/MotionLinks";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useLanguage } from "@/shared/contexts/languageContext";
 import {
   ROUTES,
   PROJECT_CATALOGUE_STATE,
-  getProjectPath,
 } from "@/app/routes/routePaths";
+import NextProjectBand from "@/features/case-studies/components/NextProjectBand";
 
 export default function ProjectLayout({
   children,
   prevProject = null,
   nextProject = null,
+  nextIndexLabel = null,
+  totalLabel = null,
   kicker = null,
 }) {
   const { locale } = useLanguage();
@@ -20,7 +22,11 @@ export default function ProjectLayout({
   return (
     <div className="studio-body project-layout">
       <div className="project-layout-bar">
-        <Link to={ROUTES.development} state={PROJECT_CATALOGUE_STATE} className="project-back-link">
+        <Link
+          to={ROUTES.development}
+          state={PROJECT_CATALOGUE_STATE}
+          className="project-back-link"
+        >
           <ArrowLeft size={16} aria-hidden="true" />
           <span>{common.backToProjects}</span>
         </Link>
@@ -35,42 +41,14 @@ export default function ProjectLayout({
       <div className="project-layout-content">{children}</div>
 
       {(prevProject || nextProject) && (
-        <nav
-          className="project-pagination"
-          aria-label={detailCopy.paginationAria}
-        >
-          {prevProject ? (
-            <Link
-              to={getProjectPath(prevProject.slug)}
-              className="project-pagination-card"
-            >
-              <span className="tabular-nums-mono inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.06em] text-ink-muted">
-                <ArrowLeft size={14} aria-hidden="true" />
-                {common.previousProject}
-              </span>
-              <span className="mt-1.5 text-base font-semibold text-ink-primary sm:text-lg">
-                {prevProject.title}
-              </span>
-            </Link>
-          ) : (
-            <div aria-hidden="true" />
-          )}
-
-          {nextProject && (
-            <Link
-              to={getProjectPath(nextProject.slug)}
-              className="project-pagination-card project-pagination-card--next"
-            >
-              <span className="tabular-nums-mono inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.06em] text-ink-muted">
-                {common.nextProject}
-                <ArrowRight size={14} aria-hidden="true" />
-              </span>
-              <span className="mt-1.5 text-base font-semibold text-ink-primary sm:text-lg">
-                {nextProject.title}
-              </span>
-            </Link>
-          )}
-        </nav>
+        <NextProjectBand
+          prevProject={prevProject}
+          nextProject={nextProject}
+          nextIndexLabel={nextIndexLabel}
+          totalLabel={totalLabel}
+          commonCopy={common}
+          paginationAria={detailCopy.paginationAria}
+        />
       )}
     </div>
   );

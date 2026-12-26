@@ -1,21 +1,46 @@
+import { lazy, Suspense, useCallback, useMemo } from "react";
 import { Link } from "@/shared/motion/MotionLinks";
 import { useParams } from "react-router";
-import { ArrowRight, ArrowUpRight, Home, Info, Lock } from "lucide-react";
+import { ArrowRight, Home, Info } from "lucide-react";
 import ProjectLayout from "@/app/layouts/ProjectLayout";
-import ProjectPrint from "@/features/projects/ProjectPrint";
-import LiveDemoEmbed from "@/features/projects/LiveDemoEmbed";
+import CaseStudyHero from "@/features/case-studies/components/CaseStudyHero";
+import CaseStudyReadingNav from "@/features/case-studies/components/CaseStudyReadingNav";
+import CaseStudyArchitecture from "@/features/case-studies/components/CaseStudyArchitecture";
+import CaseStudyTechnology from "@/features/case-studies/components/CaseStudyTechnology";
 import {
   formatTemplate,
   getAllProjects,
   getProjectBySlug,
   localizeProject,
 } from "@/content";
+import { getCaseStudyData } from "@/content/locales/caseStudies";
 import { useLanguage } from "@/shared/contexts/languageContext";
+import { useMotionPreference } from "@/shared/hooks/useMotionPreference";
 import { ROUTES, PROJECT_CATALOGUE_STATE } from "@/app/routes/routePaths";
+import "@/features/case-studies/styles/case-study.css";
+
+/* Lazy-loaded project-specific interactive experiences so each heavy module
+ * ships in its own async chunk and only downloads when its project is visited. */
+const EmsCadExperience = lazy(() =>
+  import("@/features/case-studies/experiences/EmsCadExperience")
+);
+const CinemaExperience = lazy(() =>
+  import("@/features/case-studies/experiences/CinemaExperience")
+);
+const SmartHomeExperience = lazy(() =>
+  import("@/features/case-studies/experiences/SmartHomeExperience")
+);
+const DevToolsExperience = lazy(() =>
+  import("@/features/case-studies/experiences/DevToolsExperience")
+);
+const ArchiveExperience = lazy(() =>
+  import("@/features/case-studies/experiences/ArchiveExperience")
+);
 
 export default function ProjectDetailPage() {
   const { slug } = useParams();
   const { lang, locale } = useLanguage();
+  const reducedMotion = useMotionPreference();
 
   const drawerCopy = locale.development.drawer;
   const liveDemoCopy = locale.development.liveDemo;
@@ -23,6 +48,17 @@ export default function ProjectDetailPage() {
   const detailCopy = locale.pages.projectDetail;
 
   const rawProject = getProjectBySlug(slug);
+
+  const jumpToExperience = useCallback(() => {
+    const target = document.getElementById("cs-experience");
+    if (!target) return;
+    target.scrollIntoView({
+      block: "start",
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  }, [reducedMotion]);
+
+  const allProjects = useMemo(() => getAllProjects(), []);
 
   if (!rawProject) {
     return (
@@ -45,7 +81,11 @@ export default function ProjectDetailPage() {
             </p>
           )}
           <div className="route-feedback-actions">
-            <Link to={ROUTES.development} state={PROJECT_CATALOGUE_STATE} className="btn-primary min-h-[44px]">
+            <Link
+              to={ROUTES.development}
+              state={PROJECT_CATALOGUE_STATE}
+              className="btn-primary min-h-[44px]"
+            >
               <span>{commonCopy.exploreProjects}</span>
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
@@ -59,22 +99,22 @@ export default function ProjectDetailPage() {
     );
   }
 
-  const allProjects = getAllProjects();
   const currentIndex = allProjects.findIndex((item) => item.id === rawProject.id);
+  const totalCount = allProjects.length;
+  const nextIndex = (currentIndex + 1) % totalCount;
   const prevRaw = currentIndex > 0 ? allProjects[currentIndex - 1] : null;
-  const nextRaw =
-    currentIndex >= 0 && currentIndex < allProjects.length - 1
-      ? allProjects[currentIndex + 1]
-      : null;
+  const nextRaw = allProjects[nextIndex];
 
   const project = localizeProject(rawProject, lang);
   const prevProject = prevRaw ? localizeProject(prevRaw, lang) : null;
   const nextProject = nextRaw ? localizeProject(nextRaw, lang) : null;
 
   const indexLabel = String(currentIndex + 1).padStart(2, "0");
-  const githubUrl = project.links?.github ?? null;
-  const demoUrl = project.links?.demo ?? null;
-  const hasExternalLinks = Boolean(githubUrl || demoUrl);
+  const nextIndexLabel = String(nextIndex + 1).padStart(2, "0");
+  const totalLabel = String(totalCount).padStart(2, "0");
+
+  const { ui, story } = getCaseStudyData(project.id, lang);
+  const isFeatured = Boolean(project.featured);
 
   const teamLabel = project.teamSize
     ? project.teamSize > 1
@@ -84,280 +124,356 @@ export default function ProjectDetailPage() {
       : commonCopy.soloDeveloper
     : null;
 
+  const readingSections = isFeatured
+    ? [
+        { id: "cs-context", label: ui.chapters.context },
+        { id: "cs-contribution", label: ui.chapters.contribution },
+        { id: "cs-experience", label: ui.chapters.experience },
+        { id: "cs-architecture", label: ui.chapters.architecture },
+        { id: "cs-decisions", label: ui.chapters.decisions },
+        { id: "cs-technology", label: ui.chapters.technology },
+        { id: "cs-outcomes", label: ui.chapters.outcomes },
+      ]
+    : [
+        { id: "cs-context", label: ui.chapters.context },
+        { id: "cs-experience", label: ui.chapters.experience },
+        { id: "cs-technology", label: ui.chapters.technology },
+        { id: "cs-outcomes", label: ui.chapters.outcomes },
+      ];
+
+  function renderProjectExperience() {
+    if (!story?.experience) return null;
+
+    if (project.id === "ems-cad") {
+      return (
+        <EmsCadExperience
+          key="ems-cad"
+          copy={story.experience}
+          reducedMotion={reducedMotion}
+        />
+      );
+    }
+    if (project.id === "cinema-management") {
+      return (
+        <CinemaExperience
+          key="cinema-management"
+          copy={story.experience}
+          reducedMotion={reducedMotion}
+        />
+      );
+    }
+    if (project.id === "smart-home") {
+      return (
+        <SmartHomeExperience
+          key="smart-home"
+          copy={story.experience}
+          reducedMotion={reducedMotion}
+        />
+      );
+    }
+    if (project.id === "devtools-suite") {
+      return (
+        <DevToolsExperience
+          key="devtools-suite"
+          copy={story.experience}
+          demoUrl={project.links?.demo ?? null}
+          projectTitle={project.title}
+          liveDemoCopy={liveDemoCopy}
+          liveDemoHeading={detailCopy.liveDemoHeading}
+        />
+      );
+    }
+    return (
+      <ArchiveExperience
+        key={project.id}
+        projectId={project.id}
+        copy={story.experience}
+        reducedMotion={reducedMotion}
+      />
+    );
+  }
+
   return (
     <ProjectLayout
-      kicker={`${indexLabel} // ${project.caption.code}`}
+      kicker={`${indexLabel} / ${totalLabel} // ${project.caption.code}`}
       prevProject={prevProject}
       nextProject={nextProject}
+      nextIndexLabel={nextIndexLabel}
+      totalLabel={totalLabel}
     >
-      <article className="space-y-8">
-        {/* Header & Schematic Plate */}
-        <header className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <p className="tabular-nums-mono text-xs font-semibold uppercase tracking-[0.08em] text-signal">
-              {detailCopy.kicker} · {project.categoryLabels.join(" · ")}
-            </p>
-            <h1 className="mt-3 text-3xl font-bold tracking-[-0.035em] text-ink-primary sm:text-5xl">
-              {project.title}
-            </h1>
-            <p className="mt-4 text-base leading-relaxed text-ink-secondary sm:text-lg">
-              {project.summary}
-            </p>
+      <article
+        className="cs-page"
+        data-page-kind="case-study"
+        data-project-id={project.id}
+        data-tier={isFeatured ? "featured" : "archive"}
+      >
+        {/* 00. Cinematic Project Case Study Hero */}
+        <CaseStudyHero
+          project={project}
+          story={story}
+          indexLabel={indexLabel}
+          totalLabel={totalLabel}
+          teamLabel={teamLabel}
+          drawerCopy={drawerCopy}
+          uiCopy={ui}
+          onExploreExperience={story?.experience ? jumpToExperience : null}
+        />
 
-            {/* Key Factual Metadata */}
-            <dl className="mt-6 grid grid-cols-2 gap-3 rounded-studio-md border border-hairline bg-sheet p-4 text-xs sm:grid-cols-4">
-              <div>
-                <dt className="tabular-nums-mono uppercase tracking-[0.04em] text-ink-muted">
-                  {drawerCopy.yearLabel}
-                </dt>
-                <dd className="mt-1 font-semibold text-ink-primary">
-                  {project.year}
-                </dd>
-              </div>
-              <div>
-                <dt className="tabular-nums-mono uppercase tracking-[0.04em] text-ink-muted">
-                  {drawerCopy.roleLabel}
-                </dt>
-                <dd className="mt-1 font-semibold text-ink-primary">
-                  {project.roleLabel}
-                </dd>
-              </div>
-              {teamLabel && (
-                <div>
-                  <dt className="tabular-nums-mono uppercase tracking-[0.04em] text-ink-muted">
-                    {drawerCopy.teamLabel}
-                  </dt>
-                  <dd className="mt-1 font-semibold text-ink-primary">
-                    {teamLabel}
-                  </dd>
-                </div>
-              )}
-              <div>
-                <dt className="tabular-nums-mono uppercase tracking-[0.04em] text-ink-muted">
-                  {drawerCopy.statusLabel}
-                </dt>
-                <dd className="mt-1 font-semibold text-ink-primary">
-                  {project.statusLabel}
-                </dd>
-              </div>
-              <div className="col-span-2 sm:col-span-4 border-t border-hairline/70 pt-3">
-                <dt className="tabular-nums-mono uppercase tracking-[0.04em] text-ink-muted">
-                  {drawerCopy.typeLabel}
-                </dt>
-                <dd className="mt-1 font-medium text-ink-secondary">
-                  {project.typeLabel}
-                </dd>
-              </div>
-            </dl>
-          </div>
+        {/* Contextual Chapter Reading Navigation */}
+        <CaseStudyReadingNav
+          key={`nav-${project.id}`}
+          sections={readingSections}
+          ariaLabel={ui.readingNavAria}
+          reducedMotion={reducedMotion}
+        />
 
-          <div
-            aria-hidden="true"
-            className="overflow-hidden rounded-studio-md border border-strong bg-[#10262b] lg:col-span-5"
-          >
-            <div className="chapter-tag">
-              <span>{project.caption.code}</span>
-              <span>{project.caption.tag}</span>
-            </div>
-            <div className="project-graphic h-[240px] sm:h-[280px]">
-              <ProjectPrint id={project.id} variant={project.visualVariant} />
+        {/* 01. Context & Problem */}
+        <section
+          id="cs-context"
+          aria-labelledby="cs-context-heading"
+          className="cs-block scroll-mt-[calc(var(--header-height)+4.5rem)]"
+        >
+          <div className="cs-block-head">
+            <div>
+              <p className="cs-block-kicker tabular-nums-mono">
+                {isFeatured ? ui.sectionKickers.context : ui.sectionKickers.archiveContext}
+              </p>
+              <h2 id="cs-context-heading" className="cs-block-heading">
+                {ui.headings.context}
+              </h2>
             </div>
           </div>
-        </header>
 
-        {/* Contribution & Engineering Challenge */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {project.contribution && (
-            <section
-              aria-labelledby="detail-contribution-heading"
-              className="rounded-studio-md border border-hairline bg-sheet p-6"
-            >
-              <h2
-                id="detail-contribution-heading"
-                className="text-base font-semibold text-ink-primary"
-              >
-                {drawerCopy.contribution}
-              </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary sm:text-base">
-                {project.contribution}
-              </p>
-            </section>
-          )}
+          <div className="cs-context-grid">
+            <div className="cs-editorial-card">
+              <span className="cs-editorial-label tabular-nums-mono">
+                {ui.labels.problem}
+              </span>
+              <p>{story.context.problem}</p>
+            </div>
+            <div className="cs-editorial-card">
+              <span className="cs-editorial-label tabular-nums-mono">
+                {ui.labels.audience}
+              </span>
+              <p>{story.context.audience}</p>
+            </div>
+            <div className="cs-editorial-card">
+              <span className="cs-editorial-label tabular-nums-mono">
+                {ui.labels.scope}
+              </span>
+              <p>{story.context.scope}</p>
+            </div>
+          </div>
 
-          {project.challenge && (
-            <section
-              aria-labelledby="detail-challenge-heading"
-              className="rounded-studio-md border border-hairline bg-sheet p-6"
-            >
-              <h2
-                id="detail-challenge-heading"
-                className="text-base font-semibold text-ink-primary"
-              >
-                {drawerCopy.challenge}
-              </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary sm:text-base">
-                {project.challenge}
-              </p>
-            </section>
-          )}
-        </div>
-
-        {/* Highlights */}
-        {Array.isArray(project.highlights) && project.highlights.length > 0 && (
-          <section
-            aria-labelledby="detail-highlights-heading"
-            className="rounded-studio-md border border-hairline bg-sheet p-6"
-          >
-            <h2
-              id="detail-highlights-heading"
-              className="text-base font-semibold text-ink-primary"
-            >
-              {drawerCopy.highlights}
-            </h2>
-            <ol className="mt-4 space-y-3">
-              {project.highlights.map((point, idx) => (
-                <li
-                  key={point}
-                  className="flex items-start gap-3 text-sm leading-relaxed text-ink-secondary sm:text-base"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="tabular-nums-mono mt-0.5 shrink-0 text-xs font-semibold text-blueprint"
-                  >
-                    {String(idx + 1).padStart(2, "0")}
+          {/* For Archive projects, include personal contribution concisely right inside Chapter 01 */}
+          {!isFeatured && story.contribution && (
+            <div className="cs-contrib-grid cs-contrib-grid--two">
+              {story.contribution.items.map((item, idx) => (
+                <div key={item.title} className="cs-editorial-card">
+                  <span className="cs-contrib-num tabular-nums-mono">
+                    0{idx + 1}
                   </span>
-                  <span>{point}</span>
-                </li>
+                  <h3>{item.title}</h3>
+                  <p>{item.detail}</p>
+                </div>
               ))}
-            </ol>
-          </section>
-        )}
-
-        {/* Transparent Attribution / Hardware Status Note */}
-        {project.attributionNote && (
-          <section
-            aria-labelledby="detail-attribution-heading"
-            className="rounded-studio-md border border-blueprint/30 bg-recessed/75 p-5"
-          >
-            <h2
-              id="detail-attribution-heading"
-              className="tabular-nums-mono flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.05em] text-blueprint"
-            >
-              <Info size={15} aria-hidden="true" />
-              <span>{drawerCopy.attributionHeading}</span>
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink-secondary sm:text-base">
-              {project.attributionNote}
-            </p>
-          </section>
-        )}
-
-        {/* On-Demand Single-Iframe Live Demo (DevTools Suite only) */}
-        {project.embeddable && demoUrl && (
-          <section aria-labelledby="detail-live-demo-heading">
-            <h2
-              id="detail-live-demo-heading"
-              className="mb-3 text-base font-semibold text-ink-primary"
-            >
-              {detailCopy.liveDemoHeading}
-            </h2>
-            <LiveDemoEmbed
-              key={project.id}
-              url={demoUrl}
-              title={project.title}
-              copy={liveDemoCopy}
-            />
-          </section>
-        )}
-
-        {/* Technologies */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {Array.isArray(project.technologies) && project.technologies.length > 0 && (
-            <section
-              aria-labelledby="detail-stack-heading"
-              className="rounded-studio-md border border-hairline bg-sheet p-6"
-            >
-              <h2
-                id="detail-stack-heading"
-                className="text-sm font-semibold text-ink-primary"
-              >
-                {project.systemTechnologies?.length > 0
-                  ? drawerCopy.personalStack
-                  : drawerCopy.stack}
-              </h2>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {project.technologies.map((tech) => (
-                  <li
-                    key={tech}
-                    className="tabular-nums-mono rounded-studio-sm border border-hairline bg-recessed/70 px-2.5 py-1 text-xs text-ink-primary"
-                  >
-                    {tech}
-                  </li>
-                ))}
-              </ul>
-            </section>
+            </div>
           )}
+        </section>
 
-          {Array.isArray(project.systemTechnologies) &&
-            project.systemTechnologies.length > 0 && (
-              <section
-                aria-labelledby="detail-system-stack-heading"
-                className="rounded-studio-md border border-hairline bg-sheet p-6"
-              >
-                <h2
-                  id="detail-system-stack-heading"
-                  className="text-sm font-semibold text-ink-primary"
-                >
-                  {drawerCopy.systemStack}
+        {/* 02. Personal Role & Contribution (Featured Level 1 dedicated chapter) */}
+        {isFeatured && story.contribution && (
+          <section
+            id="cs-contribution"
+            aria-labelledby="cs-contribution-heading"
+            className="cs-block scroll-mt-[calc(var(--header-height)+4.5rem)]"
+          >
+            <div className="cs-block-head">
+              <div>
+                <p className="cs-block-kicker tabular-nums-mono">
+                  {ui.sectionKickers.contribution}
+                </p>
+                <h2 id="cs-contribution-heading" className="cs-block-heading">
+                  {ui.headings.contribution}
                 </h2>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {project.systemTechnologies.map((tech) => (
-                    <li
-                      key={tech}
-                      className="tabular-nums-mono rounded-studio-sm border border-hairline/80 bg-paper px-2.5 py-1 text-xs text-ink-secondary"
-                    >
-                      {tech}
-                    </li>
+                <p className="cs-block-lead">{story.contribution.intro}</p>
+              </div>
+            </div>
+
+            <div className="cs-contrib-grid">
+              {story.contribution.items.map((item, idx) => (
+                <div key={item.title} className="cs-editorial-card">
+                  <span className="cs-contrib-num tabular-nums-mono">
+                    0{idx + 1}
+                  </span>
+                  <h3>{item.title}</h3>
+                  <p>{item.detail}</p>
+                </div>
+              ))}
+            </div>
+
+            {(story.contribution.disclaimer || project.attributionNote) && (
+              <div className="cs-disclaimer-box" role="note">
+                <Info size={18} aria-hidden="true" />
+                <p>{story.contribution.disclaimer || project.attributionNote}</p>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* 03. Project-Specific Interactive Experience (Lazy-Loaded) */}
+        {story.experience && (
+          <section
+            id="cs-experience"
+            aria-labelledby="cs-experience-heading"
+            className="cs-block scroll-mt-[calc(var(--header-height)+4.5rem)]"
+          >
+            <div className="cs-block-head">
+              <div>
+                <p className="cs-block-kicker tabular-nums-mono">
+                  {isFeatured
+                    ? ui.sectionKickers.experience
+                    : ui.sectionKickers.archiveExperience}
+                </p>
+                <h2 id="cs-experience-heading" className="cs-block-heading">
+                  {story.experienceHeading}
+                </h2>
+                <p className="cs-block-lead">{story.experienceLead}</p>
+              </div>
+            </div>
+
+            <Suspense
+              fallback={
+                <div className="cs-exp-loading tabular-nums-mono" role="status">
+                  {ui.labels.loadingExperience}
+                </div>
+              }
+            >
+              {renderProjectExperience()}
+            </Suspense>
+          </section>
+        )}
+
+        {/* 04. Interactive Technical Architecture Diagram (Featured Level 1) */}
+        {story.architecture && (
+          <CaseStudyArchitecture
+            key={`arch-${project.id}`}
+            sectionId="cs-architecture"
+            kicker={ui.sectionKickers.architecture}
+            heading={story.architecture.heading}
+            diagram={story.architecture}
+            uiCopy={ui}
+            reducedMotion={reducedMotion}
+          />
+        )}
+
+        {/* 05. Engineering Decisions & Trade-offs (Featured Level 1) */}
+        {Array.isArray(story.decisions) && story.decisions.length > 0 && (
+          <section
+            id="cs-decisions"
+            aria-labelledby="cs-decisions-heading"
+            className="cs-block scroll-mt-[calc(var(--header-height)+4.5rem)]"
+          >
+            <div className="cs-block-head">
+              <div>
+                <p className="cs-block-kicker tabular-nums-mono">
+                  {ui.sectionKickers.decisions}
+                </p>
+                <h2 id="cs-decisions-heading" className="cs-block-heading">
+                  {ui.headings.decisions}
+                </h2>
+              </div>
+            </div>
+
+            <div className="cs-decisions-grid" data-count={story.decisions.length}>
+              {story.decisions.map((decision) => (
+                <article key={decision.title} className="cs-decision-card">
+                  <h3>{decision.title}</h3>
+                  <dl className="cs-decision-rows">
+                    <div>
+                      <dt className="tabular-nums-mono">{ui.labels.choice}</dt>
+                      <dd>{decision.choice}</dd>
+                    </div>
+                    <div>
+                      <dt className="tabular-nums-mono">{ui.labels.rationale}</dt>
+                      <dd>{decision.rationale}</dd>
+                    </div>
+                    <div>
+                      <dt className="tabular-nums-mono">{ui.labels.tradeoff}</dt>
+                      <dd>{decision.tradeoff}</dd>
+                    </div>
+                  </dl>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* 06. Purpose-Driven Technology Breakdown */}
+        {Array.isArray(story.techItems) && story.techItems.length > 0 && (
+          <CaseStudyTechnology
+            sectionId="cs-technology"
+            kicker={
+              isFeatured
+                ? ui.sectionKickers.technology
+                : ui.sectionKickers.archiveTech
+            }
+            heading={ui.headings.technology}
+            techItems={story.techItems}
+            systemTechnologies={project.systemTechnologies ?? []}
+            drawerCopy={drawerCopy}
+            uiCopy={ui}
+          />
+        )}
+
+        {/* 07. Outcomes, Honest Limitations & Future Direction */}
+        {story.reflection && (
+          <section
+            id="cs-outcomes"
+            aria-labelledby="cs-outcomes-heading"
+            className="cs-block scroll-mt-[calc(var(--header-height)+4.5rem)]"
+          >
+            <div className="cs-block-head">
+              <div>
+                <p className="cs-block-kicker tabular-nums-mono">
+                  {ui.sectionKickers.outcomes}
+                </p>
+                <h2 id="cs-outcomes-heading" className="cs-block-heading">
+                  {ui.headings.outcomes}
+                </h2>
+              </div>
+            </div>
+
+            <div className="cs-reflection-grid">
+              <div className="cs-reflection-card" data-kind="outcomes">
+                <h3 className="tabular-nums-mono">{ui.labels.outcomes}</h3>
+                <ul>
+                  {story.reflection.outcomes.map((line) => (
+                    <li key={line}>{line}</li>
                   ))}
                 </ul>
-              </section>
-            )}
-        </div>
+              </div>
 
-        {/* Approved External Links */}
-        <div className="border-t border-hairline pt-6">
-          {hasExternalLinks ? (
-            <div className="flex flex-wrap items-center gap-3 text-sm">
-              {demoUrl && (
-                <a
-                  href={demoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary min-h-[44px]"
-                >
-                  <span>{drawerCopy.openDemo}</span>
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              )}
-              {githubUrl && (
-                <a
-                  href={githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-secondary min-h-[44px]"
-                >
-                  <span>{drawerCopy.viewRepo}</span>
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              )}
+              <div className="cs-reflection-card" data-kind="limitations">
+                <h3 className="tabular-nums-mono">{ui.labels.limitations}</h3>
+                <ul>
+                  {story.reflection.limitations.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="cs-reflection-card" data-kind="next">
+                <h3 className="tabular-nums-mono">{ui.labels.nextSteps}</h3>
+                <ul>
+                  {story.reflection.nextSteps.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
-          ) : (
-            <p className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-muted">
-              <Lock size={15} aria-hidden="true" className="mt-1 shrink-0" />
-              <span>{drawerCopy.sourceUnavailableNote}</span>
-            </p>
-          )}
-        </div>
+          </section>
+        )}
       </article>
     </ProjectLayout>
   );
