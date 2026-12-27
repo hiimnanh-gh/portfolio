@@ -1,73 +1,43 @@
-import { useEffect, useRef } from "react";
-import FooterExplorer from "./FooterExplorer";
-import "./footer-explorer.css";
-import { useCopiedEmail, useToastActions } from "@/shared/contexts/toastContext";
-import { Link, NavLink } from "@/shared/motion/MotionLinks";
 import { useLocation } from "react-router";
-import { ArrowUp, ArrowUpRight, Mail, Copy, Check } from "lucide-react";
-import { formatTemplate, getFooterColophon } from "@/content";
+import { ArrowUp, ArrowUpRight, Check, Copy, Mail } from "lucide-react";
+import { Link, NavLink } from "@/shared/motion/MotionLinks";
+import { getFooterColophon } from "@/content";
 import { useLanguage } from "@/shared/contexts/languageContext";
+import { useCopiedEmail, useToastActions } from "@/shared/contexts/toastContext";
 import BrandLogo from "@/shared/brand/BrandLogo";
 import ThemeSwitch from "@/shared/ui/ThemeSwitch/ThemeSwitch";
+import LanguageSwitch from "@/features/navigation/components/LanguageSwitch";
+import SoundSwitch from "@/features/navigation/components/SoundSwitch";
+import HanoiClock from "@/features/footer/HanoiClock";
+import FooterWordmark from "@/features/footer/FooterWordmark";
+import { getFooterCopy, resolveFooterAccent } from "@/features/footer/footerAccent";
 import { FOOTER_NAV_ITEMS } from "@/shared/routes/navigation";
-import { ROUTES } from "@/shared/routes/routePaths";
-
-function FooterLocalClock({ timezone }) {
-  const timeRef = useRef(null);
-
-  useEffect(() => {
-    const formatter = new Intl.DateTimeFormat("en-GB", {
-      timeZone: timezone,
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-
-    let timer = null;
-    const update = () => {
-      if (timeRef.current) {
-        timeRef.current.textContent = formatter.format(new Date());
-      }
-    };
-
-    const sync = () => {
-      if (timer !== null) {
-        clearInterval(timer);
-        timer = null;
-      }
-      if (document.hidden) return;
-      update();
-      timer = window.setInterval(update, 30000);
-    };
-
-    sync();
-    document.addEventListener("visibilitychange", sync);
-    return () => {
-      if (timer !== null) clearInterval(timer);
-      document.removeEventListener("visibilitychange", sync);
-    };
-  }, [timezone]);
-
-  return <time ref={timeRef} className="site-footer-clock tabular-nums-mono" />;
-}
+import { PROJECT_CATALOGUE_STATE, ROUTES } from "@/shared/routes/routePaths";
+import FooterExplorer from "./FooterExplorer";
+import "./footer-explorer.css";
 
 export default function SiteFooter() {
   const { lang, locale, profile } = useLanguage();
   const { pathname } = useLocation();
   const { copyEmail } = useToastActions();
   const copied = useCopiedEmail();
+
   const [user, domain] = profile.contact.email.split("@");
   const nav = locale.navigation;
   const colophon = getFooterColophon(lang);
-  const copyright = formatTemplate(nav.footer.copyrightTemplate, {
-    name: profile.fullName,
-  });
+  const fCopy = getFooterCopy(lang);
+  const accent = resolveFooterAccent(pathname);
+  const isContactRoute = pathname === ROUTES.contact;
+  const currentYear = new Date().getFullYear();
 
   function handleBackToTop() {
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById("main-content")?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    window.scrollTo({ top: 0, left: 0, behavior: reduced ? "auto" : "smooth" });
+    requestAnimationFrame(() => {
+      document.getElementById("main-content")?.focus({ preventScroll: true });
+    });
   }
 
   function handleFooterBrandClick(event) {
@@ -85,9 +55,53 @@ export default function SiteFooter() {
   }
 
   return (
-    <footer className="site-footer" aria-label={nav.footerNavAria}>
+    <footer
+      className="site-footer"
+      data-footer-accent={accent}
+      aria-label={nav.footerNavAria}
+    >
+      {/* Discipline-accent arrival horizon divider */}
+      <div className="site-footer-horizon" aria-hidden="true" />
+
       <div className="site-footer-inner">
+        {/* Contextual Closing CTA (never creates a Contact -> Contact loop) */}
+        <section className="ft-closing-band" aria-labelledby="footer-closing-heading">
+          <div className="ft-closing-copy">
+            <p className="ft-closing-kicker tabular-nums-mono">
+              {isContactRoute ? fCopy.contactClosingKicker : fCopy.closingKicker}
+            </p>
+            <h2 id="footer-closing-heading" className="ft-closing-title">
+              {isContactRoute ? fCopy.contactClosingTitle : fCopy.closingTitle}
+            </h2>
+            <p className="ft-closing-lead">
+              {isContactRoute ? fCopy.contactClosingLead : fCopy.closingLead}
+            </p>
+          </div>
+
+          <div className="ft-closing-action">
+            {isContactRoute ? (
+              <Link
+                to={ROUTES.development}
+                state={PROJECT_CATALOGUE_STATE}
+                vtWorld="development"
+                className="ft-cta-btn ft-cta-btn--secondary"
+              >
+                <span>{fCopy.contactAltCta}</span>
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+            ) : (
+              <Link to={ROUTES.contact} className="ft-cta-btn ft-cta-btn--primary">
+                <span>{fCopy.closingCta}</span>
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+            )}
+          </div>
+        </section>
+
+        {/* Cross-World Next Discipline Switcher */}
         <FooterExplorer key={pathname} pathname={pathname} nav={nav} copy={locale.contact} />
+
+        {/* Core 3-Column Navigation, Identity & Contact Grid */}
         <div className="site-footer-top">
           <div className="site-footer-brand">
             <Link
@@ -96,16 +110,13 @@ export default function SiteFooter() {
               aria-label={nav.brandHomeAria}
               onClick={handleFooterBrandClick}
             >
-              <BrandLogo
-                variant="footer"
-                name={profile.displayName}
-              />
+              <BrandLogo variant="footer" name={profile.displayName} />
             </Link>
             <p className="site-footer-role">{profile.combinedTitle}</p>
             <p className="site-footer-colophon tabular-nums-mono">
               <span>{colophon}</span>
               <span aria-hidden="true"> · </span>
-              <FooterLocalClock timezone={profile.timezone} />
+              <HanoiClock lang={lang} className="site-footer-clock" />
             </p>
           </div>
 
@@ -137,12 +148,18 @@ export default function SiteFooter() {
               <li className="footer-email">
                 <a href={profile.contact.emailHref} className="site-footer-link">
                   <Mail size={14} aria-hidden="true" />
-                  <span>{user}@<wbr />{domain}</span>
+                  <span>
+                    {user}@<wbr />
+                    {domain}
+                  </span>
                 </a>
-                <button type="button" onClick={copyEmail}
+                <button
+                  type="button"
+                  onClick={copyEmail}
                   aria-label={copied ? locale.contact.copiedLabel : locale.contact.copyEmailLabel}
-                  title={copied ? locale.contact.copiedLabel : locale.contact.copyEmailLabel}>
-                  {copied ? <Check size={16} /> : <Copy size={16} />}
+                  title={copied ? locale.contact.copiedLabel : locale.contact.copyEmailLabel}
+                >
+                  {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
                 </button>
               </li>
               {profile.socialLinks.map((channel) => (
@@ -158,9 +175,7 @@ export default function SiteFooter() {
                         ? `${channel.label}: ${channel.displayValue}`
                         : channel.label}
                     </span>
-                    {channel.external && (
-                      <ArrowUpRight size={13} aria-hidden="true" />
-                    )}
+                    {channel.external && <ArrowUpRight size={13} aria-hidden="true" />}
                   </a>
                 </li>
               ))}
@@ -168,12 +183,25 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        <div className="site-footer-bottom">
-          <p className="site-footer-copyright tabular-nums-mono">
-            {copyright}
-          </p>
+        {/* Signature Interactive Typography Wordmark */}
+        <FooterWordmark hint={fCopy.wordmarkHint} />
 
-          <div className="site-footer-bottom-controls">
+        {/* Bottom Legal, Synchronized Global Preferences & Back-to-Top */}
+        <div className="site-footer-bottom">
+          <div className="site-footer-legal">
+            <p className="site-footer-copyright tabular-nums-mono">
+              © {currentYear} {profile.fullName}
+            </p>
+            <p className="site-footer-credit">{fCopy.designedBy}</p>
+          </div>
+
+          <div
+            className="site-footer-bottom-controls"
+            role="group"
+            aria-label={fCopy.prefsAria}
+          >
+            <LanguageSwitch compact />
+            <SoundSwitch />
             <ThemeSwitch variant="segmented" />
 
             <button
@@ -182,7 +210,7 @@ export default function SiteFooter() {
               className="site-footer-top-btn tabular-nums-mono"
             >
               <ArrowUp size={15} aria-hidden="true" />
-              <span>{nav.backToTop}</span>
+              <span>{fCopy.backToTop}</span>
             </button>
           </div>
         </div>

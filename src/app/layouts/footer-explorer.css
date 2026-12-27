@@ -2,14 +2,14 @@
   display: grid;
   grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr);
   align-items: center;
-  gap: 1.2rem;
+  gap: 1.1rem;
   border-bottom: 1px solid var(--footer-border);
-  padding-bottom: 2rem;
-  margin-bottom: 2.5rem;
+  padding-bottom: 1.45rem;
+  margin-bottom: 1.75rem;
 }
 .footer-switch p {
-  margin-bottom: .8rem;
-  font: 500 .78rem/1.5 var(--font-mono);
+  margin-bottom: .65rem;
+  font: 500 .76rem/1.5 var(--font-mono);
   text-transform: uppercase;
   letter-spacing: .08em;
   color: var(--footer-text-muted);
@@ -26,20 +26,21 @@
   color: var(--footer-text);
 }
 .footer-switch button:hover, .footer-email button:hover {
-  color: #121416;
-  background: #ff91ae;
+  color: var(--ft-accent-on, #121416);
+  background: var(--ft-accent, #ff91ae);
+  border-color: var(--ft-accent, #ff91ae);
 }
 .footer-destination {
   --world: #ff92b0;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: clamp(.8rem, 2vw, 2rem);
+  gap: clamp(.8rem, 2vw, 1.8rem);
   color: var(--footer-text);
-  font-size: clamp(2rem, 3.7vw, 4.5rem);
+  font-size: clamp(1.75rem, 3.1vw, 3.55rem);
   font-weight: 600;
   line-height: 1.18;
-  letter-spacing: -.055em;
+  letter-spacing: -.05em;
   overflow-wrap: anywhere;
 }
 .footer-destination[data-world="development"] { --world: #8fdcff; }
@@ -50,7 +51,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  width: clamp(3.75rem, 6vw, 7rem);
+  width: clamp(3.3rem, 5vw, 5.2rem);
   aspect-ratio: 1;
   color: var(--world);
   background: color-mix(in srgb,var(--world) 11%,transparent);
@@ -58,7 +59,10 @@
 .footer-destination:is(:hover,:focus-visible), .footer-destination > svg { color: var(--world); }
 .footer-email a { min-width: 0; overflow-wrap: anywhere; }
 .footer-email svg { flex: none; }
-.site-footer-link[aria-current="page"] { color: #ff91ae; }
+.site-footer-link[aria-current="page"] {
+  color: var(--ft-accent, #ff91ae);
+  font-weight: 600;
+}
 @media (max-width: 960px) {
   .footer-explore { grid-template-columns: minmax(0,1fr); }
   .footer-switch { display: flex; align-items: center; justify-content: space-between; }

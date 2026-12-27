@@ -152,24 +152,141 @@
   gap: var(--control-gap);
 }
 
-/* --- SHARED LIGHTWEIGHT SITE FOOTER --- */
+/* --- SHARED INTERACTIVE SITE FOOTER (V2.29) --- */
 .site-footer {
+  --ft-accent: rgb(var(--raw-rose-dark-rgb));
+  --ft-accent-on: #140910;
+  --wm-x: 50%;
+  --wm-y: 50%;
+  --wm-on: 0;
+  position: relative;
   background: var(--footer-background);
   color: var(--footer-text);
   border-top: 1px solid var(--footer-border);
 }
 
+.site-footer[data-footer-accent="development"] {
+  --ft-accent: #35e5f5;
+  --ft-accent-on: #091318;
+}
+.site-footer[data-footer-accent="robotics"] {
+  --ft-accent: #ff8a4c;
+  --ft-accent-on: #160c07;
+}
+.site-footer[data-footer-accent="embedded"] {
+  --ft-accent: #34d399;
+  --ft-accent-on: #071510;
+}
+.site-footer[data-footer-accent="teaching"] {
+  --ft-accent: #8e98ff;
+  --ft-accent-on: #0d0e1c;
+}
+.site-footer[data-footer-accent="creative"] {
+  --ft-accent: rgb(var(--raw-rose-dark-rgb));
+  --ft-accent-on: #150810;
+}
+
+.site-footer-horizon {
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--ft-accent) 70%, transparent) 30%,
+    var(--ft-accent) 50%,
+    color-mix(in srgb, var(--ft-accent) 70%, transparent) 70%,
+    transparent 100%
+  );
+  opacity: 0.78;
+}
+
 .site-footer-inner {
   width: min(100% - var(--page-gutter) * 2, var(--container-max));
   margin: 0 auto;
-  padding: clamp(40px, 5vw, 64px) 0 28px;
+  padding: clamp(28px, 4vw, 46px) 0 24px;
+}
+
+/* Contextual Closing CTA Band */
+.ft-closing-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.1rem 2rem;
+  padding-bottom: clamp(1.35rem, 2.4vw, 1.9rem);
+  margin-bottom: clamp(1.35rem, 2.4vw, 1.8rem);
+  border-bottom: 1px solid var(--footer-border);
+}
+
+.ft-closing-copy {
+  max-width: 58ch;
+}
+
+.ft-closing-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ft-accent);
+}
+
+.ft-closing-title {
+  margin: 0.45rem 0 0.55rem;
+  font-size: clamp(1.85rem, 3.6vw, 3.2rem);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  color: var(--footer-text);
+}
+
+.ft-closing-lead {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: var(--footer-text-muted);
+}
+
+.ft-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.65rem 1.35rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.94rem;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ft-cta-btn--primary {
+  background: var(--ft-accent);
+  color: var(--ft-accent-on);
+  border: 1px solid var(--ft-accent);
+}
+
+.ft-cta-btn--primary:hover {
+  filter: brightness(1.07);
+}
+
+.ft-cta-btn--secondary {
+  background: transparent;
+  color: var(--footer-text);
+  border: 1px solid var(--footer-border);
+}
+
+.ft-cta-btn--secondary:hover {
+  border-color: var(--ft-accent);
+  color: var(--ft-accent);
 }
 
 .site-footer-top {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, .9fr) minmax(305px, 1.1fr);
-  gap: 32px 40px;
-  padding-bottom: 32px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr) minmax(290px, 1.1fr);
+  gap: 28px 40px;
+  padding-bottom: 24px;
   border-bottom: 1px solid var(--footer-border);
 }
 
@@ -206,7 +323,7 @@
   font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
-  color: rgb(var(--raw-rose-dark-rgb));
+  color: var(--ft-accent);
 }
 
 .site-footer-links {
@@ -229,6 +346,84 @@
   color: var(--artwork-ivory);
 }
 
+/* Signature Interactive Footer Wordmark (NGUYÊN ANH.) */
+.ft-wordmark-stage {
+  position: relative;
+  padding: clamp(1.35rem, 2.8vw, 2.25rem) 0 clamp(1rem, 2vw, 1.6rem);
+  border-bottom: 1px solid var(--footer-border);
+  overflow: hidden;
+  user-select: none;
+}
+
+.ft-wordmark-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.45rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--footer-text-muted);
+  margin-bottom: 0.45rem;
+}
+
+.ft-wordmark-wrap {
+  position: relative;
+  display: grid;
+  width: 100%;
+}
+
+.ft-wordmark-base,
+.ft-wordmark-scan {
+  grid-area: 1 / 1;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: clamp(2.15rem, 10.4vw, 9.8rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  padding-block: 0.14em 0.08em;
+}
+
+.ft-wordmark-base {
+  color: color-mix(in srgb, var(--footer-text) 16%, transparent);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--footer-text) 34%, transparent);
+}
+
+.ft-wordmark-scan {
+  color: var(--ft-accent);
+  opacity: var(--wm-on, 0);
+  -webkit-mask-image: radial-gradient(
+    circle 180px at var(--wm-x, 50%) var(--wm-y, 50%),
+    #000 0%,
+    rgba(0, 0, 0, 0.72) 48%,
+    transparent 76%
+  );
+  mask-image: radial-gradient(
+    circle 180px at var(--wm-x, 50%) var(--wm-y, 50%),
+    #000 0%,
+    rgba(0, 0, 0, 0.72) 48%,
+    transparent 76%
+  );
+  transition: opacity 220ms ease;
+  pointer-events: none;
+}
+
+.ft-wordmark-dot {
+  color: var(--ft-accent);
+}
+
+/* Polished static signature on touch / reduced-motion devices */
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .ft-wordmark-base {
+    color: color-mix(in srgb, var(--footer-text) 24%, transparent);
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--ft-accent) 44%, transparent);
+  }
+  .ft-wordmark-scan {
+    display: none;
+  }
+}
+
 .site-footer-bottom {
   display: flex;
   flex-wrap: wrap;
@@ -238,14 +433,32 @@
   padding-top: 20px;
 }
 
+.site-footer-legal {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .site-footer-bottom-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 10px 12px;
+}
+
+.site-footer-bottom-controls .lang-switch-btn,
+.site-footer-bottom-controls .sound-switch {
+  color: var(--footer-text);
 }
 
 .site-footer-copyright {
+  margin: 0;
+  color: var(--footer-text);
+  font-size: 12px;
+}
+
+.site-footer-credit {
+  margin: 0;
   color: var(--footer-text-muted);
   font-size: 12px;
 }
@@ -269,8 +482,8 @@
 
 .site-footer-top-btn:hover,
 .site-footer-top-btn:focus-visible {
-  border-color: rgb(var(--raw-rose-dark-rgb));
-  color: rgb(var(--raw-rose-dark-rgb));
+  border-color: var(--ft-accent);
+  color: var(--ft-accent);
 }
 
 /* --- PROJECT LAYOUT --- */

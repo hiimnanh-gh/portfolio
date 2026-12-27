@@ -24,6 +24,13 @@
     .desk-channels,
     .letter-end,
     .letter-topics,
+    .ct-channels,
+    .ct-collab-actions,
+    .pc-topics,
+    .pc-actions,
+    .ab-hero-actions,
+    .ab-closing-actions,
+    .ft-closing-action,
     .footer-switch,
     .footer-email,
     .route-feedback-actions,
@@ -53,6 +60,13 @@
     .desk-channels,
     .letter-end,
     .letter-topics,
+    .ct-channels,
+    .ct-collab-actions,
+    .pc-topics,
+    .pc-actions,
+    .ab-hero-actions,
+    .ab-closing-actions,
+    .ft-closing-action,
     .footer-switch,
     .footer-email,
     .route-feedback-actions,
@@ -82,6 +96,8 @@
     .dev-ending-actions
   ) a svg,
   .site-footer-top-btn svg,
+  .ft-cta-btn svg,
+  .ct-social-link svg,
   .fp-all-link svg,
   .fp-stage-link svg {
     transition: translate var(--motion-duration-normal) var(--motion-ease-enter);
@@ -100,6 +116,8 @@
       .sc-item-actions,
       .dev-ending-actions
     ) a:hover svg:last-child,
+    .ft-cta-btn:hover svg,
+    .ct-social-link:hover .ct-social-top svg,
     .fp-all-link:hover svg,
     .fp-stage-link:hover svg {
       translate: 3px -2px;
