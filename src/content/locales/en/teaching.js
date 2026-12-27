@@ -1,7 +1,7 @@
 export const teaching = {
-  kicker: "02 // Technology Education",
+  kicker: "04 // Technology Education",
   heading: "Teaching & Curriculum Development",
-  lead: "From classroom instruction to curriculum authoring and robotics assistance for students aged 4–18, I focus on hands-on experimentation and testable thinking.",
+  lead: "I teach programming and develop learning materials for students aged 4–18, combining computational thinking with hands-on, visual exploration.",
   ageRangeBadge: "Student ages: 4–18",
   workAreasHeading: "Teaching & curriculum scope",
   statsHeading: "Curriculum development record",

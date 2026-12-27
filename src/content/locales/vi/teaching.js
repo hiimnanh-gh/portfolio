@@ -1,7 +1,7 @@
 export const teaching = {
-  kicker: "02 // Giáo dục công nghệ",
+  kicker: "04 // Giáo dục công nghệ",
   heading: "Giảng dạy & Phát triển chương trình",
-  lead: "Từ đứng lớp trực tiếp đến biên soạn giáo án và hỗ trợ robotics cho học sinh từ 4–18 tuổi, tôi hướng đến cách học trực quan, thực nghiệm và dễ kiểm chứng.",
+  lead: "Tôi giảng dạy lập trình và xây dựng học liệu cho học sinh từ 4–18 tuổi, kết hợp tư duy thuật toán, thực hành và những trải nghiệm trực quan.",
   ageRangeBadge: "Độ tuổi học sinh: 4–18",
   workAreasHeading: "Phạm vi giảng dạy & biên soạn",
   statsHeading: "Số liệu xây dựng học liệu",
