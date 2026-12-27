@@ -1,79 +1,141 @@
-import { formatTemplate, getCreativeView } from "@/content";
+import { Suspense, lazy, useCallback } from "react";
+import { ArrowRight } from "lucide-react";
+import { Link } from "@/shared/motion/MotionLinks";
+import { useAdaptiveMotion } from "@/shared/motion/useAdaptiveMotion";
 import { useLanguage } from "@/shared/contexts/languageContext";
-import Viewfinder from "@/features/creative-studio/Viewfinder";
-import Piano from "@/features/creative-studio/Piano";
-import "./creative.css";
+import { formatTemplate, getCreativeView } from "@/content";
+import { getCreativeStudioLocale } from "@/content/locales/creativeStudio";
+import { ROUTES } from "@/app/routes/routePaths";
+import CreativeHero from "@/features/creative/hero/CreativeHero";
+import CreativeJourney from "@/features/creative/journey/CreativeJourney";
+import "./creative-page.css";
 
-function Credits({ title, items }) {
+// Code-split heavy interactive studios into independent route-scoped lazy chunks
+const MusicStudio = lazy(() => import("@/features/creative/music/MusicStudio"));
+const PhotographyStage = lazy(() => import("@/features/creative/photography/PhotographyStage"));
+const CinematographyStudio = lazy(() =>
+  import("@/features/creative/cinematography/CinematographyStudio")
+);
+
+function StudioFallback({ label }) {
   return (
-    <div className="art-credits">
-      <h3>{title}</h3>
-      <p>{items.join(" · ")}</p>
+    <div className="cr-studio-fallback" role="status" aria-live="polite">
+      <span className="cr-fallback-pulse" aria-hidden="true" />
+      <span className="tabular-nums-mono">{label}</span>
     </div>
   );
 }
 
 export default function CreativePage() {
   const { lang, locale } = useLanguage();
+  const { reducedMotion } = useAdaptiveMotion();
   const { music, photography, filmmaking, leadership, personalInterests } = getCreativeView(lang);
-  const copy = locale.pages.creative;
-  const since = (year, approximate = false) => formatTemplate(
-    approximate ? locale.common.approxSinceYearTemplate : locale.common.sinceYearTemplate, { year }
+  const pageCopy = locale.pages.creative;
+  const t = getCreativeStudioLocale(lang);
+
+  const since = (year, approximate = false) =>
+    formatTemplate(
+      approximate ? locale.common.approxSinceYearTemplate : locale.common.sinceYearTemplate,
+      { year }
+    );
+
+  const jumpToSection = useCallback(
+    (sectionId) => {
+      const target = document.getElementById(sectionId);
+      if (!target) return;
+      target.scrollIntoView({
+        block: "start",
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+      requestAnimationFrame(() => {
+        if (target.isConnected) {
+          target.focus({ preventScroll: true });
+        }
+      });
+    },
+    [reducedMotion]
   );
 
   return (
     <div className="studio-body creative-page">
-      <header className="art-heading">
-        <div>
-          <p className="art-index">{copy.kicker}</p>
-          <h1 id="creative-heading">{copy.rhythm} <em>{copy.light}</em></h1>
-        </div>
-        <p>{copy.intro}</p>
-      </header>
+      {/* Chapter 00 — Cinematic Creative Hero */}
+      <CreativeHero
+        copy={t.hero}
+        alt={pageCopy.studio.sceneAlt}
+        onJumpToSection={jumpToSection}
+      />
 
-      <Viewfinder copy={copy.studio} />
+      {/* Chapter 01 — Interactive Music Studio & Audio-Reactive Visualizer */}
+      <Suspense fallback={<StudioFallback label={t.music.kicker} />}>
+        <MusicStudio
+          copy={t.music}
+          musicProfile={music}
+          creditCopy={{
+            instrumentsLabel: pageCopy.instrumentsLabel,
+            genresLabel: pageCopy.activitiesLabel,
+            toolsLabel: pageCopy.toolsLabel,
+          }}
+        />
+      </Suspense>
 
-      <section className="art-spread art-music" aria-labelledby="art-music-heading">
-        <div>
-          <p className="art-index">01 / {music.favoriteGenres.join(" · ")}</p>
-          <h2 id="art-music-heading">{copy.musicHeading}</h2>
-          <p>{music.summary}</p>
-          <Credits title={copy.instrumentsLabel} items={music.instruments.map(item => item.name)} />
-          <Credits title={copy.activitiesLabel} items={music.activities} />
-          <Credits title={copy.toolsLabel} items={music.tools} />
-        </div>
-        <Piano copy={copy.studio} />
-      </section>
+      {/* Chapter 02 — Photography Lab, Camera Simulator & Digital Contact Sheet */}
+      <Suspense fallback={<StudioFallback label={t.photography.kicker} />}>
+        <PhotographyStage
+          lang={lang}
+          copy={t.photography}
+          photographyProfile={photography}
+          sinceLabel={since(photography.sinceYear, photography.approximateStart)}
+        />
+      </Suspense>
 
-      <div className="art-spread art-film">
-        <article>
-          <p className="art-index">02 / {since(photography.sinceYear, photography.approximateStart)}</p>
-          <h2>{copy.photographyHeading}</h2>
-          <p>{photography.summary}</p>
-          <Credits title={copy.photoGenresLabel} items={photography.genres} />
-          <Credits title={copy.toolsLabel} items={photography.tools} />
-        </article>
-        <article>
-          <p className="art-index">03 / {since(filmmaking.sinceYear)}</p>
-          <h2>{copy.filmmakingHeading}</h2>
-          <p>{filmmaking.summary}</p>
-          <Credits title={copy.filmRolesLabel} items={filmmaking.roles} />
-          <Credits title={copy.toolsLabel} items={filmmaking.tools} />
-        </article>
-      </div>
+      {/* Chapter 03 — Cinematography Three-Point Lighting & Color Grading Studio */}
+      <Suspense fallback={<StudioFallback label={t.cinematography.kicker} />}>
+        <CinematographyStudio
+          copy={t.cinematography}
+          filmProfile={filmmaking}
+          sinceLabel={since(filmmaking.sinceYear)}
+          rooftopAlt={pageCopy.studio.sceneAlt}
+        />
+      </Suspense>
 
-      <section className="art-spread art-club" aria-labelledby="creative-leadership-heading">
-        <div>
-          <p className="art-index">{leadership.periodLabel} / {formatTemplate(copy.membersBadgeTemplate, {
-            members: leadership.approximateMembers,
-          })}</p>
-          <h2 id="creative-leadership-heading">{leadership.role}</h2>
+      {/* Chapter 04 — Personal Creative Journey (2015 -> 2026) */}
+      <CreativeJourney
+        copy={t.journey}
+        leadership={leadership}
+        filmmaking={filmmaking}
+        personalInterests={personalInterests}
+        membersBadgeTemplate={pageCopy.membersBadgeTemplate}
+      />
+
+      {/* Chapter 05 — Closing Continuity & Cross-World Pathways */}
+      <aside className="cr-closing" aria-labelledby="creative-closing-heading" data-reveal="editorial">
+        <div className="cr-closing-copy">
+          <p className="cr-kicker tabular-nums-mono">{t.closing.kicker}</p>
+          <h2 id="creative-closing-heading" className="cr-closing-title">
+            {t.closing.heading}
+          </h2>
+          <p className="cr-closing-body">{t.closing.body}</p>
         </div>
-        <div>
-          <ul>{leadership.responsibilities.map(text => <li key={text}>{text}</li>)}</ul>
-          <Credits title={copy.interestsHeading} items={personalInterests} />
-        </div>
-      </section>
+
+        <nav className="cr-closing-links" aria-label={t.closing.kicker}>
+          <Link to={ROUTES.about} className="cr-closing-link cr-closing-link--primary">
+            <span>{t.closing.links.about}</span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+          <Link to={ROUTES.contact} className="cr-closing-link">
+            <span>{t.closing.links.contact}</span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+          <Link to={ROUTES.teaching} vtWorld="teaching" className="cr-closing-link">
+            <span>{t.closing.links.teaching}</span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+          <Link to={ROUTES.development} vtWorld="development" className="cr-closing-link">
+            <span>{t.closing.links.development}</span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </nav>
+      </aside>
     </div>
   );
 }
