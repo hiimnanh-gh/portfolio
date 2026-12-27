@@ -1,73 +1,74 @@
-import { Link } from "@/shared/motion/MotionLinks";
-import { ArrowUpRight, Plus } from "lucide-react";
-import { AVAILABILITY, getCertificationsView, getCreativeView, getEducationView, getExperienceView } from "@/content";
+import { useCallback } from "react";
+import { getExperienceView } from "@/content";
+import { getAboutProfileLocale } from "@/content/locales/aboutProfile";
+import {
+  getApprovedPersonalGallery,
+  getApprovedPortraits,
+} from "@/content/personal/approvedMedia";
 import { useLanguage } from "@/shared/contexts/languageContext";
-import { ROUTES, PROJECT_CATALOGUE_STATE } from "@/app/routes/routePaths";
-import { lazy, Suspense, useState } from "react";
-import HanoiPostcard from "@/features/personal-journey/HanoiPostcard";
-import Journey from "@/features/personal-journey/Journey";
+import { useAdaptiveMotion } from "@/shared/motion/useAdaptiveMotion";
+import IdentityHero from "@/features/about/identity/IdentityHero";
+import HanoiScene from "@/features/about/hanoi/HanoiScene";
+import PersonalJourney from "@/features/about/journey/PersonalJourney";
+import EducationExperience from "@/features/about/experience/EducationExperience";
+import PersonalDisciplines from "@/features/about/disciplines/PersonalDisciplines";
+import PersonalInterests from "@/features/about/interests/PersonalInterests";
+import PersonalGallery from "@/features/about/gallery/PersonalGallery";
+import AboutClosing from "@/features/about/closing/AboutClosing";
 import "./about.css";
 
-const EducationSection = lazy(() => import("@/features/education-timeline/EducationSection"));
-
 export default function AboutPage() {
-  const { lang, locale, profile } = useLanguage();
-  const copy = locale.pages.about;
-  const [archiveLoaded, setArchiveLoaded] = useState(false);
-  const creative = getCreativeView(lang);
-  const { leadership } = creative;
+  const { lang, profile } = useLanguage();
+  const { reducedMotion } = useAdaptiveMotion();
+  const t = getAboutProfileLocale(lang);
+  const experiences = getExperienceView(lang);
+  const portraits = getApprovedPortraits(lang);
+  const galleryItems = getApprovedPersonalGallery(lang);
+
+  const handleJumpToJourney = useCallback(() => {
+    const target = document.getElementById("personal-journey");
+    if (!target) return;
+    target.scrollIntoView({
+      block: "start",
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+    requestAnimationFrame(() => {
+      if (target.isConnected) {
+        target.focus({ preventScroll: true });
+      }
+    });
+  }, [reducedMotion]);
 
   return (
-    <div className="studio-body person-page">
-      <div className="person-hero">
-        <header>
-          <p className="person-label">{copy.kicker} / {profile.fullName}</p>
-          <h1 id="about-heading">{copy.hello}<br /><em>{profile.displayName}.</em></h1>
-          <p className="person-title">{profile.primaryTitle} · {profile.secondaryTitle}</p>
-          <p className="person-intro">{copy.intro}</p>
-          <div className="person-links">
-            <Link to={ROUTES.development} state={PROJECT_CATALOGUE_STATE}>{copy.projectsCta}<ArrowUpRight size={17}/></Link>
-            <Link to={ROUTES.contact}>{copy.contactCta}<ArrowUpRight size={17}/></Link>
-          </div>
-        </header>
-        <HanoiPostcard city={profile.city} copy={copy.postcard} />
-      </div>
-      <Journey copy={copy.journey} creative={creative} lang={lang} />
-      <details className="person-archive" onToggle={event => {
-        if (event.currentTarget.open) setArchiveLoaded(true);
-      }}>
-        <summary>{locale.capabilities.archive.kicker}<Plus aria-hidden="true" /></summary>
-        {archiveLoaded && (
-          <Suspense fallback={<p role="status">{locale.common.loadingPage}</p>}>
-            <EducationSection experiences={getExperienceView(lang)} education={getEducationView(lang)}
-              certifications={getCertificationsView(lang)} copy={locale.capabilities.archive} />
-          </Suspense>
-        )}
-      </details>
-      <section className="person-section" aria-labelledby="about-leadership-heading">
-        <div>
-          <p className="person-label">{copy.leadershipKicker} / {leadership.periodLabel}</p>
-          <h2 id="about-leadership-heading">{leadership.role}</h2>
-          <Link to={ROUTES.creative}>{copy.moreArts}<ArrowUpRight size={18}/></Link>
-        </div>
-        <div>
-          <p>{leadership.summary}</p>
-          <h3>{copy.interestsHeading}</h3>
-          <p>{creative.personalInterests.join(" · ")}</p>
-        </div>
-      </section>
-      <section className="person-section" aria-labelledby="about-availability-heading">
-        <div>
-          <p className="person-label">{copy.availabilityHeading}</p>
-          <h2 id="about-availability-heading">{profile.availabilityLabel}</h2>
-          <Link to={ROUTES.contact}>{copy.contactCta}<ArrowUpRight size={18} /></Link>
-        </div>
-        <dl>
-          <dt>{copy.targetRolesLabel}</dt><dd>{AVAILABILITY.targetRoles.join(" · ")}</dd>
-          <dt>{copy.locationLabel}</dt><dd>{profile.location}</dd>
-          <dt>{copy.workModesLabel}</dt><dd>{copy.workModesValue}</dd>
-        </dl>
-      </section>
+    <div className="studio-body about-page">
+      {/* Chapter 00 — Personal Identity Hero */}
+      <IdentityHero
+        copy={t.hero}
+        profile={profile}
+        portraits={portraits}
+        onJumpToJourney={handleJumpToJourney}
+      />
+
+      {/* Chapter 01 — Hanoi, Where It Started */}
+      <HanoiScene copy={t.hanoi} city={profile.city} />
+
+      {/* Chapter 02 — Interactive Personal Journey Timeline (2004 -> Present) */}
+      <PersonalJourney copy={t.journey} />
+
+      {/* Chapter 03 — Education & Experience (Recruiter-ready editorial rows) */}
+      <EducationExperience copy={t.experience} experiences={experiences} />
+
+      {/* Chapter 04 — Five Sides of Me */}
+      <PersonalDisciplines copy={t.disciplines} />
+
+      {/* Chapter 05 — Life Outside Work & Community Leadership */}
+      <PersonalInterests copy={t.interests} />
+
+      {/* Chapter 06 — Personal Photography Gallery (renders only when approved photos exist) */}
+      <PersonalGallery items={galleryItems} copy={t.gallery} />
+
+      {/* Chapter 07 — Looking Ahead & Collaboration Pathways */}
+      <AboutClosing copy={t.closing} />
     </div>
   );
 }

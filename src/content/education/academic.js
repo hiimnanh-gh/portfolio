@@ -9,7 +9,7 @@ export const ACADEMIC_EDUCATION = [
         institution: "Đại học CMC",
         title: "Công nghệ thông tin và truyền thông",
         specialization: "Kỹ thuật phần mềm",
-        statusBadge: "Đã hoàn thành · Chờ cấp bằng",
+        statusBadge: "Đã hoàn thành chương trình · Đang chờ cấp bằng",
         summary:
           "Đã hoàn thành chương trình đào tạo cử nhân ngành Công nghệ thông tin và truyền thông, chuyên ngành Kỹ thuật phần mềm. Hiện đang chờ cấp bằng.",
         tags: [
